@@ -20,7 +20,7 @@ const DB = {
             try { const d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
             this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true);
           }
-          res(); if (window.App && App.iniciado) App.rota();
+          res(); if (typeof App !== 'undefined' && App.iniciado) App.rota();
         }));
         return;
       } catch (e) { console.warn('Firebase falhou', e); this.erroLogin = 'falhou'; }
