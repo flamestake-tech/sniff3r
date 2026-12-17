@@ -1000,3 +1000,8 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 
 .toast-roll { transition: opacity .3s, transform .3s; }
 .toast-roll.sai { opacity: 0; transform: translateX(16px); }
+
+@media (pointer: coarse), (max-width: 600px) {
+  .menu-pop button { font-size: 15px; padding: 10px 16px; gap: 10px; }
+  .menu-pop button svg { width: 16px; height: 16px; }
+}

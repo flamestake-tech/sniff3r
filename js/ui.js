@@ -140,9 +140,15 @@ const UI = {
     const m = document.createElement('div'); m.className = 'menu-pop';
     itens.forEach(it => { const b = document.createElement('button'); b.className = it.cls || ''; b.innerHTML = (it.ic || '') + esc(it.txt); b.onclick = e => { e.stopPropagation(); m.remove(); it.fn(); }; m.appendChild(b); });
     document.body.appendChild(m);
-    const r = ancora.getBoundingClientRect();
-    m.style.left = (r.left + window.scrollX - 4) + 'px'; m.style.top = (r.bottom + window.scrollY + 4) + 'px';
-    const mr = m.getBoundingClientRect(); if (mr.right > innerWidth - 8) m.style.left = (innerWidth - mr.width - 8 + window.scrollX) + 'px';
+    // Mede o menu no canto (largura real, sem espremer) e depois posiciona sem sair da tela
+    m.style.left = '0px'; m.style.top = '0px'; m.style.whiteSpace = 'nowrap'; m.style.maxWidth = (innerWidth - 16) + 'px';
+    const r = ancora.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    let left = r.left - 4;
+    if (left + w > innerWidth - 8) left = r.right - w;          // abre para a esquerda, alinhado ao botão
+    left = Math.max(8, Math.min(left, innerWidth - w - 8));
+    let top = r.bottom + 4;
+    if (top + h > innerHeight - 8 && r.top - h - 4 > 8) top = r.top - h - 4;   // sem espaço embaixo: abre para cima
+    m.style.left = (left + window.scrollX) + 'px'; m.style.top = (top + window.scrollY) + 'px';
     setTimeout(() => document.addEventListener('click', function f() { m.remove(); document.removeEventListener('click', f); }), 0);
   },
   dropdown(ancora, opcoes, aoEscolher, cima, extra = '') {
