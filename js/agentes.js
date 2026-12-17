@@ -1,5 +1,5 @@
 // ===== Lista de agentes, criação e portrait =====
-const LIMITE_AGENTES = 50, LIMITE_CAMPANHAS = 20, LIMITE_HOMEBREW = 50;
+const LIMITE_AGENTES = 50, LIMITE_CAMPANHAS = 20;
 
 function cardAgente(a, opts = {}) {
   const d = document.createElement('div'); d.className = 'card-agente';

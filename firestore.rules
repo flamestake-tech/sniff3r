@@ -1,3 +1,5 @@
+// Regras de segurança do Firestore do Sniff3r.
+// Cole este arquivo inteiro em: Console do Firebase > Firestore Database > Regras > Publicar.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -5,55 +7,76 @@ service cloud.firestore {
     function uid() { return request.auth.uid; }
     function camp(id) { return get(/databases/$(database)/documents/campaigns/$(id)).data; }
     function existeCamp(id) { return id is string && id != '' && exists(/databases/$(database)/documents/campaigns/$(id)); }
-    function ehMestre(id) { return existeCamp(id) && camp(id).owner == uid(); }
-    function ehMembro(id) { return existeCamp(id) && (camp(id).owner == uid() || uid() in camp(id).players); }
+    function ehMestre(id) { return logado() && existeCamp(id) && camp(id).owner == uid(); }
+    function ehMembro(id) { return logado() && existeCamp(id) && (camp(id).owner == uid() || uid() in camp(id).get('players', [])); }
 
+    // Perfil público (nome e foto que aparecem nas campanhas e na homebrew compartilhada)
     match /users/{u} {
       allow read: if logado();
       allow write: if logado() && uid() == u;
     }
 
+    // Fichas de agente
     match /agents/{a} {
-      allow read: if logado();
+      function cfg() { return resource.data.get('config', {}); }
+      function campId() { return resource.data.get('campanhaId', ''); }
+      // Abrir uma ficha pelo link: ficha não privada qualquer um vê (inclusive o retrato do OBS, sem login).
+      // Ficha privada: só o dono e o mestre da campanha.
+      allow get: if cfg().get('privada', false) != true
+                 || (logado() && (resource.data.owner == uid() || ehMestre(campId())));
+      // Listas (meus agentes, agentes da campanha)
+      allow list: if logado();
       allow create: if logado() && request.resource.data.owner == uid();
       allow delete: if logado() && resource.data.owner == uid();
       allow update: if logado() && request.resource.data.owner == resource.data.owner && (
         resource.data.owner == uid()
-        || resource.data.config.todosEditam == true
-        || (resource.data.config.mestreEdita == true && ehMestre(resource.data.campanhaId))
-        || (ehMestre(resource.data.campanhaId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['campanhaId', 'campanhaNome']))
+        || cfg().get('todosEditam', false) == true
+        || (cfg().get('mestreEdita', false) == true && ehMestre(campId()))
+        // o mestre pode tirar o agente da campanha / atualizar o nome dela
+        || (ehMestre(campId()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['campanhaId', 'campanhaNome']))
       );
     }
 
+    // Campanhas
     match /campaigns/{c} {
       allow read: if logado();
       allow create: if logado() && request.resource.data.owner == uid();
       allow delete: if logado() && resource.data.owner == uid();
       allow update: if logado() && (
         resource.data.owner == uid()
+        // jogador entrando ou saindo: só pode mexer em si mesmo na lista de jogadores
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'playersInfo'])
-            && request.resource.data.players.toSet().difference(resource.data.players.toSet()).hasOnly([uid()])
-            && resource.data.players.toSet().difference(request.resource.data.players.toSet()).hasOnly([uid()]))
+            && request.resource.data.get('players', []).toSet().difference(resource.data.get('players', []).toSet()).hasOnly([uid()])
+            && resource.data.get('players', []).toSet().difference(request.resource.data.get('players', []).toSet()).hasOnly([uid()]))
       );
 
+      // Rolagens de dados da mesa
       match /rolls/{r} {
-        allow read: if logado() && ehMembro(c);
-        allow create: if logado() && ehMembro(c) && request.resource.data.uid == uid();
-        allow delete: if logado() && ehMestre(c);
+        allow read: if ehMembro(c);
+        allow create: if ehMembro(c) && request.resource.data.uid == uid();
+        allow delete: if ehMestre(c);
       }
+      // Combates (só o mestre altera)
       match /combats/{x} {
-        allow read: if logado() && ehMembro(c);
-        allow write: if logado() && ehMestre(c);
+        allow read: if ehMembro(c);
+        allow write: if ehMestre(c);
       }
     }
 
+    // Textos do catálogo que cada pessoa corrigiu pra si
     match /textos/{dono} {
       allow read, write: if logado() && dono == uid();
     }
 
+    // Homebrew
     match /homebrew/{h} {
-      allow read, update, delete: if logado() && resource.data.owner == uid();
+      // Link de compartilhar (#/hb/...): qualquer pessoa logada com o link consegue abrir
+      allow get: if logado();
+      // A lista de homebrew de cada um é só dele
+      allow list: if logado() && resource.data.owner == uid();
       allow create: if logado() && request.resource.data.owner == uid();
+      allow update: if logado() && resource.data.owner == uid() && request.resource.data.owner == uid();
+      allow delete: if logado() && resource.data.owner == uid();
     }
   }
 }

@@ -971,3 +971,5 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .calc-teclas button.igual{background:#B24DED;border-color:#B24DED;color:#fff;font-size:24px}
 .calc-teclas button.igual:hover{background:#c165f5}
 .calc-teclas button:focus:not(:focus-visible){outline:none}
+.login-erro{background:rgba(255,90,90,.08);border:1px solid rgba(255,90,90,.35);border-radius:10px;padding:12px 14px;color:#ffc9c9 !important;font-size:13.5px;line-height:1.55}
+.login-erro b{color:#fff}

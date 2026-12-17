@@ -4,7 +4,11 @@ const DB = {
 
   async init() {
     const cfg = window.FIREBASE_CONFIG;
-    const temFirebase = typeof firebase !== 'undefined' && cfg && cfg.apiKey && !String(cfg.apiKey).startsWith('COLE');
+    // O site publicado carrega o Firebase pelo index.html; a prévia de arquivo único não.
+    // No site publicado, nunca entra sem o login do Google (sem modo local).
+    const exigeGoogle = !!document.querySelector('script[src*="firebase-app"]');
+    const configOk = !!(cfg && cfg.apiKey && !String(cfg.apiKey).startsWith('COLE'));
+    const temFirebase = typeof firebase !== 'undefined' && configOk;
     if (temFirebase) {
       try {
         firebase.initializeApp(cfg);
@@ -19,7 +23,12 @@ const DB = {
           res(); if (window.App && App.iniciado) App.rota();
         }));
         return;
-      } catch (e) { console.warn('Firebase falhou, usando modo local', e); }
+      } catch (e) { console.warn('Firebase falhou', e); this.erroLogin = 'falhou'; }
+    }
+    if (exigeGoogle) {
+      this.modo = 'indisponivel'; this.user = null;
+      if (!this.erroLogin) this.erroLogin = !configOk ? 'config' : 'sdk';
+      return;
     }
     this.modo = 'local';
     // Começa deslogado: só entra depois de clicar em "Entrar com Google".
@@ -39,6 +48,7 @@ const DB = {
   },
 
   async login() {
+    if (this.modo === 'indisponivel') return;
     if (this.modo === 'firebase') {
       const p = new firebase.auth.GoogleAuthProvider();
       try { await firebase.auth().signInWithPopup(p); } catch (e) { await firebase.auth().signInWithRedirect(p); }

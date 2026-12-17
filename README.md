@@ -1,29 +1,54 @@
-# Fichas de Ordem Paranormal — versão simples
+# Sniff3r — fichas de Ordem Paranormal RPG
 
-Site estático (HTML + CSS + JS puro, sem Node/npm/build) pronto para o GitHub Pages, com Firebase para login Google e dados compartilhados.
+> **Projeto de fã, não oficial.** Ordem Paranormal é uma criação de Rafael Lange (Cellbit), publicada pela Jambô Editora. Este site não tem ligação com eles nem com o C.R.I.S., e não tem fins lucrativos.
 
-## Como publicar
+O Sniff3r é uma plataforma de fichas para jogar Ordem Paranormal com os amigos. O layout segue o do C.R.I.S. (crisordemparanormal.com), que está sendo encerrado, mas o código foi todo reescrito do zero. Os textos de regras e descrições estão resumidos com palavras próprias.
 
-1. **Firebase** (projeto `crispro-c5107` ou outro):
-   - *Authentication → Método de login*: ative **Google**.
-   - *Authentication → Configurações → Domínios autorizados*: adicione `SEU-USUARIO.github.io`.
-   - *Firestore Database*: crie o banco (modo produção) e, em **Regras**, cole o conteúdo de `firestore.rules` e publique.
-   - *Configurações do projeto → Seus apps → Web*: copie o objeto `firebaseConfig`.
-2. Abra `firebase-config.js` e cole os valores (`apiKey`, `appId`, etc.). Ali também dá para mudar o nome do site (`SITE_NOME`).
-3. Suba todos os arquivos desta pasta para um repositório no GitHub e ative *Settings → Pages → Deploy from branch (main / root)*.
+Obrigado aos desenvolvedores do C.R.I.S. por anos de mesas organizadas.
 
-Enquanto o `apiKey` estiver como `COLE_SUA_API_KEY`, o site funciona em **modo local**: tudo fica salvo só no navegador (dá para exportar/importar backup pelo menu do avatar).
+## Como funciona
+
+É um site estático: HTML, CSS e JavaScript puro, sem Node, npm ou etapa de build. Roda direto no GitHub Pages.
+
+- **Login e dados:** Firebase (login com Google + Firestore). As imagens ficam comprimidas dentro dos próprios documentos, sem Firebase Storage.
+- **Modo local:** sem configuração do Firebase, o site roda só no navegador (os dados ficam no `localStorage`). Dá pra exportar e importar backup pelo menu do avatar.
+
+## Publicar
+
+### 1. Firebase
+
+No [Console do Firebase](https://console.firebase.google.com/):
+
+1. **Authentication → Método de login:** ative o **Google**.
+2. **Authentication → Configurações → Domínios autorizados:** adicione `SEU-USUARIO.github.io`.
+3. **Firestore Database:** crie o banco em modo produção. Em **Regras**, cole o conteúdo de `firestore.rules` e clique em **Publicar**.
+4. **Configurações do projeto → Seus apps → Web:** copie o objeto `firebaseConfig`.
+
+### 2. Configuração do site
+
+Copie `firebase-config.exemplo.js` para `firebase-config.js` e cole os valores do `firebaseConfig` (`apiKey`, `appId` etc.). Ali também dá pra mudar o nome que aparece no cabeçalho (`SITE_NOME`).
+
+A configuração web do Firebase não é segredo: quem protege os dados são as regras do Firestore e a lista de domínios autorizados.
+
+### 3. GitHub Pages
+
+Suba os arquivos para a raiz de um repositório e ative **Settings → Pages → Deploy from a branch → main / (root)**.
+
+Ao atualizar o site, suba os arquivos novos por cima. O pacote de atualização não traz `firebase-config.js`, pra não apagar a configuração que já está no repositório.
 
 ## O que tem
 
-- **Agentes**: lista (limite 50) com menu Compartilhar / Duplicar / Portrait / Deletar; criação em 4 etapas (Atributos, Origem, Classe, Toques Finais).
-- **Ficha**: atributos (lápis para editar, clique para rolar), Sobrevivendo ao Horror (Determinação), Nível, NEX, PE/turno, deslocamento, barras de Vida/Sanidade/Esforço, Defesa/Bloqueio/Esquiva, perícias com dropdown de atributo e treino (0/5/10/15), abas Combate, Habilidades, Rituais, Inventário e Descrição, skins de dados, configurações (privada, mestre edita, qualquer um edita, link de Stream).
-- **Rolagens**: card no canto da tela com a cor do dado; ataques mostram ATAQUE | DANO com o detalhe no tooltip. Se o agente estiver numa campanha, a rolagem vai para os Resultados do mestre.
-- **Campanhas** (limite 20): convite por link (com Resetar), adicionar agentes, foto de capa, editar; **Escudo do Mestre** com Agentes, Combates (iniciativa, turnos, rodada, dano/cura em ameaças), Investigação (com “visível para jogadores”), Relatórios, Dados (público/privado e dados salvos) e Anotações.
-- **Ameaças** e **Homebrew** (limite 50): ameaças, habilidades, rituais e itens próprios, que aparecem em “Minhas …” nos catálogos da ficha e no montador de combate.
+- **Agentes:** criação em 4 etapas (atributos, origem, classe, toques finais), ficha completa com perícias, ataques, habilidades, rituais, inventário e descrição; barras de Vida, Sanidade e Esforço; Sobrevivendo ao Horror (Determinação e nível).
+- **Ferramentas na ficha:** personalização (cores e dados), mecânicas úteis em pop-up, calculadora, compartilhar e configurações (ficha privada, mestre edita, qualquer um edita, retrato para stream).
+- **Rolagens:** com som e skins de dado; numa campanha, vão para o log do mestre (públicas ou privadas).
+- **Campanhas:** convite por link, capa, escudo do mestre com agentes, combates por iniciativa, investigação, relatórios, dados salvos e anotações.
+- **Ameaças:** catálogo do livro e de Sobrevivendo ao Horror, com fundo por elemento.
+- **Homebrew:** ameaças, habilidades, rituais e itens próprios, com link de compartilhar.
+- **Mecânicas úteis:** regras básicas, elementos, interlúdio e patentes.
+- **Importar do C.R.I.S.:** fichas e campanhas pelo link.
 
-## Observações
+## Privacidade
 
-- As imagens são comprimidas e guardadas dentro dos documentos do Firestore (sem Firebase Storage), então use imagens de tamanho normal.
-- O catálogo traz nomes e estatísticas do livro com descrições resumidas. As ameaças oficiais vêm só com VD/tipo/tamanho: use “Duplicar para Homebrew” e preencha a ficha completa.
-- As regras impedem que alguém edite ficha alheia sem permissão, mas qualquer pessoa logada consegue *ler* uma ficha se tiver o link (a opção “Ficha privada” esconde na interface).
+- Ninguém edita a ficha de outra pessoa sem permissão (dono, "mestre edita" ou "qualquer um edita").
+- **Ficha privada:** só o dono e o mestre da campanha conseguem abrir. As outras fichas abrem por quem tiver o link, inclusive sem login, para o retrato do OBS funcionar.
+- **Homebrew:** a sua lista é só sua; um item compartilhado abre para quem estiver logado e tiver o link.

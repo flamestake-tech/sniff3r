@@ -73,9 +73,11 @@ const Ficha = {
   async abrir(id, root) {
     this.id = id; this.secao = 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = [];
     root.innerHTML = '<div class="vazio" style="text-align:center">Carregando ficha…</div>';
-    const a = await DB.get('agents/' + id);
+    let a = null;
+    try { a = await DB.get('agents/' + id); }
+    catch (e) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada ou não existe mais.</div>'; return; }
     if (!a) { root.innerHTML = '<div class="vazio" style="text-align:center">Ficha não encontrada.</div>'; return; }
-    let camp = null; if (a.campanhaId) camp = await DB.get('campaigns/' + a.campanhaId);
+    let camp = null; if (a.campanhaId) { try { camp = await DB.get('campaigns/' + a.campanhaId); } catch (e) {} }
     this.souMestre = !!(camp && camp.owner === DB.user.uid);
     const dono = a.owner === DB.user.uid;
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
