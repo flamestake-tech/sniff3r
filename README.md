@@ -59,3 +59,4 @@ Ao atualizar o site, suba os arquivos novos por cima. O pacote de atualização 
 - **Sobrevivendo ao Horror**
 - **Arquivos Secretos 01** (Agatha e os Transtornados): origens, poderes de ocultista, trilha Maledictólogo, poderes gerais, poderes paranormais de Sangue, rituais, itens e o anulado (`js/arquivos-secretos.js`). Imagens dos livros novos ficam em `img/`, carregadas só quando aparecem na tela.
 - **Arquivos Secretos 04** (a Produção do Anfitrião): origens, poderes de combatente, especialista e ocultista, poderes gerais, poderes paranormais de Energia, ritual Backup, trilha Granadeiro Blaster, granadas, lançador de granadas e o simulacro (`js/arquivos-secretos-04.js`).
+- **Arquivos Secretos 05** (a Transmissão e os Alheios): origens, poderes de classe, poderes gerais, poderes paranormais (incluindo os de Transmissão), trilha Criptologista do Oculto, itens amaldiçoados e as criaturas Alheias (`js/arquivos-secretos-05.js`).
