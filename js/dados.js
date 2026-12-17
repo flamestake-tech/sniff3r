@@ -79,7 +79,7 @@ const Rolagens = {
       t.innerHTML = `${hexSkin(sk)}<div><div class="tr-tit">${esc(r.titulo)}</div><div class="tr-det">${esc(r.det)}</div></div><div class="tr-eq">=</div><div class="tr-res">${r.total}</div><button class="icon-btn x">${IC.x}</button>`;
     }
     $('.x', t).onclick = () => t.remove();
-    c.appendChild(t); setTimeout(() => t.remove(), 14000);
+    c.appendChild(t); setTimeout(() => t.classList.add('sai'), 4700); setTimeout(() => t.remove(), 5000);
     while (c.children.length > 4) c.firstChild.remove();
   },
   async publicar(campanhaId, r) {

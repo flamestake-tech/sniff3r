@@ -997,3 +997,6 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .org-seta:hover { color: var(--roxo); }
 .org-alca { cursor: grab; font-size: 18px; color: #ddd; touch-action: none; user-select: none; padding: 0 4px; }
 .cards.organizando .org-alca:active { cursor: grabbing; }
+
+.toast-roll { transition: opacity .3s, transform .3s; }
+.toast-roll.sai { opacity: 0; transform: translateX(16px); }
