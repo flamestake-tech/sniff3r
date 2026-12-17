@@ -197,6 +197,20 @@ const AMALDICOADOS = [
   ['Selo Paranormal', 'Varia', 'I', 'Sigilos gravados num objeto pequeno (pergaminho, moeda, pedra, osso) contendo um ritual. Para ativar, empunhe-o e leia em voz alta (ação padrão ou a execução do ritual, o que for maior); é preciso conhecer o ritual ou passar em Ocultismo (DT 20 + custo em PE do ritual). O ritual é conjurado, o selo vira cinzas e você sofre os custos paranormais aplicáveis, tomando as decisões como se tivesse conjurado. Se conhece o ritual, pode aplicar suas habilidades e usar versões avançadas pagando só o custo extra. Não exige componentes. A categoria é igual ao círculo do ritual.'],
 ].map(a => ({ tipoItem: 'amaldicoado', nome: a[0], elemento: a[1], categoria: a[2], espacos: 1, desc: a[3] }));
 
+// ---------- Itens amaldiçoados que também são armas ----------
+// Continuam na aba de itens amaldiçoados, mas podem ser equipados e aparecem na aba Combate.
+// danoTabela: dano base sorteado a cada ataque (role 1d6 e use a posição).
+const ARMAS_AMALDICOADAS = {
+  'Arcabuz dos Moretti': { proficiencia: 'Armas Simples', tipo: 'Arma de Fogo', empunhadura: 'Uma Mão', dano: '2d4', danoTabela: ['2d4', '2d6', '2d8', '2d10', '2d12', '2d20'], critico: 20, mult: 3, tipoDano: 'Energia', alcance: 'Curto', atkBonus: 2, municao: '' },
+};
+function aplicarArmaAmaldicoada(it) {
+  if (!it || it.tipoItem !== 'amaldicoado') return false;
+  const st = ARMAS_AMALDICOADAS[it.nome]; if (!st || it.armaAmaldicoada) return false;
+  Object.keys(st).forEach(k => { if (it[k] === undefined) it[k] = Array.isArray(st[k]) ? st[k].slice() : st[k]; });
+  it.armaAmaldicoada = true; return true;
+}
+AMALDICOADOS.forEach(aplicarArmaAmaldicoada);
+
 // ---------- Itens do Sobrevivendo ao Horror ----------
 (function () {
   const S = 'Sobrevivendo ao Horror';

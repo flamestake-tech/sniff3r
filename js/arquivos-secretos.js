@@ -99,6 +99,13 @@ LIVROS_EXTRA.push({ nome: AS, cls: 'fas', img: 'img/livros/arquivos-secretos.jpg
     ['Combustível de Sangue', 'Sangue', 'III', 1, 'Um tanque de combustível inflamável misturado com Sangue. Fabricá-lo é um trabalho grotesco, mas o resultado é uma ferramenta poderosa contra criaturas de Conhecimento. Você pode usá-lo como munição de lança-chamas ou para encher galões: todo o dano do lança-chamas ou do galão (SaH, p. 41) vira dano de Sangue, e todos os dados de dano sobem uma categoria (d6 vira d8, por exemplo).'],
     ['Marreta Transtornada', 'Sangue', 'IV', 2, 'Uma marreta banhada em fluidos humanos e enrolada em espinhos, amaldiçoada seis vezes, com seis sacrifícios humanos, ao longo de seis rituais de Sangue — adorada, admirada e alimentada como um bebê do inferno. Arma tática corpo a corpo e de duas mãos. Causa 2d10 pontos de dano de impacto mais 2d12 de dano de Sangue, com crítico 20/x4, mas sempre que você a empunha ou ataca com ela, perde 1d6 PV. Num acerto crítico, o alvo faz um teste de Fortitude (DT For): se falhar, um osso da parte atingida se quebra e ele fica fraco até receber cuidados prolongados numa cena de interlúdio. Se ficar fraco de novo por causa desta arma, em vez disso fica debilitado.'],
   ].forEach(a => AMALDICOADOS.push({ tipoItem: 'amaldicoado', fonte: AS, nome: a[0], elemento: a[1], categoria: a[2], espacos: a[3], desc: a[4] }));
+  if (typeof ARMAS_AMALDICOADAS !== 'undefined') {
+    Object.assign(ARMAS_AMALDICOADAS, {
+      'Arpão do Pescador': { proficiencia: 'Armas Simples', tipo: 'Corpo a Corpo', empunhadura: 'Uma Mão', dano: '1d8', critico: 20, mult: 3, tipoDano: 'Perfuração', alcance: 'Curto (arremesso)', extras: [{ dano: '1d12', tipo: 'Sangue', mult: true }] },
+      'Marreta Transtornada': { proficiencia: 'Armas Táticas', tipo: 'Corpo a Corpo', empunhadura: 'Duas Mãos', dano: '2d10', critico: 20, mult: 4, tipoDano: 'Impacto', alcance: '', extras: [{ dano: '2d12', tipo: 'Sangue', mult: true }] },
+    });
+    AMALDICOADOS.forEach(aplicarArmaAmaldicoada);
+  }
 
   // ---------- Criatura: Anulado ----------
   const at = (tipo, nome, ataque, teste, dano, desc = '', critico = '') => ({ tipo, nome, ataque, teste, dano, critico, desc });

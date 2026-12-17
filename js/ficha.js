@@ -82,12 +82,12 @@ function htmlContador(modo, chave, valor, rotulo, editavel) {
 
 // Ataques = ataques próprios + armas equipadas
 function ataquesDoAgente(a) {
-  const doInv = (a.inventario || []).filter(i => i.tipoItem === 'arma' && i.equipado).map(i => {
+  const doInv = (a.inventario || []).filter(i => (i.tipoItem === 'arma' || (i.tipoItem === 'amaldicoado' && i.armaAmaldicoada)) && i.equipado).map(i => {
     const ef = (i.melhorias || []).reduce((o, m) => { const e = m.efeito || {}; o.atk += e.atk || 0; o.crit += e.crit || 0; o.dano += e.dano || 0; o.dado += e.dado || 0; o.mult += e.mult || 0; if (e.extra) o.extras.push(clone(e.extra)); return o; }, { atk: 0, crit: 0, dano: 0, dado: 0, mult: 0, extras: [] });
     let dano = String(i.dano || '1d4').split('/')[0];
     if (ef.dado) dano = dano.replace(/^(\d*)d(\d+)/, (_, n, f) => ((n === '' ? 1 : +n) + ef.dado) + 'd' + f);
     const cc = i.tipo === 'Corpo a Corpo';
-    return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, dano, critico: Math.max(2, num(i.critico || 20) - ef.crit), mult: (i.mult || 2) + ef.mult, extras: ef.extras, atkBonus: ef.atk, danoBonus: ef.dano, tipoDano: i.tipoDano, alcance: i.alcance, pericia: cc ? 'luta' : 'pontaria', attrDano: cc ? 'for' : '', desc: i.desc, doInventario: true };
+    return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, dano, critico: Math.max(2, num(i.critico || 20) - ef.crit), mult: (i.mult || 2) + ef.mult, extras: clone(i.extras || []).concat(ef.extras), atkBonus: ef.atk + num(i.atkBonus), danoTabela: i.danoTabela, danoBonus: ef.dano, tipoDano: i.tipoDano, alcance: i.alcance, pericia: cc ? 'luta' : 'pontaria', attrDano: cc ? 'for' : '', desc: i.desc, doInventario: true };
   });
   return [...doInv, ...(a.ataques || [])];
 }
@@ -110,6 +110,7 @@ const Ficha = {
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
+    if ((this.a.inventario || []).map(i => typeof aplicarArmaAmaldicoada === 'function' && aplicarArmaAmaldicoada(i)).some(Boolean) && this.podeEditar) this.salvar();
     if (this.podeEditar && typeof enxugarImagens === 'function' && [enxugarImagens(this.a.rituais), enxugarImagens(this.a.ataques), enxugarImagens(this.a.inventario)].some(Boolean)) this.salvar();
     this.root = root; this.render();
     this._unsub && this._unsub();
@@ -154,13 +155,15 @@ const Ficha = {
     const t = Dados.teste(this.a.attrs[st.attr], bonusPericia(this.a, per) + num(at.atkBonus));
     const crit = t.dado >= (num(at.critico) || 20);
     const bonusDano = (at.attrDano ? num(this.a.attrs[at.attrDano]) : 0) + num(at.danoBonus);
-    const d = Dados.dano(at.dano, at.mult, crit, bonusDano);
+    let danoBase = at.dano, sorteio = '';
+    if (Array.isArray(at.danoTabela) && at.danoTabela.length) { const r = 1 + Math.floor(Math.random() * at.danoTabela.length); danoBase = at.danoTabela[r - 1]; sorteio = `1d${at.danoTabela.length}=${r} → ${danoBase} | `; }
+    const d = Dados.dano(danoBase, at.mult, crit, bonusDano);
     let tot = d.total, extraTxt = '';
     (at.extras || []).forEach(e => { const x = Dados.dano(e.dano, e.mult ? at.mult : 1, crit, 0); tot += x.total; extraTxt += ` + ${x.det} ${e.tipo || ''}`; });
     const nomeP = (PERICIAS.find(x => x.id === per) || {}).nome || per;
     this.rolar({ tipo: 'ataque', titulo: at.nome, critico: crit,
       ataque: { total: t.total, tip: `${nomeP} (${st.attr.toUpperCase()}) = ${t.det}` },
-      dano: { total: tot, tip: `(${at.dano}${at.tipoDano ? ' - ' + at.tipoDano : ''}) | ${txtCritico(at)} = ${d.det}${extraTxt}${crit ? ' CRÍTICO' : ''}` } });
+      dano: { total: tot, tip: `${sorteio}(${danoBase}${at.tipoDano ? ' - ' + at.tipoDano : ''}) | ${txtCritico(at)} = ${d.det}${extraTxt}${crit ? ' CRÍTICO' : ''}` } });
   },
 
   render() {
@@ -378,7 +381,7 @@ const Ficha = {
         const arma = at.invId ? a.inventario.find(i => i.id === at.invId) : null;
         const mun = arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
         const contMun = mun ? `<span class="mun-linha">${htmlContador('tot', chaveMun(mun), totalMun(a, mun), mun, this.podeEditar)}</span>` : '';
-        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.dano)}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
+        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.danoTabela ? at.danoTabela[0] + '–' + at.danoTabela[at.danoTabela.length - 1] + ' (1d6)' : at.dano)}${(at.extras || []).map(e => ' + ' + esc(e.dano)).join('')}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
           aoRemover: this.podeEditar ? () => { if (at.doInventario) { const it = a.inventario.find(i => i.id === at.invId); if (it) it.equipado = false; } else a.ataques = a.ataques.filter(x => x.id !== at.id); this.salvar(); this.renderAba(); } : null,
           aoEditar: this.podeEditar ? () => at.doInventario ? this.modalItem(a.inventario.find(i => i.id === at.invId)) : this.modalAtaque(at) : null }));
       });
@@ -540,7 +543,7 @@ const Ficha = {
       if (!its.length) box.innerHTML = '<div class="vazio">Inventário vazio.</div>';
       its.forEach(it => {
         let dir = null;
-        if (it.tipoItem === 'arma' || it.tipoItem === 'protecao') {
+        if (it.tipoItem === 'arma' || it.tipoItem === 'protecao' || (it.tipoItem === 'amaldicoado' && it.armaAmaldicoada)) {
           dir = document.createElement('button'); dir.className = 'check-equip so-edicao-livre'; dir.title = 'Equipar'; dir.innerHTML = it.equipado ? IC.check : '';
           dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
         }
