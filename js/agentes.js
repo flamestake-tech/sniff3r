@@ -16,7 +16,7 @@ function cardAgente(a, opts = {}) {
 
 const Agentes = {
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. Clique em <b>Concluir</b> para salvar.</div><div class="bslot"></div><div class="cards"></div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
     let todos = [], f = '', organizando = false, ordem = [];
     // Ordem salva no perfil do usuário (users/{uid}.ordemAgentes). Agentes novos aparecem primeiro.
     try { const u = await DB.get('users/' + DB.user.uid); ordem = (u && Array.isArray(u.ordemAgentes)) ? u.ordemAgentes : []; } catch (e) {}
@@ -29,10 +29,21 @@ const Agentes = {
     $('.bslot', root).appendChild(UI.busca('Buscar', v => { f = normal(v); desenhar(); }));
     const c = $('.cards', root);
     const idsNaTela = () => $$('.card-agente', c).map(el => el.dataset.id);
+    // Salva a ordem automaticamente a cada mudança (não depende de clicar em Concluir)
+    let tSalvar = null;
+    const salvarOrdem = (avisar) => {
+      clearTimeout(tSalvar);
+      tSalvar = setTimeout(async () => {
+        ordem = idsNaTela();
+        try { await DB.set('users/' + DB.user.uid, { ordemAgentes: ordem }, true); if (avisar) UI.toast('Ordem salva.'); }
+        catch (e) { UI.toast('Não consegui salvar a ordem. Verifique a conexão.'); }
+      }, 350);
+    };
     const mover = (el, dir) => {
       const alvo = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
       if (!alvo) return;
       if (dir < 0) c.insertBefore(el, alvo); else c.insertBefore(alvo, el);
+      salvarOrdem();
     };
     const desenhar = () => {
       $('.contador', root).textContent = `Agentes: ${todos.length}/${LIMITE_AGENTES}`;
@@ -74,18 +85,20 @@ const Agentes = {
       const depois = (e.clientY > r.top + r.height / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) > r.height / 4) || (e.clientX > r.left + r.width / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) <= r.height / 4);
       c.insertBefore(arr.card, depois ? alvo.nextElementSibling : alvo);
     });
-    const soltar = () => { if (!arr) return; arr.card.classList.remove('arrastando'); arr = null; };
+    const soltar = () => { if (!arr) return; arr.card.classList.remove('arrastando'); arr = null; salvarOrdem(); };
     c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
 
     $('.organizar', root).onclick = async () => {
       if (!organizando) { organizando = true; desenhar(); return; }
-      ordem = idsNaTela(); organizando = false; desenhar();
-      try { await DB.set('users/' + DB.user.uid, { ordemAgentes: ordem }, true); UI.toast('Ordem salva.'); } catch (e) { UI.toast('Não consegui salvar a ordem.'); }
+      ordem = idsNaTela(); organizando = false; desenhar(); salvarOrdem(true);
     };
     $('.novo', root).onclick = () => location.hash = '#/agentes/novo';
     $('.importar-cris', root).onclick = () => Importar.modal();
     const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => { todos = l; if (!arr) desenhar(); });
-    App.aoSair = un;
+    // Se a ordem mudar em outro aparelho, a lista se atualiza sozinha
+    let unU = () => {};
+    try { unU = DB.watchDoc('users/' + DB.user.uid, u => { const o = u && Array.isArray(u.ordemAgentes) ? u.ordemAgentes : null; if (o && !organizando && !arr && o.join() !== ordem.join()) { ordem = o; desenhar(); } }) || (() => {}); } catch (e) {}
+    App.aoSair = () => { un && un(); unU && unU(); };
   },
   menuAgente(a) {
     return [
