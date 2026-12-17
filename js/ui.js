@@ -244,8 +244,10 @@ const UI = {
   // Abas de livro (navega entre o conteúdo de cada livro)
   fontes(sel, aoEscolher) {
     const d = document.createElement('div'); d.className = 'fontes';
-    const opts = [['Ordem Paranormal', 'op', IMG_LIVRO_OP], [SAH, 'fsah', IMG_LIVRO_SAH]];
-    const nota = sel === SAH ? 'Sobrevivendo ao Horror: suplemento de Ordem Paranormal RPG, descrito com palavras próprias.' : 'Ordem Paranormal RPG (livro de regras), descrito com palavras próprias.';
+    const extras = window.LIVROS_EXTRA || [];
+    const opts = [['Ordem Paranormal', 'op', IMG_LIVRO_OP], [SAH, 'fsah', IMG_LIVRO_SAH], ...extras.map(l => [l.nome, l.cls, l.img])];
+    const ex = extras.find(l => l.nome === sel);
+    const nota = ex ? ex.nota : sel === SAH ? 'Sobrevivendo ao Horror: suplemento de Ordem Paranormal RPG, descrito com palavras próprias.' : 'Ordem Paranormal RPG (livro de regras), descrito com palavras próprias.';
     d.innerHTML = opts.map(([n, c, img]) => `<button class="fonte capa ${c} ${sel === n ? 'on' : ''}" data-n="${esc(n)}" title="${esc(n)}" style="background-image:url('${img}')"></button>`).join('') + `<div class="fontes-nota">${nota} Use "Editar texto" para corrigir ou completar qualquer descrição.</div>`;
     $$('.fonte', d).forEach(f => f.onclick = () => aoEscolher(f.dataset.n));
     return d;

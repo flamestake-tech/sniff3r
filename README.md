@@ -52,3 +52,9 @@ Ao atualizar o site, suba os arquivos novos por cima. O pacote de atualização 
 - Ninguém edita a ficha de outra pessoa sem permissão (dono, "mestre edita" ou "qualquer um edita").
 - **Ficha privada:** só o dono e o mestre da campanha conseguem abrir. As outras fichas abrem por quem tiver o link, inclusive sem login, para o retrato do OBS funcionar.
 - **Homebrew:** a sua lista é só sua; um item compartilhado abre para quem estiver logado e tiver o link.
+
+## Livros
+
+- **Ordem Paranormal RPG** (livro de regras)
+- **Sobrevivendo ao Horror**
+- **Arquivos Secretos 01** (Agatha e os Transtornados): origens, poderes de ocultista, trilha Maledictólogo, poderes gerais, poderes paranormais de Sangue, rituais, itens e o anulado (`js/arquivos-secretos.js`). Imagens dos livros novos ficam em `img/`, carregadas só quando aparecem na tela.

@@ -2,7 +2,7 @@
 const Catalogo = {
   _txt: null,
   livro: 'Ordem Paranormal',
-  doLivro(x) { return (x.fonte === SAH) === (this.livro === SAH); },
+  doLivro(x) { return (x.fonte || 'Ordem Paranormal') === this.livro; },
   _abaLivro(desenhar) { return UI.fontes(this.livro, n => { this.livro = n; desenhar(true); }); },
   _chave: (tipo, nome) => tipo + '_' + normal(nome).replace(/[^a-z0-9]+/g, '-'),
   async carregarTextos() {
@@ -35,7 +35,7 @@ const Catalogo = {
     const min = v => { v = String(v || ''); return v ? v[0].toLowerCase() + v.slice(1) : ''; };
     const L = (k, v) => v ? `<div class="rl"><span>${k}:</span> ${esc(min(v))}</div>` : '';
     const src = imgRitual(r), img = src ? `<img src="${esc(src)}">` : simboloElemento(r.elemento, r.elemento === 'Morte' ? '#ddd' : cor);
-    return `<div class="rit-top"><div class="rit-info"><span class="rit-tag" style="background:${r.elemento === 'Sangue' ? '#d9534f' : cor};color:${claro ? '#000' : '#fff'}">${esc(String(r.elemento || '').toUpperCase())} ${r.circulo || ''}</span>
+    return `<div class="rit-top"><div class="rit-info"><span class="rit-tag" style="background:${r.elemento === 'Sangue' ? '#d9534f' : cor};color:${claro ? '#000' : '#fff'}">${esc([r.elemento, ...(r.elementos2 || [])].filter(Boolean).join(' / ').toUpperCase())} ${r.circulo || ''}</span>
       ${L('Execução', r.execucao)}${L('Alcance', r.alcance)}${L('Alvo', r.alvo)}${L('Duração', r.duracao)}${L('Resistência', r.resistencia)}${r.dano ? `<div class="rl"><span>Rolagem:</span> ${esc(r.dano)}</div>` : ''}</div>${src ? `<div class="rit-img simb">${img}</div>` : ''}</div>
       <div class="rit-txt">${r.desc || ''}</div>
       ${r.discente ? `<div class="rit-txt"><span class="rlab">Discente (+${num(r.peDiscente) || 2} PE):</span> ${r.discente}</div>` : ''}
@@ -131,7 +131,7 @@ const Catalogo = {
       const box = document.createElement('div'); box.style.marginTop = '10px'; corpo.appendChild(box);
       const lista = () => {
         box.innerHTML = '';
-        let L = (modo === 'base' ? RITUAIS.filter(r => this.doLivro(r)) : meus).filter(r => (el === 'Todos' || r.elemento === el) && (!circ || +r.circulo === circ) && (!f || normal(r.nome).includes(f)));
+        let L = (modo === 'base' ? RITUAIS.filter(r => this.doLivro(r)) : meus).filter(r => (el === 'Todos' || r.elemento === el || (r.elementos2 || []).includes(el)) && (!circ || +r.circulo === circ) && (!f || normal(r.nome).includes(f)));
         L = L.slice().sort((a, b) => a.nome.localeCompare(b.nome));
         if (!L.length) box.innerHTML = `<div class="vazio">${modo === 'meus' ? 'Crie rituais na página Homebrew.' : 'Nada encontrado.'}</div>`;
         L.forEach(r0 => { const r = modo === 'base' ? this.aplicar('rit', r0) : r0; const b = document.createElement('button'); b.className = 'add-plus'; b.innerHTML = IC.mais; b.onclick = e => { e.stopPropagation(); const c = clone(r); delete c._hb; aoAdd(c); UI.toast(r.nome + ' adicionado.'); }; const el = UI.acc({ titulo: r.nome, corpo: this.corpoRitual(r), direita: b }); box.appendChild(modo === 'base' ? this._comEditar(el, 'rit', r0, lista) : el); });
@@ -182,7 +182,7 @@ const Catalogo = {
       }
       corpo.appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }, f));
       const nota = { Armas: REGRAS_ARMAS, 'Proteções': REGRAS_PROTECOES, Geral: REGRAS_GERAIS, 'Itens Amaldiçoados': PRECO_MALDICAO }[aba];
-      if (modo === 'base' && nota && this.livro !== SAH) { const n = document.createElement('div'); n.className = 'nota-regra'; n.textContent = nota; corpo.appendChild(n); }
+      if (modo === 'base' && nota && this.livro === 'Ordem Paranormal') { const n = document.createElement('div'); n.className = 'nota-regra'; n.textContent = nota; corpo.appendChild(n); }
       const box = document.createElement('div'); box.style.marginTop = '10px'; corpo.appendChild(box);
       const lista = () => {
         box.innerHTML = '';
