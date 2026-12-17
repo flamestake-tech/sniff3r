@@ -65,7 +65,7 @@ function ataquesDoAgente(a) {
   });
   return [...doInv, ...(a.ataques || [])];
 }
-function txtCritico(at) { const c = num(at.critico) || 20; return (c < 20 ? c + '/' : '') + 'x' + (at.mult || 2); }
+function txtCritico(at) { if (at.semCritico) return '—'; const c = num(at.critico) || 20; return (c < 20 ? c + '/' : '') + 'x' + (at.mult || 2); }
 
 const Ficha = {
   a: null, id: null, aba: 'COMBATE', editAttr: false, podeEditar: true, souMestre: false, _t: null, _unsub: null, _sujo: false, logLocal: [], secao: 'info',

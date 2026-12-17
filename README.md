@@ -58,3 +58,4 @@ Ao atualizar o site, suba os arquivos novos por cima. O pacote de atualização 
 - **Ordem Paranormal RPG** (livro de regras)
 - **Sobrevivendo ao Horror**
 - **Arquivos Secretos 01** (Agatha e os Transtornados): origens, poderes de ocultista, trilha Maledictólogo, poderes gerais, poderes paranormais de Sangue, rituais, itens e o anulado (`js/arquivos-secretos.js`). Imagens dos livros novos ficam em `img/`, carregadas só quando aparecem na tela.
+- **Arquivos Secretos 04** (a Produção do Anfitrião): origens, poderes de combatente, especialista e ocultista, poderes gerais, poderes paranormais de Energia, ritual Backup, trilha Granadeiro Blaster, granadas, lançador de granadas e o simulacro (`js/arquivos-secretos-04.js`).

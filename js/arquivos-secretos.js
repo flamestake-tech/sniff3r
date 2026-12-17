@@ -2,7 +2,7 @@
 // Conteúdo de jogo do pacote: origens, poderes de ocultista, trilha Maledictólogo, poderes gerais,
 // poderes paranormais de Sangue, rituais, itens e o anulado.
 // Textos escritos com palavras próprias; custos, dados, DTs, pré-requisitos e condições conforme o livro.
-const AS = 'Arquivos Secretos';
+const AS = 'Arquivos Secretos 01';
 
 // Livros extras que aparecem no seletor de livros (catálogos, origens e ameaças)
 window.LIVROS_EXTRA = window.LIVROS_EXTRA || [];
