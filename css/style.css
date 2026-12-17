@@ -1005,3 +1005,15 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
   .menu-pop button { font-size: 15px; padding: 10px 16px; gap: 10px; }
   .menu-pop button svg { width: 16px; height: 16px; }
 }
+
+/* Seletor de livros em carrossel */
+.fontes .fontes-car { position: relative; width: 100%; }
+.fontes .fontes-trilho { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 2px; }
+.fontes .fontes-trilho::-webkit-scrollbar { display: none; }
+.fontes .fontes-trilho .fonte { flex: none; scroll-snap-align: start; }
+.fontes-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.55); cursor: pointer; }
+.fontes-seta[hidden] { display: none; }
+.fontes-seta svg { width: 22px; height: 22px; fill: var(--roxo); }
+.fontes-seta:hover { background: #f1e6fb; }
+.fontes-seta.esq { left: -4px; }
+.fontes-seta.dir { right: -4px; }

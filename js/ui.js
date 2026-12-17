@@ -257,8 +257,36 @@ const UI = {
     const opts = [['Ordem Paranormal', 'op', IMG_LIVRO_OP], [SAH, 'fsah', IMG_LIVRO_SAH], ...extras.map(l => [l.nome, l.cls, l.img])];
     const ex = extras.find(l => l.nome === sel);
     const nota = ex ? ex.nota : sel === SAH ? 'Sobrevivendo ao Horror: suplemento de Ordem Paranormal RPG, descrito com palavras próprias.' : 'Ordem Paranormal RPG (livro de regras), descrito com palavras próprias.';
-    d.innerHTML = opts.map(([n, c, img]) => `<button class="fonte capa ${c} ${sel === n ? 'on' : ''}" data-n="${esc(n)}" title="${esc(n)}" style="background-image:url('${img}')"></button>`).join('') + `<div class="fontes-nota">${nota} Use "Editar texto" para corrigir ou completar qualquer descrição.</div>`;
+    const seta = dir => `<button class="fontes-seta ${dir}" aria-label="${dir === 'dir' ? 'Próximos livros' : 'Livros anteriores'}" hidden><svg viewBox="0 0 24 24"><path d="${dir === 'dir' ? 'M9.3 5.3a1 1 0 0 0 0 1.4L14.6 12l-5.3 5.3a1 1 0 1 0 1.4 1.4l6-6a1 1 0 0 0 0-1.4l-6-6a1 1 0 0 0-1.4 0z' : 'M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 1 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z'}"/></svg></button>`;
+    d.innerHTML = `<div class="fontes-car">${seta('esq')}<div class="fontes-trilho">` + opts.map(([n, c, img]) => `<button class="fonte capa ${c} ${sel === n ? 'on' : ''}" data-n="${esc(n)}" title="${esc(n)}" style="background-image:url('${img}')"></button>`).join('') + `</div>${seta('dir')}</div><div class="fontes-nota">${nota} Use "Editar texto" para corrigir ou completar qualquer descrição.</div>`;
     $$('.fonte', d).forEach(f => f.onclick = () => aoEscolher(f.dataset.n));
+    // Carrossel: capas lado a lado, deslizando com o dedo/mouse ou pelas setas
+    const tr = $('.fontes-trilho', d), esq = $('.fontes-seta.esq', d), dir = $('.fontes-seta.dir', d);
+    const atualizar = () => {
+      const max = tr.scrollWidth - tr.clientWidth;
+      esq.hidden = tr.scrollLeft <= 4; dir.hidden = tr.scrollLeft >= max - 4;
+      UI._fontesScroll = tr.scrollLeft;
+    };
+    const passo = () => Math.max(120, tr.clientWidth * 0.8);
+    esq.onclick = e => { e.stopPropagation(); tr.scrollBy({ left: -passo(), behavior: 'smooth' }); };
+    dir.onclick = e => { e.stopPropagation(); tr.scrollBy({ left: passo(), behavior: 'smooth' }); };
+    tr.addEventListener('scroll', atualizar, { passive: true });
+    window.addEventListener('resize', atualizar);
+    // Arrastar com o mouse no computador
+    let arr = null;
+    tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; arr = { x: e.clientX, s: tr.scrollLeft, mov: false }; });
+    tr.addEventListener('pointermove', e => { if (!arr) return; const dx = e.clientX - arr.x; if (Math.abs(dx) > 5) arr.mov = true; if (arr.mov) tr.scrollLeft = arr.s - dx; });
+    const fim = () => { if (arr && arr.mov) { const bloq = ev => { ev.stopPropagation(); ev.preventDefault(); }; tr.addEventListener('click', bloq, { capture: true, once: true }); setTimeout(() => tr.removeEventListener('click', bloq, { capture: true }), 50); } arr = null; };
+    tr.addEventListener('pointerup', fim); tr.addEventListener('pointerleave', () => { arr = null; });
+    // Mantém a posição ao trocar de livro e garante que o livro escolhido apareça
+    requestAnimationFrame(() => {
+      tr.style.scrollBehavior = 'auto';
+      if (UI._fontesScroll) tr.scrollLeft = UI._fontesScroll;
+      const on = $('.fonte.on', tr);
+      if (on && (on.offsetLeft < tr.scrollLeft || on.offsetLeft + on.offsetWidth > tr.scrollLeft + tr.clientWidth)) tr.scrollLeft = on.offsetLeft - 8;
+      tr.style.scrollBehavior = '';
+      atualizar();
+    });
     return d;
   },
 };
