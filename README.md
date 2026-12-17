@@ -43,7 +43,7 @@ Ao atualizar o site, suba os arquivos novos por cima. O pacote de atualização 
 - **Rolagens:** com som e skins de dado; numa campanha, vão para o log do mestre (públicas ou privadas).
 - **Campanhas:** convite por link, capa, escudo do mestre com agentes, combates por iniciativa, investigação, relatórios, dados salvos e anotações.
 - **Ameaças:** catálogo do livro e de Sobrevivendo ao Horror, com fundo por elemento.
-- **Homebrew:** ameaças, habilidades, rituais e itens próprios, com link de compartilhar.
+- **Homebrew:** ameaças, habilidades, rituais e itens próprios (até 100 por usuário), com link de compartilhar.
 - **Mecânicas úteis:** regras básicas, elementos, interlúdio e patentes.
 - **Importar do C.R.I.S.:** fichas e campanhas pelo link.
 

@@ -92,7 +92,7 @@ const Ameacas = {
     corpo.innerHTML = `<div class="fa-aviso">Essa ficha está em modo de visualização, só para consulta.<br>Para usar em jogo, vá na página da campanha, crie um combate e adicione a ficha nele.</div>`;
     corpo.appendChild(this.cartao(a));
     const m = UI.modal({ titulo: '', corpo, classe: 'fa-modal', rodape: `<button class="btn-sec dup">${a.base ? 'Duplicar para Homebrew' : 'Duplicar'}</button>` });
-    $('.dup', m.el).onclick = async () => { const c = clone(a); delete c.id; delete c._hb; delete c.base; c.nome = a.base ? c.nome : c.nome + ' (cópia)'; await DB.add('homebrew', { owner: DB.user.uid, tipo: 'ameaca', criado: Date.now(), dados: c }); UI.toast('Copiada para a sua Homebrew.'); };
+    $('.dup', m.el).onclick = async () => { const c = clone(a); delete c.id; delete c._hb; delete c.base; c.nome = a.base ? c.nome : c.nome + ' (cópia)'; if (!(await Homebrew.podeCriar())) return; await DB.add('homebrew', { owner: DB.user.uid, tipo: 'ameaca', criado: Date.now(), dados: c }); UI.toast('Copiada para a sua Homebrew.'); };
   },
 
   pagina(root) {
@@ -139,15 +139,22 @@ const Ameacas = {
   },
 };
 
+const LIMITE_HOMEBREW = 100;
 const Homebrew = {
   async contar() { return (await DB.query('homebrew', [['owner', '==', DB.user.uid]])).length; },
+  // Limite de homebrew por usuário (somando ameaças, habilidades, rituais e itens)
+  async podeCriar() {
+    let n = 0; try { n = await this.contar(); } catch (e) {}
+    if (n >= LIMITE_HOMEBREW) { UI.toast(`Você chegou ao limite de ${LIMITE_HOMEBREW} homebrews. Delete alguma para criar outra.`); return false; }
+    return true;
+  },
   pagina(root) {
     let aba = 'AMEAÇAS', f = '', itens = [];
     const tipos = { 'AMEAÇAS': 'ameaca', 'HABILIDADES': 'habilidade', 'RITUAIS': 'ritual', 'ITENS': 'item' };
     root.innerHTML = `<div class="hb-wrap"><div class="tabs grandes"></div><div class="hb-top"><h3></h3><button class="btn add" style="padding:8px 7px">Adicionar</button></div><div class="bs"></div><div class="lst" style="margin-top:14px"></div></div>`;
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     const tabs = () => { const t = $('.tabs', root); t.innerHTML = Object.keys(tipos).map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { aba = b.textContent; f = ''; $('.bs input', root).value = ''; tabs(); lista(); }); };
-    const salvarNovo = async dados => { await DB.add('homebrew', { owner: DB.user.uid, tipo: tipos[aba], criado: Date.now(), dados }); };
+    const salvarNovo = async dados => { if (!(await Homebrew.podeCriar())) return; await DB.add('homebrew', { owner: DB.user.uid, tipo: tipos[aba], criado: Date.now(), dados }); };
     const editar = (h, ok) => {
       const t = tipos[aba];
       if (t === 'ameaca') Ameacas.editar(h, ok);
@@ -156,7 +163,8 @@ const Homebrew = {
       if (t === 'item') { if (h) Catalogo.editarItem(h, null, ok); else { const corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; [['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['amaldicoado', 'Item Amaldiçoado']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'btn-sec'; b.textContent = n; b.onclick = () => { m.fechar(); Catalogo.editarItem(null, k, ok); }; corpo.appendChild(b); }); const m = UI.modal({ titulo: 'Tipo de item', corpo, classe: 'medio' }); } }
     };
     const lista = () => {
-      $('.hb-top h3', root).textContent = `Homebrew (${itens.length})`;
+      $('.hb-top h3', root).textContent = `Homebrew (${itens.length}/${LIMITE_HOMEBREW})`;
+      $('.add', root).disabled = itens.length >= LIMITE_HOMEBREW;
       const l = $('.lst', root); l.innerHTML = '';
       const doTipo = itens.filter(h => h.tipo === tipos[aba] && (!f || normal(h.dados.nome).includes(f))).sort((x, y) => (x.dados.nome || '').localeCompare(y.dados.nome || ''));
       if (!doTipo.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nada criado ainda.</div>';
@@ -177,7 +185,7 @@ const Homebrew = {
         l.appendChild(UI.acc({ titulo: h.dados.nome, meta, corpo, direita: dir }));
       });
     };
-    $('.add', root).onclick = () => editar(null, d => { delete d.id; salvarNovo(d); });
+    $('.add', root).onclick = () => { if (itens.length >= LIMITE_HOMEBREW) return UI.toast(`Você chegou ao limite de ${LIMITE_HOMEBREW} homebrews. Delete alguma para criar outra.`); editar(null, d => { delete d.id; salvarNovo(d); }); };
     tabs();
     const un = DB.watchQuery('homebrew', [['owner', '==', DB.user.uid]], l => { itens = l; lista(); });
     App.aoSair = un;
