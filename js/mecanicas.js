@@ -1,0 +1,164 @@
+// ===== Mecânicas Úteis (regras reescritas com palavras próprias) =====
+const Mecanicas = {
+  _aba: 'Básicas',
+  pagina(root) {
+    root.innerHTML = `<div class="wrap mec" style="max-width:900px">
+      <h2 class="mec-h1">Mecânicas Úteis</h2>
+      <p class="mec-sub">Um resumo rápido das regras de Ordem Paranormal RPG, com palavras próprias, para consultar durante o jogo.</p>
+      <div class="mec-host"></div></div>`;
+    this.montar($('.mec-host', root));
+    window.scrollTo(0, 0);
+  },
+  modal() {
+    const corpo = document.createElement('div'); corpo.className = 'mec mec-modal';
+    this.montar(corpo);
+    UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
+  },
+  montar(host) {
+    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes'];
+    host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
+    const tabs = () => {
+      const t = $('.mec-tabs', host);
+      t.innerHTML = abas.map(a => `<button class="${a === this._aba ? 'on' : ''}">${a}</button>`).join('');
+      $$('button', t).forEach(b => b.onclick = () => { this._aba = b.textContent; tabs(); corpo(); });
+    };
+    const corpo = () => {
+      const c = $('.mec-corpo', host);
+      c.innerHTML = this._aba === 'Básicas' ? this.basicas()
+        : this._aba === 'Elementos' ? this.elementos()
+        : this._aba === 'Interlúdio' ? this.interludio()
+        : this.patentes();
+      c.scrollTop = 0;
+    };
+    tabs(); corpo();
+  },
+
+  bloco(titulo, html) { return `<div class="mec-bloco"><h3>${titulo}</h3>${html}</div>`; },
+
+  basicas() {
+    return `
+    ${this.bloco('Testes', `
+      <p>Quase tudo no jogo é resolvido por um <b>teste</b>: role <b>1d20</b>, some o valor do <b>atributo</b> ligado à perícia e o <b>bônus da perícia</b> (treinamento + outros), e compare com uma <b>DT</b> (Dificuldade). Se igualar ou passar da DT, você teve sucesso.</p>
+      <p>Alguns testes são <b>opostos</b>: em vez de uma DT fixa, os dois lados rolam e o maior vence (como Furtividade contra Percepção).</p>`)}
+    ${this.bloco('Graus de treinamento', `
+      <p>Ser treinado numa perícia soma um bônus fixo, que cresce conforme o seu NEX:</p>
+      <table class="mec-tab"><tr><th>Grau</th><th>Bônus</th></tr>
+        <tr><td>Destreinado</td><td>+0</td></tr>
+        <tr><td>Treinado</td><td>+5</td></tr>
+        <tr><td>Veterano (NEX 35%+)</td><td>+10</td></tr>
+        <tr><td>Expert (NEX 70%+)</td><td>+15</td></tr></table>
+      <p>Algumas perícias (marcadas com <b>*</b> na ficha) só podem ser usadas se você for treinado nelas.</p>`)}
+    ${this.bloco('Dificuldades (DT) comuns', `
+      <table class="mec-tab"><tr><th>Dificuldade</th><th>DT</th></tr>
+        <tr><td>Muito fácil</td><td>10</td></tr>
+        <tr><td>Fácil</td><td>15</td></tr>
+        <tr><td>Média</td><td>20</td></tr>
+        <tr><td>Difícil</td><td>25</td></tr>
+        <tr><td>Muito difícil</td><td>30</td></tr>
+        <tr><td>Quase impossível</td><td>40</td></tr></table>`)}
+    ${this.bloco('Acerto crítico', `
+      <p>Ataques têm uma <b>margem de ameaça</b> (por padrão, 20) e um <b>multiplicador</b> (por padrão, ×2). Se o dado de ataque cair dentro da margem e o ataque acertar, o dano é multiplicado. Armas e habilidades podem melhorar a margem (ex.: 19–20) ou o multiplicador (×3).</p>`)}
+    ${this.bloco('NEX — Nível de Exposição', `
+      <p>O <b>NEX</b> mede o quanto você já foi exposto ao paranormal, de <b>5%</b> a <b>99%</b>. Quanto maior, mais poderoso (e mais em risco) o agente: ele abre novos graus de treinamento, habilidades e círculos de ritual, mas também aproxima a pessoa do Outro Lado.</p>`)}
+    ${this.bloco('Vida, Sanidade e Esforço', `
+      <p><b>PV (Vida):</b> sua saúde física. Chegar a 0 te deixa morrendo.</p>
+      <p><b>SAN (Sanidade):</b> sua estabilidade mental. Perder sanidade causa traumas; chegar a 0 enlouquece o personagem.</p>
+      <p><b>PE (Pontos de Esforço):</b> o combustível para habilidades e rituais. Você gasta PE para ativar poderes, e tem um limite de PE por turno.</p>`)}
+    ${this.bloco('Ações no turno', `
+      <p>No seu turno você pode fazer, por padrão, <b>uma ação padrão</b>, <b>uma ação de movimento</b> e <b>ações livres</b>. Fora do seu turno, pode usar <b>uma reação</b> por rodada.</p>
+      <ul class="mec-lista">
+        <li><b>Padrão:</b> atacar, lançar um ritual, usar uma habilidade.</li>
+        <li><b>Movimento:</b> se deslocar, sacar um item, levantar.</li>
+        <li><b>Completa:</b> ocupa a ação padrão e a de movimento juntas.</li>
+        <li><b>Livre:</b> coisas rápidas, como falar uma frase.</li>
+        <li><b>Reação:</b> responde a um gatilho, como uma esquiva ou um ataque de oportunidade.</li>
+      </ul>
+      <p>O deslocamento padrão de um humano é <b>9 metros</b> (6 quadrados) por ação de movimento.</p>`)}
+    `;
+  },
+
+  elementos() {
+    const E = [
+      { nome: 'Conhecimento', cor: '#e6a800', tx: '#000', tema: 'A verdade proibida e a loucura de saber além do que a mente humana aguenta.', manif: 'Língua da Verdade — sigilos e símbolos impossíveis de ler sem enlouquecer.', sub: 'Sonho', subm: 'Gás de Morpheus (portal ao mundo dos sonhos).', bate: 'Energia', fraco: 'Sangue' },
+      { nome: 'Energia', cor: '#9b30ff', tx: '#fff', tema: 'O caos e a transformação — o elemento que não segue regra nenhuma, nem a própria.', manif: 'Desordem Prismática — plasma sólido prismático que distorce tudo ao redor.', sub: 'Paradoxo', subm: 'Vapor Causal (plasma paradoxal).', bate: 'Morte', fraco: 'Conhecimento' },
+      { nome: 'Morte', cor: '#1a1a1a', tx: '#fff', tema: 'O fim, o apodrecimento e a entropia que consome toda a existência.', manif: 'Lodo Parasita — lodo entrópico que corrói, apodrece e mata.', sub: 'Tinta', subm: 'Força Criativa (tinta física).', bate: 'Sangue', fraco: 'Energia' },
+      { nome: 'Sangue', cor: '#8b0000', tx: '#fff', tema: 'A vida, a violência, o desejo e o instinto levados ao extremo.', manif: 'Sangue de Demônio — sangue lascivo, vivo e corrompido.', sub: 'Música', subm: 'Instrumentos de Âmago (instrumentos semirreais).', bate: 'Conhecimento', fraco: 'Morte' },
+    ];
+    const sym = (n) => (typeof SKIN_SYMBOL !== 'undefined' && SKIN_SYMBOL[n]) ? `<img src="${SKIN_SYMBOL[n]}" alt="">` : '';
+    const cards = E.map(e => `
+      <div class="elem-card" style="--ec:${e.cor}">
+        <div class="elem-top"><div class="elem-sim">${sym(e.nome)}</div><h4>${e.nome}</h4></div>
+        <p class="elem-tema">${e.tema}</p>
+        <p class="elem-l"><b>Manifestação física:</b> ${e.manif}</p>
+        <p class="elem-l"><b>Sub-elemento:</b> ${e.sub} — ${e.subm}</p>
+        <p class="elem-l"><b>Afinidade:</b> forte contra <b>${e.bate}</b>, vulnerável a <b>${e.fraco}</b>.</p>
+      </div>`).join('');
+    return `
+    ${this.bloco('Os quatro elementos', `
+      <p>O paranormal se divide em quatro elementos principais. Cada um tem um tema, uma forma de se manifestar no mundo físico e um <b>sub-elemento</b> que faz a ponte para o próximo. Eles formam um ciclo: cada elemento é forte contra um e vulnerável a outro (quem é vulnerável sofre <b>dano dobrado</b>).</p>
+      <div class="elem-grid">${cards}</div>`)}
+    ${this.bloco('O ciclo', `
+      <div class="ciclo"><img class="ciclo-sig" src="${typeof IMG_OCULTISTA !== 'undefined' ? IMG_OCULTISTA : ''}" alt="">
+        <p><b>Conhecimento → Energia → Morte → Sangue → Conhecimento.</b></p>
+        <p>Cada elemento é forte contra o próximo da seta e vulnerável ao anterior. Então: Conhecimento vence Energia, Energia vence Morte, Morte vence Sangue e Sangue vence Conhecimento.</p></div>`)}
+    ${this.bloco('Medo e Realidade', `
+      <p><b>Medo:</b> não é um quinto elemento "puro", mas a soma de todos eles — o terror primordial que nasce quando o Outro Lado se mostra por inteiro. Criaturas de Medo raramente podem ser só combatidas: é preciso <b>desvendar o enigma</b> por trás delas.</p>
+      <p><b>Realidade:</b> é o nosso lado, o mundo comum e as pessoas normais. Na ficha de ameaças, as entradas de Realidade são pessoas e animais mundanos — o oposto do paranormal, e muitas vezes as vítimas dele. Sua manifestação "impossível" é o <b>Vislumbre de Deus</b> (matéria impossível), o que surge quando a Realidade é dobrada ao limite.</p>`)}
+    `;
+  },
+
+  interludio() {
+    const acao = (nome, tag, html) => `<div class="mec-acao"><div class="mec-acao-top"><h4>${nome}</h4>${tag ? `<span class="mec-tag">${tag}</span>` : ''}</div>${html}</div>`;
+    const prato = (nome, combo, efeito, txt) => `<div class="mec-prato"><div class="mec-prato-nome">${nome}</div><p>${txt}</p><div class="mec-combo"><span>+ ${combo}</span>${efeito}</div></div>`;
+    return `
+    <div class="mec-destaque">Em cada interlúdio, cada personagem escolhe <b>até duas</b> das ações abaixo.</div>
+    ${this.bloco('Alimentar-se', `
+      <p>Não é um lanche qualquer: é uma refeição caprichada. Pode ser algo que o personagem cozinha com cuidado, uma encomenda de um lugar bom ou uma ida a um restaurante específico. Você escolhe <b>um prato</b> e recebe o efeito dele.</p>
+      <p>Cada personagem só aproveita <b>uma refeição por interlúdio</b>. O mestre pode pedir que exista um lugar onde conseguir a comida, como um mercado ou o restaurante da pousada.</p>
+      <div class="mec-pratos">
+        ${prato('Prato Favorito', 'Relaxar', '<b>+2 SAN</b> a mais na recuperação.', 'A comida preferida do personagem, um pouco de conforto no meio do horror.')}
+        ${prato('Prato Nutritivo', 'Dormir', 'A recuperação de <b>PV</b> sobe um nível (ex.: dobrada vira triplicada).', 'Uma refeição variada e saudável.')}
+        ${prato('Prato Energético', 'Dormir', 'A recuperação de <b>PE</b> sobe um nível (ex.: dobrada vira triplicada).', 'Comida que deixa a mente desperta e concentrada.')}
+        ${prato('Prato Rápido', 'Revisar Caso', '<b>+5</b> em um teste de perícia.', 'Fácil de preparar, mas ainda nutritivo: sobra mais tempo pro trabalho.')}
+      </div>
+      <p class="mec-obs">O efeito do prato só vale se o personagem também fizer a ação indicada no mesmo interlúdio.</p>`)}
+    ${this.bloco('Dormir', `
+      <p>Uma noite de sono ou um cochilo. O personagem recupera <b>PV e PE</b> a partir do seu <b>limite de PE por rodada</b> (Tabela 1.2), e a qualidade do lugar multiplica esse valor. Exemplo: com NEX 35% o limite é 7, então uma noite normal devolve 7 PV e 7 PE.</p>
+      <table class="mec-tabela">
+        <thead><tr><th>Condição</th><th>Recupera</th><th>Exemplo de lugar</th></tr></thead>
+        <tbody>
+          <tr><td><b>Precária</b></td><td>Metade</td><td>Dentro do carro, barraca de acampamento</td></tr>
+          <tr><td><b>Normal</b></td><td>Igual ao limite de PE</td><td>Quarto simples com cama e banheiro</td></tr>
+          <tr><td><b>Confortável</b></td><td>O dobro</td><td>Hotel ou pousada três estrelas</td></tr>
+          <tr><td><b>Luxuosa</b></td><td>O triplo</td><td>Hotel de luxo, serviço vip, comida de alto nível</td></tr>
+        </tbody>
+      </table>
+      <p>A condição disponível depende do <b>limite de crédito</b> do grupo e de onde vocês estão. Numa cidade pequena, por exemplo, nem com crédito alto dá pra ter luxo.</p>
+      <p class="mec-obs">Só dá pra dormir uma vez por interlúdio.</p>`)}
+    <div class="mec-acoes">
+      ${acao('Relaxar', 'SAN', `<p>O personagem faz algo que acha gostoso pra descansar a cabeça. Funciona como <b>Dormir</b>, com a mesma tabela de condições, mas recupera <b>Sanidade</b> no lugar de PV e PE.</p><p>Em grupo rende mais: cada personagem que também relaxar no mesmo interlúdio dá <b>+1 SAN</b> extra a todos os participantes.</p><p class="mec-obs">Uma vez por interlúdio.</p>`)}
+      ${acao('Exercitar-se', '+1d6', `<p>Correr, puxar ferro, treinar golpes. Rende um bônus de <b>+1d6</b> pra usar em um teste de <b>Agilidade, Força ou Vigor</b> até o fim da missão.</p><p class="mec-obs">Dá pra juntar vários bônus, até um total igual ao seu Vigor, mas só um por teste.</p>`)}
+      ${acao('Ler', '+1d6', `<p>Um livro, artigo ou material útil pras suas perícias ou pro caso (meme da internet não conta). Rende <b>+1d6</b> pra usar em um teste de <b>Intelecto ou Presença</b> até o fim da missão.</p><p class="mec-obs">Dá pra juntar vários bônus, até um total igual ao seu Intelecto, mas só um por teste.</p>`)}
+      ${acao('Manutenção', 'Itens', `<p>Consertar um item quebrado. Os PV do item voltam ao máximo.</p>`)}
+      ${acao('Revisar Caso', 'Pistas', `<p>Repassar anotações e pistas. Escolha uma cena de investigação que já aconteceu e faça o teste de perícia que fizer sentido, como se estivesse lá de novo. Por exemplo: rever as fotos do local com Percepção. A DT segue as regras de <b>Ações de Investigação</b>.</p><p>Se passar, o personagem acha uma pista daquela cena que tinha escapado. Se não sobrou nenhuma, o mestre confirma que vocês já encontraram tudo.</p><p class="mec-obs">Dá pra usar essa ação duas vezes no mesmo interlúdio.</p>`)}
+    </div>
+    ${this.bloco('Combos que valem a pena', `
+      <p>Como são só duas ações, o jeito de render mais é juntar um prato com a ação que ele potencializa:</p>
+      <ul class="mec-lista">
+        <li><b>Prato Favorito + Relaxar:</b> recupera mais Sanidade.</li>
+        <li><b>Prato Nutritivo + Dormir:</b> recupera mais Vida.</li>
+        <li><b>Prato Energético + Dormir:</b> recupera mais Esforço.</li>
+        <li><b>Prato Rápido + Revisar Caso:</b> +5 no teste pra achar a pista.</li>
+      </ul>`)}
+    `;
+  },
+  patentes() {
+    return `
+    ${this.bloco('Patentes da Ordem', `
+      <p>Conforme você acumula <b>Prestígio</b> (PP) cumprindo missões, sobe de patente dentro da Ordem. Cada patente libera um <b>limite de itens</b> por categoria (I a IV) e um nível de <b>crédito</b> para requisitar equipamento.</p>
+      <table class="mec-tab"><tr><th>Patente</th><th>Prestígio</th><th>Itens (I / II / III / IV)</th><th>Crédito</th></tr>
+      ${PATENTES.map(p => `<tr><td>${esc(p.nome)}</td><td>${p.pp}</td><td>${p.limite.join(' / ')}</td><td>${esc(p.credito)}</td></tr>`).join('')}</table>
+      <p class="mec-obs">Ao escolher a patente na aba Inventário da ficha, os limites de itens e o crédito são preenchidos automaticamente.</p>`)}
+    `;
+  },
+};

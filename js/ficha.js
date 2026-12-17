@@ -1,0 +1,598 @@
+// ===== Ficha do agente =====
+function novoAgente(base = {}) {
+  const pericias = {}; PERICIAS.forEach(p => pericias[p.id] = { attr: p.attr, treino: 0, outros: 0 });
+  return Object.assign({
+    owner: DB.user.uid, ownerNome: DB.user.nome, criado: Date.now(), nome: '', jogador: '', origem: '', classe: '', classeBase: 'Mundano', foto: '',
+    campanhaId: '', campanhaNome: '', attrs: { agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, nex: 5, nivel: 1, peTurno: 1, desl: { m: 9, q: 6 },
+    pv: { a: 0, m: 0 }, san: { a: 0, m: 0 }, pe: { a: 0, m: 0 }, det: { a: 0, m: 0 }, sah: false,
+    defEquip: 0, defOutros: 0, protecao: '', resistencias: '', proficiencias: '', pericias,
+    ataques: [], habilidades: [], rituais: [], inventario: [],
+    pp: 0, patente: 'Recruta', limite: [2, 0, 0, 0], credito: 'Baixo', cargaMax: 5,
+    desc: { anotacoes: '', aparencia: '', personalidade: '', historico: '', objetivo: '' },
+    config: { classeCalc: 'Mundano', privada: false, mestreEdita: true, todosEditam: false },
+    skin: { nome: 'Esmeralda', cor: '#90ee90' },
+  }, base);
+}
+
+function aplicarMaximos(a, forcar) {
+  migrarSah(a);
+  const cl = a.config.classeCalc || a.classeBase;
+  const m = calcMaximos(cl, a.nex, a.attrs, passoDoAgente(a));
+  ['pv', 'pe', 'san', 'det'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const cheio = a[k].a >= a[k].m; a[k].m = m[k]; if (cheio || forcar) a[k].a = m[k]; });
+  a.peTurno = (cl === 'Mundano' || cl === 'Sobrevivente') ? 1 : passoDoAgente(a);
+  garantirEmpenho(a);
+  a.cargaMax = (+a.attrs.for || 0) > 0 ? (+a.attrs.for) * 5 : 2;
+}
+
+// Regras opcionais do Sobrevivendo ao Horror ficam em a.config (sahNivel, sahSemSan)
+function migrarSah(a) {
+  a.config = a.config || {};
+  if (a.sah && a.config.sahSemSan === undefined) a.config.sahSemSan = true;
+  if (a.config.sahNivel === undefined) a.config.sahNivel = false;
+  if (a.config.sahSemSan === undefined) a.config.sahSemSan = false;
+  if (a.estagio === undefined) a.estagio = 1;
+  if (a.nivel === undefined || a.nivel === null) a.nivel = Math.max(0, Math.floor((Number(a.nex) || 0) / 5));
+  a.det = a.det || { a: 0, m: 0 };
+}
+function semSan(a) { return !!((a.config && a.config.sahSemSan) || (a.sah && !(a.config && a.config.sahSemSan === false))); }
+// Pessoas comuns (Mundano / Sobrevivente) recebem a habilidade Empenho automaticamente
+function garantirEmpenho(a) {
+  const cl = a.config.classeCalc || a.classeBase;
+  if (cl !== 'Mundano' && cl !== 'Sobrevivente') return;
+  a.habilidades = a.habilidades || [];
+  if (a.habilidades.some(h => /empenho/i.test(h.nome))) return;
+  const [nx, n, d] = CLASSES[cl].habilidades[0];
+  a.habilidades.unshift({ id: DB.id(), nome: n, desc: d });
+}
+
+function bonusPericia(a, id) { const p = a.pericias[id] || {}; return num(p.treino) + num(p.outros); }
+function corTreino(t) { t = num(t); return t >= 15 ? '#e0a030' : t >= 10 ? '#3a8ee6' : t >= 5 ? '#3d8b40' : '#fff'; }
+// Defesa, bloqueio e esquiva: calculados automaticamente, mas o jogador pode digitar outro valor
+const manual = v => v !== undefined && v !== null && v !== '';
+function defesaAuto(a) { return 10 + num(a.attrs.agi) + num(a.defEquip) + num(a.defOutros); }
+function defesaTotal(a) { return manual(a.defManual) ? num(a.defManual) : defesaAuto(a); }
+function bloqueioTotal(a) { return manual(a.bloqManual) ? num(a.bloqManual) : bonusPericia(a, 'fortitude'); }
+function esquivaTotal(a) { return manual(a.esqManual) ? num(a.esqManual) : defesaTotal(a) + bonusPericia(a, 'reflexos'); }
+
+// Ataques = ataques próprios + armas equipadas
+function ataquesDoAgente(a) {
+  const doInv = (a.inventario || []).filter(i => i.tipoItem === 'arma' && i.equipado).map(i => {
+    const ef = (i.melhorias || []).reduce((o, m) => { const e = m.efeito || {}; o.atk += e.atk || 0; o.crit += e.crit || 0; o.dano += e.dano || 0; o.dado += e.dado || 0; o.mult += e.mult || 0; if (e.extra) o.extras.push(clone(e.extra)); return o; }, { atk: 0, crit: 0, dano: 0, dado: 0, mult: 0, extras: [] });
+    let dano = String(i.dano || '1d4').split('/')[0];
+    if (ef.dado) dano = dano.replace(/^(\d*)d(\d+)/, (_, n, f) => ((n === '' ? 1 : +n) + ef.dado) + 'd' + f);
+    const cc = i.tipo === 'Corpo a Corpo';
+    return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, dano, critico: Math.max(2, num(i.critico || 20) - ef.crit), mult: (i.mult || 2) + ef.mult, extras: ef.extras, atkBonus: ef.atk, danoBonus: ef.dano, tipoDano: i.tipoDano, alcance: i.alcance, pericia: cc ? 'luta' : 'pontaria', attrDano: cc ? 'for' : '', desc: i.desc, doInventario: true };
+  });
+  return [...doInv, ...(a.ataques || [])];
+}
+function txtCritico(at) { const c = num(at.critico) || 20; return (c < 20 ? c + '/' : '') + 'x' + (at.mult || 2); }
+
+const Ficha = {
+  a: null, id: null, aba: 'COMBATE', editAttr: false, podeEditar: true, souMestre: false, _t: null, _unsub: null, _sujo: false, logLocal: [], secao: 'info',
+
+  async abrir(id, root) {
+    this.id = id; this.secao = 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = [];
+    root.innerHTML = '<div class="vazio" style="text-align:center">Carregando ficha…</div>';
+    const a = await DB.get('agents/' + id);
+    if (!a) { root.innerHTML = '<div class="vazio" style="text-align:center">Ficha não encontrada.</div>'; return; }
+    let camp = null; if (a.campanhaId) camp = await DB.get('campaigns/' + a.campanhaId);
+    this.souMestre = !!(camp && camp.owner === DB.user.uid);
+    const dono = a.owner === DB.user.uid;
+    if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
+    this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
+    this.a = Object.assign(novoAgente(), a); delete this.a.id;
+    this.root = root; this.render();
+    this._unsub && this._unsub();
+    this._unsub = DB.watchDoc('agents/' + id, d => {
+      if (!d || this._sujo || App.rotaAtual !== 'ficha') return;
+      const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+      const novo = Object.assign(novoAgente(), d); delete novo.id;
+      if (JSON.stringify(novo) !== JSON.stringify(this.a)) { this.a = novo; this.render(); }
+    });
+    App.aoSair = () => { this._unsub && this._unsub(); this._unsub = null; this.salvarJa(); };
+  },
+
+  salvar() { if (!this.podeEditar) return; this._sujo = true; clearTimeout(this._t); this._t = setTimeout(() => this.salvarJa(), 450); },
+  salvarJa() { if (!this._sujo) return; clearTimeout(this._t); this._sujo = false; return DB.set('agents/' + this.id, this.a).catch(e => UI.toast('Erro ao salvar: ' + e.message)); },
+
+  rolar(r) { r.autor = this.a.nome || 'Agente'; r.agenteId = this.id; r.skin = this.a.skin; r.t = Date.now(); this.logLocal.push(r); Rolagens.publicar(this.a.campanhaId, r); },
+  modalPericia(id) {
+    const p = PERICIAS.find(x => x.id === id); if (!p) return;
+    const d = descPericia(id);
+    const corpo = document.createElement('div'); corpo.className = 'peric-desc';
+    let html = d ? `<p>${esc(d.t)}</p>` : '<p>Sem descrição cadastrada.</p>';
+    if (d && d.u) html += d.u.map(([termo, txt]) => `<p><b>${esc(termo)}.</b> ${esc(txt)}</p>`).join('');
+    corpo.innerHTML = html;
+    const m = UI.modal({ titulo: p.nome, corpo, rodape: `<button class="btn rolar-per">Rolar perícia</button>` });
+    const rb = $('.rolar-per', m.el); if (rb) rb.onclick = () => { m.fechar(); this.rolarPericia(id); };
+  },
+  rolarPericia(id) {
+    const p = PERICIAS.find(x => x.id === id), st = this.a.pericias[id];
+    const t = Dados.teste(this.a.attrs[st.attr], bonusPericia(this.a, id));
+    this.rolar({ tipo: 'teste', titulo: p.nome, det: t.det, total: t.total });
+  },
+  rolarAtributo(k) {
+    const t = Dados.teste(this.a.attrs[k], 0);
+    this.rolar({ tipo: 'teste', titulo: ATRIBUTOS.find(x => x.id === k).nome, det: t.det, total: t.total });
+  },
+  rolarLivre(expr) {
+    const r = Dados.expr(expr); if (!r) return UI.toast('Expressão inválida. Use algo como 2d6+3.');
+    this.rolar({ tipo: 'teste', titulo: 'Resultado', det: r.det, expr, total: r.total });
+  },
+  rolarAtaque(at) {
+    const per = at.pericia || 'luta', st = this.a.pericias[per] || { attr: 'for' };
+    const t = Dados.teste(this.a.attrs[st.attr], bonusPericia(this.a, per) + num(at.atkBonus));
+    const crit = t.dado >= (num(at.critico) || 20);
+    const bonusDano = (at.attrDano ? num(this.a.attrs[at.attrDano]) : 0) + num(at.danoBonus);
+    const d = Dados.dano(at.dano, at.mult, crit, bonusDano);
+    let tot = d.total, extraTxt = '';
+    (at.extras || []).forEach(e => { const x = Dados.dano(e.dano, e.mult ? at.mult : 1, crit, 0); tot += x.total; extraTxt += ` + ${x.det} ${e.tipo || ''}`; });
+    const nomeP = (PERICIAS.find(x => x.id === per) || {}).nome || per;
+    this.rolar({ tipo: 'ataque', titulo: at.nome, critico: crit,
+      ataque: { total: t.total, tip: `${nomeP} (${st.attr.toUpperCase()}) = ${t.det}` },
+      dano: { total: tot, tip: `(${at.dano}${at.tipoDano ? ' - ' + at.tipoDano : ''}) | ${txtCritico(at)} = ${d.det}${extraTxt}${crit ? ' CRÍTICO' : ''}` } });
+  },
+
+  render() {
+    const a = this.a, r = this.root;
+    r.innerHTML = `<div class="ficha" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}>
+      <div class="ficha-topo">
+        <button class="ficha-foto" data-act="foto">${a.foto ? `<img src="${esc(a.foto)}">` : `<div class="avatar-vazio" style="width:100%;height:100%">+</div>`}</button>
+        <div class="info-cols">
+          <div class="info-line"><h3>PERSONAGEM</h3><input class="sheet-input" data-k="nome" value="${esc(a.nome)}"></div>
+          <div class="info-line"><h3>JOGADOR</h3><input class="sheet-input" data-k="jogador" value="${esc(a.jogador)}"></div>
+          <div class="info-line"><h3>ORIGEM</h3><input class="sheet-input" data-k="origem" value="${esc(a.origem)}"></div>
+          <div class="info-line"><h3>CLASSE</h3><input class="sheet-input" data-k="classe" value="${esc(a.classe)}"></div>
+        </div>
+      </div>
+      <div class="ficha-tools">
+        <button class="log-btn" data-act="log" title="Rolagens">${IC.log}</button>
+        ${a.campanhaId ? `<a class="camp-link" href="#/campanha/${a.campanhaId}">Campanha: <b>${esc(a.campanhaNome || 'Ver')}</b></a>` : '<span class="camp-link">Sem campanha</span>'}
+        <span class="esp"></span>
+        <button class="btn-person" data-act="skins">Personalização</button>
+        <button class="icon-btn" data-act="calc" title="Calculadora">${IC.calc}</button><button class="icon-btn" data-act="mecanicas" title="Mecânicas úteis">${IC.livro}</button>
+        <button class="icon-btn" data-act="share" title="Compartilhar">${IC.share}</button>
+        <button class="icon-btn" data-act="config" title="Configurações">${IC.gear}</button>
+      </div>
+      <div class="col-stats"></div>
+      <div class="col-pericias"></div>
+      <div class="col-tabs"></div>
+    </div>
+    <div class="mob-fabs"><button class="fab fab-log" data-act="log" aria-label="Resultados">${IC.log}</button><button class="fab fab-sec" data-act="secoes" aria-label="Seções da ficha">${IC.grade}</button></div>`;
+    this.renderStats(); this.renderPericias(); this.renderAba();
+    $$('[data-k]', r).forEach(i => i.oninput = () => { a[i.dataset.k] = i.value; this.salvar(); });
+    $$('[data-act]', r).forEach(b => b.onclick = () => this.acao(b.dataset.act));
+    this.aplicarPermissao(r);
+  },
+  aplicarPermissao(el) {
+    if (this.podeEditar) return;
+    $$('input, textarea, select', el).forEach(i => { if (!i.classList.contains('livre')) i.readOnly = i.disabled = true; });
+    $$('.so-edicao', el).forEach(b => b.classList.add('hide'));
+  },
+
+  async acao(act) {
+    const a = this.a;
+    if (act === 'foto') { if (!this.podeEditar) return; const img = await UI.escolherImagem(300); if (img) { a.foto = img; this.salvar(); this.render(); } }
+    if (act === 'share') { const url = location.href.split('#')[0] + '#/ficha/' + this.id; navigator.clipboard && navigator.clipboard.writeText(url); UI.toast('Link da ficha copiado.'); }
+    if (act === 'skins') this.modalSkins();
+    if (act === 'mecanicas') Mecanicas.modal();
+    if (act === 'calc') Calculadora.modal();
+    if (act === 'config') this.modalConfig();
+    if (act === 'log') return Ficha.mobile() ? this.gavetaLog() : this.modalLog();
+    if (act === 'secoes') this.navSecoes();
+  },
+
+  atualizarBarra(k) {
+    const v = this.a[k]; if (!v) return;
+    const p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
+    const fill = $(`.fill[data-fill="${k}"]`, this.root); if (fill) fill.style.width = p + '%';
+    const inp = $(`input[data-bv="${k}"][data-c="a"]`, this.root); if (inp && document.activeElement !== inp) inp.value = v.a;
+  },
+  renderStats() {
+    const a = this.a, el = $('.col-stats', this.root);
+    const barra = (k, rot, cor) => { const v = a[k], p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
+      return `<div class="barra-wrap"><div class="barra-lbl">${rot}</div><div class="barra"><div class="fill" data-fill="${k}" style="width:${p}%;background:${cor}"></div><div class="cont">
+        <div class="bts so-edicao-livre"><button data-bar="${k}" data-d="-5">«</button><button data-bar="${k}" data-d="-1">‹</button></div>
+        <div class="vals"><input class="l" type="number" data-bv="${k}" data-c="a" value="${v.a}"> / <input class="r" type="number" data-bv="${k}" data-c="m" value="${v.m}"></div>
+        <div class="bts"><button data-bar="${k}" data-d="1">›</button><button data-bar="${k}" data-d="5">»</button></div></div></div></div>`; };
+    migrarSah(a);
+    const cl = a.config.classeCalc || a.classeBase, sobr = cl === 'Sobrevivente', sem = semSan(a);
+    const caixaNivel = sobr ? `<div class="nivel-wrap"><h4>ESTÁGIO</h4><div class="dd"><button class="box" data-act2="estagio" style="min-width:42px">${a.estagio}</button></div></div>`
+      : a.config.sahNivel ? `<div class="nivel-wrap"><h4>NÍVEL</h4><div class="dd"><button class="box" data-act2="nivel" style="min-width:42px">${a.nivel}</button></div></div>` : '';
+    el.innerHTML = `
+      ${pentagrama(a.attrs, this.editAttr, `<button class="icon-btn attr-edit-btn so-edicao" data-act2="editattr">${IC.lapis}</button>`)}
+      <button class="sah ${a.config.sahNivel || sem ? 'on' : ''}" data-act2="sah" title="Regras opcionais de Sobrevivendo ao Horror"><img src="${IMG_BANNER_SAH}" alt="Sobrevivendo ao Horror"></button>
+      <div class="info-row1">
+        ${caixaNivel}
+        <div class="nivel-wrap nex-wrap"><h4>NEX</h4><div class="dd"><button class="box nex-btn" data-act2="nex">${num(a.nex)}%</button></div></div>
+        <div class="box-lbl"><div class="box"><input type="number" data-n="peTurno" value="${a.peTurno}"></div><h4>${sem ? 'PD' : 'PE'} / TURNO</h4></div>
+        <div class="desl"><div class="box"><input type="number" data-n="desl.m" value="${a.desl.m}"> m / <input type="number" data-n="desl.q" value="${a.desl.q}"> q</div><h4>DESLOCAMENTO</h4></div>
+      </div>
+      ${barra('pv', 'VIDA', 'var(--vida)')}
+      ${sem ? barra('det', 'DETERMINAÇÃO', 'var(--det)') : barra('san', 'SANIDADE', 'var(--san)') + barra('pe', 'ESFORÇO', 'var(--pe)')}
+      <div class="def-row">
+        <div class="escudo">${IC.escudo}<input class="def-in ${manual(a.defManual) ? 'manual' : ''}" type="number" data-man="defManual" value="${defesaTotal(a)}" title="Digite para trocar o valor; apague para voltar ao cálculo automático"></div>
+        <div class="def-txt"><h3>DEFESA</h3><div class="f">= 10 + AGI + <div class="di"><input class="sheet-input" type="number" data-n="defEquip" value="${a.defEquip}"><small>Equip.</small></div> + <div class="di"><input class="sheet-input" type="number" data-n="defOutros" value="${a.defOutros}"><small>Outros.</small></div></div></div>
+        <div class="outras-def"><div><label>BLOQUEIO</label><input class="sheet-input ${manual(a.bloqManual) ? 'manual' : ''}" type="number" data-man="bloqManual" value="${bloqueioTotal(a)}" title="Apague para voltar ao cálculo automático"></div><div><label>ESQUIVA</label><input class="sheet-input ${manual(a.esqManual) ? 'manual' : ''}" type="number" data-man="esqManual" value="${esquivaTotal(a)}" title="Apague para voltar ao cálculo automático"></div></div>
+      </div>
+      <div class="info-line"><h3>PROTEÇÃO</h3><input class="sheet-input" data-t="protecao" value="${esc(a.protecao)}"></div>
+      <div class="info-line"><h3>RESISTÊNCIAS</h3><input class="sheet-input" data-t="resistencias" value="${esc(a.resistencias)}"></div>
+      <div class="info-line"><h3>PROFICIÊNCIAS</h3><input class="sheet-input" data-t="proficiencias" value="${esc(a.proficiencias)}"></div>`;
+
+    $$('[data-attr]', el).forEach(b => {
+      b.onclick = () => { if (this.editAttr) this.mudarAttr(b.dataset.attr, 1); else this.rolarAtributo(b.dataset.attr); };
+      b.oncontextmenu = e => { if (this.editAttr) { e.preventDefault(); this.mudarAttr(b.dataset.attr, -1); } };
+    });
+    $$('[data-ai]', el).forEach(i => { i.onfocus = () => i.select(); i.onchange = () => { const k = i.dataset.ai; a.attrs[k] = Math.max(0, Math.min(9, num(i.value))); aplicarMaximos(a); this.salvar(); this.renderStats(); this.renderPericias(); }; });
+    $$('[data-act2]', el).forEach(b => b.onclick = e => { e.stopPropagation();
+      const k = b.dataset.act2;
+      if (k === 'editattr') { this.editAttr = !this.editAttr; this.renderStats(); }
+      if (k === 'sah') this.modalSah();
+      if (k === 'nivel' && this.podeEditar) UI.dropdown(b, Array.from({ length: 21 }, (_, i) => String(i)), v => { a.nivel = +v; aplicarMaximos(a); this.salvar(); this.renderStats(); });
+      if (k === 'nex' && this.podeEditar) {
+        const comum = ['Mundano', 'Sobrevivente'].includes(a.config.classeCalc || a.classeBase) || a.config.sahNivel;
+        UI.dropdown(b, [...(comum || num(a.nex) === 0 ? [0] : []), ...NEX_VALORES].map(v => v + '%'), v => { a.nex = num(v.replace('%', '')); aplicarMaximos(a); this.salvar(); this.renderStats(); }, false, 'lista-nex');
+      }
+      if (k === 'estagio' && this.podeEditar) UI.dropdown(b, ['1', '2', '3', '4', '5'], v => { a.estagio = +v; aplicarMaximos(a); this.salvar(); this.renderStats(); });
+    });
+    $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.bar]; v.a = Math.max(-99, Math.min(v.m, v.a + +b.dataset.d)); this.salvar(); this.atualizarBarra(b.dataset.bar); });
+    $$('[data-bv]', el).forEach(i => i.onchange = () => { a[i.dataset.bv][i.dataset.c] = num(i.value); this.salvar(); this.atualizarBarra(i.dataset.bv); });
+    $$('[data-n]', el).forEach(i => i.onchange = () => {
+      const k = i.dataset.n;
+      if (k === 'nex') { a.nex = num(i.value.replace('%', '')); aplicarMaximos(a); }
+      else if (k.startsWith('desl.')) a.desl[k.split('.')[1]] = num(i.value);
+      else a[k] = num(i.value);
+      this.salvar(); this.renderStats();
+    });
+    $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
+    // valor digitado substitui o automático; campo vazio volta ao cálculo
+    $$('[data-man]', el).forEach(i => i.onchange = () => { a[i.dataset.man] = i.value.trim() === '' ? null : num(i.value); this.salvar(); this.renderStats(); });
+    this.aplicarPermissao(el);
+  },
+  modalSah() {
+    const a = this.a; migrarSah(a);
+    const opcoes = [
+      ['sahNivel', 'NEX & Experiência', 'Substitui a opção de NEX pela opção de Nível e NEX separados',
+        'O nível de experiência passa a medir o quanto o agente sabe de coisas da Realidade (combate, estudo, técnicas) e substitui o NEX nos benefícios por NEX, nos pré-requisitos de habilidades de classe (menos poderes paranormais) e nos efeitos de origens e habilidades que dependem de NEX — 1 nível equivale a 5% de NEX. Todo personagem começa no nível 1 e sobe um nível a cada missão concluída. O NEX passa a medir só a exposição ao Outro Lado: começa em 0% e aumenta com contato moderado (+1%), profundo (+2%, criaturas até VD 300) e total (+5%, acima de VD 300 ou Membrana arruinada), além de +1% por círculo de cada ritual aprendido, até o limite de 99%. Ele continua valendo para afinidade, poderes paranormais e imunidade à Presença Perturbadora. Transcender deixa de ser poder de classe e passa a ser recebido ao atingir certos valores de NEX.'],
+      ['sahSemSan', 'Jogando sem Sanidade', 'Substitui as barras de Sanidade e Esforço pela barra de Determinação',
+        'Sanidade e Pontos de Esforço viram uma coisa só: Pontos de Determinação (PD). Combatente começa com 6 + PRE (e +3 + PRE a cada NEX), Especialista com 8 + PRE (+4 + PRE), Ocultista com 10 + PRE (+5 + PRE) e Sobrevivente com 4 + PRE (+2 por estágio). Tudo que custaria PE passa a custar PD, e dano mental ou perda de Sanidade sai dos PD. Dormir recupera só PV; relaxar recupera PD; um prato favorito dá 2 PD temporários. Todo dano mental de criaturas cai um passo por dado e tem os dados divididos pela metade (9d8 vira 5d6). O personagem fica perturbado quando, após dano mental, tem menos da metade dos PD, e enlouquecendo quando sofre dano mental maior que os PD atuais — gastar PD para pagar custos não causa isso.'],
+    ];
+    const corpo = document.createElement('div');
+    const desenhar = () => {
+      corpo.innerHTML = opcoes.map(([k, t, sub, txt]) => `<div class="sah-op"><h3>${t}</h3><small>${sub}</small>
+        <div class="seg"><button data-k="${k}" data-v="0" class="${a.config[k] ? '' : 'on'}">DESLIGADO</button><button data-k="${k}" data-v="1" class="${a.config[k] ? 'on' : ''}">LIGADO</button></div>
+        <details><summary>Como funciona</summary><p>${txt}</p></details></div>`).join('');
+      $$('[data-k]', corpo).forEach(b => b.onclick = () => {
+        if (!this.podeEditar) return UI.toast('Você não pode editar esta ficha.');
+        a.config[b.dataset.k] = b.dataset.v === '1'; a.sah = !!a.config.sahSemSan;
+        if (b.dataset.k === 'sahNivel' && a.config.sahNivel && !a.nivel) a.nivel = Math.max(1, Math.floor((Number(a.nex) || 0) / 5));
+        aplicarMaximos(a, b.dataset.k === 'sahSemSan'); this.salvar(); this.renderStats(); desenhar();
+      });
+    };
+    desenhar();
+    UI.modal({ titulo: 'Regras opcionais - Sobrevivendo ao Horror', corpo, classe: 'medio' });
+  },
+
+  mudarAttr(k, d) { const a = this.a; a.attrs[k] = Math.max(0, Math.min(9, num(a.attrs[k]) + d)); aplicarMaximos(a); this.salvar(); this.renderStats(); this.renderPericias(); if (this.aba === 'INVENTÁRIO' || this.aba === 'RITUAIS') this.renderAba(); },
+
+  renderPericias() {
+    const a = this.a, el = $('.col-pericias', this.root);
+    const linhas = PERICIAS.map((p, idx) => {
+      const st = a.pericias[p.id] || (a.pericias[p.id] = { attr: p.attr, treino: 0, outros: 0 });
+      const cor = corTreino(st.treino), cima = idx > 18;
+      return `<tr style="--cor:${cor}"><td><button class="pr-roll" data-roll="${p.id}">${d20(cor === '#fff' ? '#ddd' : cor)}</button></td>
+        <td class="l"><button class="pr-nome" data-desc="${p.id}">${p.nome}${p.treinada ? '*' : ''}${p.carga ? '+' : ''}</button></td>
+        <td><div class="dd">( <button class="dd-btn" data-pa="${p.id}" data-cima="${cima ? 1 : ''}">${st.attr.toUpperCase()}</button> )</div></td>
+        <td>( ${bonusPericia(a, p.id)} )</td>
+        <td><div class="dd"><button class="dd-btn ul" data-pt="${p.id}" data-cima="${cima ? 1 : ''}">${num(st.treino)}</button></div></td>
+        <td><input class="pr-outros" type="number" data-po="${p.id}" value="${num(st.outros)}"></td></tr>`;
+    }).join('');
+    el.innerHTML = `<div class="pericias-tit">PERÍCIAS</div><table class="pericias"><thead><tr><th></th><th class="l">PERÍCIA</th><th>DADOS</th><th>BÔNUS</th><th>Treino</th><th>Outros</th></tr></thead><tbody>${linhas}</tbody></table><div class="pericias-nota">+ Penalidade de carga. * Somente treinada.</div>`;
+    $$('[data-roll]', el).forEach(b => b.onclick = () => this.rolarPericia(b.dataset.roll));
+    $$('[data-desc]', el).forEach(b => b.onclick = () => this.modalPericia(b.dataset.desc));
+    $$('[data-pa]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, ['AGI', 'FOR', 'INT', 'PRE', 'VIG'], v => { a.pericias[b.dataset.pa].attr = v.toLowerCase(); this.salvar(); this.renderPericias(); }, b.dataset.cima); });
+    $$('[data-pt]', el).forEach(b => b.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; UI.dropdown(b, ['0', '5', '10', '15'], v => { a.pericias[b.dataset.pt].treino = +v; this.salvar(); this.renderPericias(); this.renderStats(); }, b.dataset.cima); });
+    $$('[data-po]', el).forEach(i => i.onchange = () => { a.pericias[i.dataset.po].outros = num(i.value); this.salvar(); this.renderPericias(); this.renderStats(); });
+    this.aplicarPermissao(el);
+  },
+
+  renderAba() {
+    const el = $('.col-tabs', this.root), abas = ['COMBATE', 'HABILIDADES', 'RITUAIS', 'INVENTÁRIO', 'DESCRIÇÃO'];
+    el.innerHTML = `<div class="tabs maius">${abas.map(x => `<button class="${x === this.aba ? 'on' : ''}">${x}</button>`).join('')}</div><div class="aba-corpo"></div>`;
+    $$('.tabs button', el).forEach(b => b.onclick = () => { this.aba = b.textContent; this.renderAba(); });
+    const c = $('.aba-corpo', el);
+    ({ 'COMBATE': () => this.abaCombate(c), 'HABILIDADES': () => this.abaHabilidades(c), 'RITUAIS': () => this.abaRituais(c), 'INVENTÁRIO': () => this.abaInventario(c), 'DESCRIÇÃO': () => this.abaDescricao(c) })[this.aba]();
+    this.aplicarPermissao(c);
+  },
+
+  filtro(c, ph, cb, botao) {
+    const d = document.createElement('div'); d.className = 'filtro-row';
+    d.innerHTML = `<input class="sheet-input livre" placeholder="${ph}">${botao ? `<button class="btn so-edicao">${botao}</button>` : ''}`;
+    $('input', d).oninput = e => cb(normal(e.target.value)); c.appendChild(d); return d;
+  },
+
+  abaCombate(c) {
+    const a = this.a; let f = '';
+    this.filtro(c, 'Filtrar ataques', v => { f = v; lista(); });
+    const rr = document.createElement('div'); rr.className = 'rolar-row';
+    rr.innerHTML = `<input class="sheet-input livre" placeholder="Rolar dados"><button class="roll-d20">${d20()}</button>`;
+    const ir = $('input', rr); const go = () => { if (ir.value.trim()) { this.rolarLivre(ir.value); } };
+    ir.onkeydown = e => { if (e.key === 'Enter') go(); }; $('button', rr).onclick = go; c.appendChild(rr);
+    const dir = document.createElement('div'); dir.className = 'dir'; dir.innerHTML = '<button class="btn-sec so-edicao">Novo Ataque</button>'; c.appendChild(dir);
+    $('button', dir).onclick = () => this.modalAtaque();
+    const box = document.createElement('div'); c.appendChild(box);
+    const lista = () => {
+      box.innerHTML = '';
+      const ats = ataquesDoAgente(a).filter(x => !f || normal(x.nome).includes(f));
+      if (!ats.length) box.innerHTML = '<div class="vazio">Nenhum ataque. Equipe uma arma no inventário ou crie um novo ataque.</div>';
+      ats.forEach(at => {
+        const rb = document.createElement('button'); rb.className = 'roll-d20'; rb.innerHTML = d20(); rb.onclick = e => { e.stopPropagation(); this.rolarAtaque(at); };
+        const corpo = `<div class="linha"><b>Perícia:</b> ${(PERICIAS.find(p => p.id === at.pericia) || {}).nome || '-'} ${at.atkBonus ? `(${at.atkBonus > 0 ? '+' : ''}${at.atkBonus})` : ''}</div>
+          ${at.tipoDano ? `<div class="linha"><b>Tipo:</b> ${esc(at.tipoDano)}</div>` : ''}${at.alcance ? `<div class="linha"><b>Alcance:</b> ${esc(at.alcance)}</div>` : ''}
+          ${at.attrDano ? `<div class="linha"><b>Atributo no dano:</b> ${at.attrDano.toUpperCase()}</div>` : ''}
+          ${(at.extras || []).map(e => `<div class="linha"><b>Dano extra:</b> ${esc(e.dano)} ${esc(e.tipo || '')}</div>`).join('')}
+          ${at.desc ? `<div style="margin-top:6px">${at.desc}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
+        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.dano)}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>`, corpo, direita: rb,
+          aoRemover: this.podeEditar ? () => { if (at.doInventario) { const it = a.inventario.find(i => i.id === at.invId); if (it) it.equipado = false; } else a.ataques = a.ataques.filter(x => x.id !== at.id); this.salvar(); this.renderAba(); } : null,
+          aoEditar: this.podeEditar ? () => at.doInventario ? this.modalItem(a.inventario.find(i => i.id === at.invId)) : this.modalAtaque(at) : null }));
+      });
+    };
+    lista();
+  },
+
+  modalAtaque(at) {
+    const novo = !at; at = clone(at || { id: DB.id(), nome: 'Novo Ataque', dano: '1d4', critico: 20, mult: 2, atkBonus: 0, tipoDano: 'Balístico', alcance: '-', pericia: 'luta', attrDano: 'for', extras: [], imagem: '', desc: '' });
+    const corpo = document.createElement('div');
+    const desenhar = () => {
+      corpo.innerHTML = `<div class="form-grid"><div class="fld"><label>Nome*</label><input class="w240" data-f="nome" value="${esc(at.nome)}"></div></div>
+        <div class="form-grid"><div class="fld"><label>Dano*</label><input class="w80" data-f="dano" value="${esc(at.dano)}"></div><div class="fld"><label>Crítico*</label><input class="w40" type="number" data-f="critico" value="${at.critico}"></div><div class="fld"><label>Multiplicador*</label><input class="w40" type="number" data-f="mult" value="${at.mult}"></div></div>
+        <div class="form-grid"><div class="fld"><label>Ataque Bônus</label><input class="w80" type="number" data-f="atkBonus" value="${at.atkBonus}"></div><div class="fld"><label>Tipo de Dano</label><input class="w80" data-f="tipoDano" value="${esc(at.tipoDano)}"></div></div>
+        <div class="form-grid"><div class="fld"><label>Alcance</label><input class="w80" data-f="alcance" value="${esc(at.alcance)}"></div>
+          <div class="fld"><label>Perícia</label><select class="w80" data-f="pericia">${['luta', 'pontaria', 'ocultismo', 'atletismo'].map(p => `<option value="${p}" ${at.pericia === p ? 'selected' : ''}>${PERICIAS.find(x => x.id === p).nome}</option>`).join('')}</select></div>
+          <div class="fld"><label>Atributo Dano</label><select class="w80" data-f="attrDano"><option value="">Nenhum</option>${ATRIBUTOS.map(x => `<option value="${x.id}" ${at.attrDano === x.id ? 'selected' : ''}>${x.nome}</option>`).join('')}</select></div></div>
+        <div class="sub-titulo">Dano extra: <button class="btn add-ex">Adicionar</button></div>
+        ${at.extras.map((e, i) => `<div class="row-extra"><input class="inp w80" data-ex="${i}" data-c="dano" value="${esc(e.dano)}" placeholder="1d6"><input class="inp w110" data-ex="${i}" data-c="tipo" value="${esc(e.tipo)}" placeholder="Tipo"><button class="icon-btn" data-rx="${i}">${IC.x}</button></div>`).join('')}
+        <div class="fld" style="margin-top:8px"><label>Imagem</label><button class="img-pick">${at.imagem ? `<img src="${at.imagem}">` : IC.img}</button></div>
+        <div class="fld" style="margin-top:8px"><label>Descrição</label><div class="rte-slot"></div></div>`;
+      $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { at[i.dataset.f] = i.type === 'number' ? num(i.value) : i.value; });
+      $('.add-ex', corpo).onclick = () => { at.extras.push({ dano: '', tipo: '' }); desenhar(); };
+      $$('[data-ex]', corpo).forEach(i => i.oninput = () => { at.extras[i.dataset.ex][i.dataset.c] = i.value; });
+      $$('[data-rx]', corpo).forEach(b => b.onclick = () => { at.extras.splice(b.dataset.rx, 1); desenhar(); });
+      $('.img-pick', corpo).onclick = async () => { const im = await UI.escolherImagem(240); if (im) { at.imagem = im; desenhar(); } };
+      $('.rte-slot', corpo).appendChild(UI.rte(at.desc, v => at.desc = v));
+    };
+    desenhar();
+    const m = UI.modal({ titulo: novo ? 'Novo Ataque' : 'Editar', corpo, rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn ok">${novo ? 'Adicionar' : 'Editar'}</button>` });
+    $('.cancel', m.el).onclick = () => m.fechar();
+    $('.ok', m.el).onclick = () => {
+      if (!at.nome || !at.dano) return UI.toast('Preencha nome e dano.');
+      const i = this.a.ataques.findIndex(x => x.id === at.id); if (i >= 0) this.a.ataques[i] = at; else this.a.ataques.push(at);
+      this.salvar(); m.fechar(); this.renderAba();
+    };
+  },
+
+  abaHabilidades(c) {
+    const a = this.a; let f = '';
+    const fr = this.filtro(c, 'Filtrar habilidades', v => { f = v; lista(); }, 'Adicionar');
+    $('.btn', fr).onclick = () => Catalogo.habilidades(h => { a.habilidades.push(Object.assign({ id: DB.id() }, h, { nome: nomeHab(h.nome) })); this.salvar(); this.renderAba(); });
+    // fichas antigas: tira o "NEX 10% - " que ficou salvo no nome
+    let mudou = false; a.habilidades.forEach(h => { const n = nomeHab(h.nome); if (n !== h.nome) { h.nome = n; mudou = true; } });
+    if (mudou && this.podeEditar) this.salvar();
+    const dir = document.createElement('div'); dir.className = 'dir'; dir.innerHTML = '<button class="btn-sec so-edicao">Nova Habilidade</button>'; c.appendChild(dir);
+    $('button', dir).onclick = () => this.modalTexto('Nova Habilidade', null, h => { a.habilidades.push(h); this.salvar(); this.renderAba(); });
+    const box = document.createElement('div'); c.appendChild(box);
+    const lista = () => {
+      box.innerHTML = '';
+      const hs = a.habilidades.filter(h => !f || normal(h.nome).includes(f));
+      if (!hs.length) box.innerHTML = '<div class="vazio">Nenhuma habilidade.</div>';
+      hs.forEach(h => box.appendChild(UI.acc({ titulo: h.nome, corpo: `<div>${h.desc || ''}</div>`,
+        aoRemover: this.podeEditar ? () => { a.habilidades = a.habilidades.filter(x => x.id !== h.id); this.salvar(); this.renderAba(); } : null,
+        aoEditar: this.podeEditar ? () => this.modalTexto('Editar', h, n => { Object.assign(h, n); this.salvar(); this.renderAba(); }) : null })));
+    };
+    lista();
+  },
+
+  modalTexto(titulo, h, ok) {
+    h = clone(h || { id: DB.id(), nome: '', desc: '' });
+    const corpo = document.createElement('div');
+    corpo.innerHTML = `<div class="fld"><label>Nome*</label><input class="wfull" value="${esc(h.nome)}"></div><div class="fld" style="margin-top:10px"><label>Descrição</label><div class="rte-slot"></div></div>`;
+    $('input', corpo).oninput = e => h.nome = e.target.value;
+    $('.rte-slot', corpo).appendChild(UI.rte(h.desc, v => h.desc = v));
+    const m = UI.modal({ titulo, corpo, classe: 'medio', rodape: `<button class="btn-txt cancel">Cancelar</button><button class="btn ok">Salvar</button>` });
+    $('.cancel', m.el).onclick = () => m.fechar();
+    $('.ok', m.el).onclick = () => { if (!h.nome) return UI.toast('Dê um nome.'); ok(h); m.fechar(); };
+  },
+
+  abaRituais(c) {
+    const a = this.a; let f = '';
+    const fr = this.filtro(c, 'Filtrar rituais', v => { f = v; lista(); }, 'Adicionar');
+    $('.btn', fr).onclick = () => Catalogo.rituais(r => { a.rituais.push(Object.assign({ id: DB.id() }, r)); this.salvar(); this.renderAba(); });
+    const dt = 10 + num(a.peTurno) + num(a.attrs.pre);
+    const d = document.createElement('div'); d.innerHTML = `<div class="dt-row">DT DE RITUAIS <div class="box" style="min-width:38px;height:28px">${dt}</div></div><div class="dir"><button class="btn-sec so-edicao">Novo Ritual</button></div>`; c.appendChild(d);
+    $('.btn-sec', d).onclick = () => Catalogo.editarRitual(null, r => { a.rituais.push(r); this.salvar(); this.renderAba(); });
+    const box = document.createElement('div'); c.appendChild(box);
+    const lista = () => {
+      box.innerHTML = '';
+      const rs = a.rituais.filter(r => !f || normal(r.nome).includes(f));
+      if (!rs.length) box.innerHTML = '<div class="vazio">Nenhum ritual.</div>';
+      rs.forEach(r => {
+        const pad = DANO_RITUAL[r.nome] || [];
+        const vs = [['NORMAL', r.dano || pad[0] || ''], ['DISCENTE', r.danoDiscente !== undefined ? r.danoDiscente : (pad[1] || '')], ['VERDADEIRO', r.danoVerdadeiro !== undefined ? r.danoVerdadeiro : (pad[2] || '')]];
+        const meta = vs.some(v => v[1]) ? `<div class="rit-rolls">${vs.map(([n, v], i) => `<div><small>${n}</small>${v ? `<span>${esc(v).replace("*", "×")}</span><button class="roll-d20 mini" data-rv="${i}">${d20()}</button>` : '<span class="nada">—</span>'}</div>`).join('')}</div>` : '';
+        const el = UI.acc({ titulo: r.nome, meta, corpo: Catalogo.corpoRitual(r),
+          aoRemover: this.podeEditar ? () => { a.rituais = a.rituais.filter(x => x.id !== r.id); this.salvar(); this.renderAba(); } : null,
+          aoEditar: this.podeEditar ? () => Catalogo.editarRitual(r, n => { Object.assign(r, n); this.salvar(); this.renderAba(); }) : null });
+        $$('[data-rv]', el).forEach(b => b.onclick = e => {
+          e.stopPropagation(); const [n, v] = vs[+b.dataset.rv]; const x = Dados.expr(v);
+          if (x) this.rolar({ tipo: 'teste', titulo: r.nome + (n === 'NORMAL' ? '' : ' (' + n.toLowerCase() + ')'), det: x.det, total: x.total });
+          else UI.toast('Não consegui rolar "' + v + '". Use algo como 3d6+2.');
+        });
+        box.appendChild(el);
+      });
+    };
+    lista();
+  },
+
+  abaInventario(c) {
+    const a = this.a; let f = '';
+    const fr = this.filtro(c, 'Filtrar itens', v => { f = v; lista(); }, 'Adicionar');
+    $('.btn', fr).onclick = () => Catalogo.itens(it => { a.inventario.push(Object.assign({ id: DB.id(), equipado: false, melhorias: [] }, it)); this.recalcDef(); this.salvar(); this.renderAba(); });
+    const cont = [0, 0, 0, 0]; let carga = 0;
+    let mochila = false;
+    a.inventario.forEach(i => {
+      const k = ['I', 'II', 'III', 'IV'].indexOf(String(i.categoria)); if (k >= 0) cont[k]++;
+      // Mochila Militar: não ocupa espaço e dá +2 de capacidade (conta como –2); só uma vale
+      if (normal(i.nome) === 'mochila militar') { if (!mochila) { carga -= 2; mochila = true; } return; }
+      carga += num(i.espacos);
+    });
+    const pat = PATENTES.find(p => p.nome === a.patente);
+    const d = document.createElement('div');
+    d.innerHTML = `<div class="inv-grid">
+        <span>PONTOS DE PRESTÍGIO</span><div class="vals"><div class="box"><input type="number" data-i="pp" value="${a.pp}"></div><span style="margin-left:14px">PATENTE</span><div class="box larga"><select data-i="patente">${PATENTES.map(p => `<option ${p.nome === a.patente ? 'selected' : ''}>${p.nome}</option>`).join('')}</select></div></div>
+        <span>LIMITE DE ITENS</span><div class="vals">${a.limite.map((v, k) => `<div class="box"><input type="number" data-lim="${k}" value="${v}"></div>`).join('')}</div>
+        <span>NO INVENTÁRIO</span><div class="vals">${cont.map((v, k) => `<div class="box ${v > a.limite[k] ? 'over' : ''}">${v}</div>`).join('')}</div>
+        <span>LIMITE DE CRÉDITO</span><div class="vals"><div class="box media"><input style="width:64px" data-i="credito" value="${esc(a.credito)}"></div><span style="margin-left:14px">CARGA MÁX.</span><div class="box ${carga > a.cargaMax ? 'over' : ''}">${carga}</div><div class="box"><input type="number" data-i="cargaMax" value="${a.cargaMax}"></div></div>
+      </div>
+      <div class="novo-row so-edicao"><label>NOVO</label>${[['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['amaldicoado', 'Item Amald.']].map(([k, n]) => `<button class="btn-sec" data-novo="${k}">${n}</button>`).join('')}</div>`;
+    c.appendChild(d);
+    $$('[data-i]', d).forEach(i => i.onchange = () => {
+      const k = i.dataset.i;
+      if (k === 'patente') { a.patente = i.value; const p = PATENTES.find(x => x.nome === i.value); if (p) { a.limite = p.limite.slice(); a.credito = p.credito; } }
+      else a[k] = i.type === 'number' ? num(i.value) : i.value;
+      this.salvar(); this.renderAba();
+    });
+    $$('[data-lim]', d).forEach(i => i.onchange = () => { a.limite[i.dataset.lim] = num(i.value); this.salvar(); this.renderAba(); });
+    $$('[data-novo]', d).forEach(b => b.onclick = () => this.modalItem(null, b.dataset.novo));
+    const box = document.createElement('div'); c.appendChild(box);
+    const lista = () => {
+      box.innerHTML = '';
+      const its = a.inventario.filter(i => !f || normal(i.nome).includes(f)).sort((x, y) => x.nome.localeCompare(y.nome));
+      if (!its.length) box.innerHTML = '<div class="vazio">Inventário vazio.</div>';
+      its.forEach(it => {
+        let dir = null;
+        if (it.tipoItem === 'arma' || it.tipoItem === 'protecao') {
+          dir = document.createElement('button'); dir.className = 'check-equip so-edicao-livre'; dir.title = 'Equipar'; dir.innerHTML = it.equipado ? IC.check : '';
+          dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
+        }
+        const meta = it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${num(it.espacos)}</span>`;
+        box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
+          aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
+          aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));
+      });
+    };
+    lista();
+  },
+  recalcDef() { const a = this.a; const prot = a.inventario.filter(i => i.tipoItem === 'protecao' && i.equipado); if (prot.length || a._defAuto) { a.defEquip = prot.reduce((s, i) => s + num(i.defesa) + (i.melhorias || []).filter(m => m.nome === 'Reforçada').length * 2, 0); a._defAuto = true; } },
+
+  modalItem(it, tipoNovo) {
+    Catalogo.editarItem(it, tipoNovo, n => {
+      const a = this.a, i = a.inventario.findIndex(x => x.id === n.id);
+      if (i >= 0) a.inventario[i] = n; else a.inventario.push(n);
+      this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats();
+    });
+  },
+
+  abaDescricao(c) {
+    const a = this.a;
+    const campos = [['anotacoes', 'Anotações', ''], ['aparencia', 'Aparência', 'Nome, gênero, idade, descrição física...'], ['personalidade', 'Personalidade', 'Traços marcantes, opiniões, ideais...'], ['historico', 'Histórico', 'Infância, relação com a família, contato com o Paranormal, eventos bons e ruins...'], ['objetivo', 'Objetivo', 'Por que ele faz parte da Ordem? Porque luta contra o Outro Lado?']];
+    const d = document.createElement('div'); d.className = 'desc-tab';
+    d.innerHTML = campos.map(([k, n, ph]) => `<div class="fld"><label>${n}</label><textarea data-d="${k}" placeholder="${ph}">${esc(a.desc[k])}</textarea></div>`).join('');
+    $$('[data-d]', d).forEach(t => t.oninput = () => { a.desc[t.dataset.d] = t.value; this.salvar(); });
+    c.appendChild(d);
+  },
+
+  modalSkins() {
+    const a = this.a, corpo = document.createElement('div'); corpo.className = 'skins-sec';
+    const cores = [['Roxo', ''], ['Azul', '#3b82f6'], ['Rosa', '#ec4899'], ['Verde', '#22c55e'], ['Vermelho', '#ef4444'], ['Branco', '#e5e7eb']];
+    const corAtual = a.corFicha || '';
+    const corCss = (v) => v || '#B24DED';
+    corpo.innerHTML = `<h3>Cor da ficha</h3><div class="cores-ficha">${cores.map(([nome, hex]) =>
+      `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`
+      + Object.entries(SKINS).map(([grp, lista]) => `<h3>${grp}</h3><div class="skins">${lista.map(s => {
+      const sk = { nome: s[0], cor: grp === 'Elementos' ? s[1] : s[1], cor2: grp === 'Relíquias' ? s[2] : undefined, elemento: grp === 'Elementos' ? s[0] : undefined };
+      return `<button class="skin ${a.skin && a.skin.nome === s[0] ? 'on' : ''}" data-s='${esc(JSON.stringify(sk))}'>${hexSkin(sk)}<span>| ${esc(s[0])}</span></button>`; }).join('')}</div>`).join('');
+    const m = UI.modal({ titulo: 'Personalização', corpo });
+    $$('.cor-fic', corpo).forEach(b => b.onclick = () => {
+      a.corFicha = b.dataset.cor; this.salvar();
+      $$('.cor-fic', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on');
+      const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); }
+    });
+    $$('.skin', corpo).forEach(b => b.onclick = () => { a.skin = JSON.parse(b.dataset.s); this.salvar(); $$('.skin', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on'); Rolagens.mostrar({ tipo: 'teste', titulo: 'Prévia', det: '[20]', total: 20, skin: a.skin }); });
+  },
+
+  modalConfig() {
+    const a = this.a, cfg = a.config, corpo = document.createElement('div');
+    let aba = 'Ficha';
+    const desenhar = () => {
+      corpo.innerHTML = `<div class="tabs" style="margin-bottom:18px"><button class="${aba === 'Ficha' ? 'on' : ''}">Ficha</button><button class="${aba === 'Stream' ? 'on' : ''}">Stream</button></div><div class="cc"></div>`;
+      $$('.tabs button', corpo).forEach(b => b.onclick = () => { aba = b.textContent; desenhar(); });
+      const cc = $('.cc', corpo);
+      if (aba === 'Ficha') {
+        cc.innerHTML = `<div class="fld"><label style="font-size:15px">Classe para cálculo de atributos</label><select class="w110" style="width:96px">${['Combatente', 'Especialista', 'Ocultista', 'Sobrevivente', 'Mundano'].map(x => `<option ${cfg.classeCalc === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+          <div class="fld" style="margin-top:16px"><label style="font-size:15px">Ficha privada</label><small style="font-size:10px;color:#bbb">Apenas você e o mestre da campanha poderão visualizar a ficha. A ficha ainda aparece no Escudo do Mestre para outros jogadores</small><div class="t1"></div></div>
+          <div class="fld" style="margin-top:16px"><label style="font-size:15px">Permitir que o Mestre da campanha edite minha ficha</label><div class="t2"></div></div>
+          <div class="fld" style="margin-top:16px"><label style="font-size:15px">Permitir que qualquer pessoa edite minha ficha</label><small style="font-size:10px;color:#bbb">Atenção: com essa opção ligada qualquer pessoa pode editar sua ficha. É recomendado deixar essa opção ligada por apenas um curto período de tempo</small><div class="t3"></div></div>
+          <div style="margin-top:18px"><button class="btn-sec recalc">Recalcular PV, PE e Sanidade pela classe e NEX</button></div>`;
+        $('select', cc).onchange = e => { cfg.classeCalc = e.target.value; aplicarMaximos(a); this.salvar(); this.renderStats(); if (this.aba === 'HABILIDADES') this.renderAba(); };
+        $('.t1', cc).appendChild(UI.toggle(cfg.privada, v => { cfg.privada = v; this.salvar(); }));
+        $('.t2', cc).appendChild(UI.toggle(cfg.mestreEdita, v => { cfg.mestreEdita = v; this.salvar(); }));
+        $('.t3', cc).appendChild(UI.toggle(cfg.todosEditam, v => { cfg.todosEditam = v; this.salvar(); }));
+        $('.recalc', cc).onclick = () => { aplicarMaximos(a, true); this.salvar(); this.renderStats(); UI.toast('Valores recalculados.'); };
+        if (a.owner !== DB.user.uid) $$('button, select', cc).forEach(b => { if (!b.closest('.tabs')) b.disabled = true; });
+      } else {
+        const url = location.href.split('#')[0] + '#/portrait/' + this.id;
+        cc.innerHTML = `<p style="font-size:13px;line-height:1.6">Use este link como <b>fonte de navegador</b> no OBS para mostrar o retrato do agente com as barras de vida, sanidade e esforço atualizando em tempo real.</p>
+          <div class="fld"><input class="wfull" readonly value="${esc(url)}"></div><div style="margin-top:10px;display:flex;gap:10px"><button class="btn cp">Copiar</button><a class="btn-sec" href="${esc(url)}" target="_blank" style="text-decoration:none">Abrir</a></div>`;
+        $('.cp', cc).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); UI.toast('Link copiado.'); };
+      }
+    };
+    desenhar();
+    UI.modal({ titulo: 'Configurações', corpo, classe: 'grande' });
+  },
+
+  mobile() { return window.matchMedia('(max-width: 760px)').matches; },
+  SECOES: [['info', 'INFORMAÇÕES'], ['desc', 'DESCRIÇÃO'], ['attr', 'ATRIBUTOS'], ['per', 'PERÍCIAS'], ['comb', 'COMBATE'], ['inv', 'INVENTÁRIO'], ['hab', 'HABILIDADES'], ['rit', 'RITUAIS']],
+  irSecao(id) {
+    this.secao = id;
+    const aba = { desc: 'DESCRIÇÃO', comb: 'COMBATE', inv: 'INVENTÁRIO', hab: 'HABILIDADES', rit: 'RITUAIS' }[id];
+    const f = $('.ficha', this.root); if (f) f.dataset.sec = id;
+    if (aba && aba !== this.aba) { this.aba = aba; this.renderAba(); }
+    window.scrollTo(0, 0);
+  },
+  navSecoes() {
+    $$('.sec-nav').forEach(x => x.remove());
+    const d = document.createElement('div'); d.className = 'sec-nav';
+    d.innerHTML = `<div class="sec-grid">${this.SECOES.map(([k, n]) => `<button data-s="${k}" class="${k === this.secao ? 'on' : ''}">${n}</button>`).join('')}</div><button class="fab fab-fechar" aria-label="Fechar">${IC.x}</button>`;
+    const fechar = () => d.remove();
+    d.onclick = e => { if (e.target === d) fechar(); };
+    $('.fab-fechar', d).onclick = fechar;
+    $$('[data-s]', d).forEach(b => b.onclick = () => { fechar(); this.irSecao(b.dataset.s); });
+    document.body.appendChild(d);
+  },
+  gavetaLog() {
+    const aberto = $('.res-gaveta'); const fab = $('.fab-log');
+    if (aberto) { aberto._fechar(); return; }
+    const g = document.createElement('div'); g.className = 'res-gaveta';
+    g.innerHTML = `<div class="rg-painel"><h3>Resultados</h3><div class="res-lista"></div></div>`;
+    const corpo = $('.res-lista', g); let unsub = null;
+    g._fechar = () => { unsub && unsub(); g.remove(); if (fab) fab.innerHTML = IC.log; };
+    g.onclick = e => { if (e.target === g) g._fechar(); };
+    if (fab) fab.innerHTML = IC.x;
+    document.body.appendChild(g);
+    const pintar = rs => { corpo.innerHTML = rs.length ? rs.map(r => Rolagens.card(r)).join('') : '<div class="vazio">Nenhuma rolagem ainda.</div>'; corpo.scrollTop = 1e6; };
+    if (this.a.campanhaId) unsub = DB.watchQuery('campaigns/' + this.a.campanhaId + '/rolls', [], rs => pintar(rs.filter(r => !r.privado || r.uid === DB.user.uid || this.souMestre).sort((x, y) => x.t - y.t).slice(-40)));
+    else pintar(this.logLocal);
+  },
+  modalLog() {
+    const corpo = document.createElement('div'); corpo.className = 'res-lista';
+    let unsub = null;
+    const m = UI.modal({ titulo: 'Rolagens', corpo, classe: 'medio', aoFechar: () => unsub && unsub() });
+    if (this.a.campanhaId) {
+      unsub = DB.watchQuery('campaigns/' + this.a.campanhaId + '/rolls', [], rs => {
+        rs = rs.filter(r => !r.privado || r.uid === DB.user.uid || this.souMestre).sort((x, y) => x.t - y.t).slice(-40);
+        corpo.innerHTML = rs.length ? rs.map(r => Rolagens.card(r)).join('') : '<div class="vazio">Nenhuma rolagem na campanha ainda.</div>';
+        corpo.scrollTop = 1e6;
+      });
+    } else corpo.innerHTML = this.logLocal.length ? this.logLocal.map(r => Rolagens.card(r)).join('') : '<div class="vazio">Nenhuma rolagem nesta sessão. Adicione o agente a uma campanha para compartilhar as rolagens.</div>';
+  },
+};

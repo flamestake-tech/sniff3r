@@ -1,0 +1,153 @@
+// ===== Camada de dados: Firebase (Auth Google + Firestore) ou modo local (navegador) =====
+const DB = {
+  modo: 'local', user: null, fs: null, _watchers: new Set(), _ready: null,
+
+  async init() {
+    const cfg = window.FIREBASE_CONFIG;
+    const temFirebase = typeof firebase !== 'undefined' && cfg && cfg.apiKey && !String(cfg.apiKey).startsWith('COLE');
+    if (temFirebase) {
+      try {
+        firebase.initializeApp(cfg);
+        this.fs = firebase.firestore();
+        this.modo = 'firebase';
+        await new Promise(res => firebase.auth().onAuthStateChanged(async u => {
+          this.user = u ? { uid: u.uid, nome: u.displayName || 'Agente', foto: u.photoURL || '' } : null;
+          if (this.user) {
+            try { const d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
+            this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true);
+          }
+          res(); if (window.App && App.iniciado) App.rota();
+        }));
+        return;
+      } catch (e) { console.warn('Firebase falhou, usando modo local', e); }
+    }
+    this.modo = 'local';
+    // Começa deslogado: só entra depois de clicar em "Entrar com Google".
+    // A sessão fica lembrada enquanto não clicar em Deslogar.
+    let logado = false; try { logado = localStorage.getItem('crispro2-sessao') === '1'; } catch (e) {}
+    if (logado) {
+      let u = null; try { u = JSON.parse(localStorage.getItem('crispro2-user')); } catch (e) {}
+      if (!u) { u = { uid: 'local-' + Math.random().toString(36).slice(2, 10), nome: 'Mestre', foto: '' }; this._salvarUser(u); }
+      this.user = u;
+    }
+    window.addEventListener('storage', e => { if (e.key === 'crispro2-db') { this._cache = null; this._notify(); } });
+  },
+  _salvarUser(u) { try { localStorage.setItem('crispro2-user', JSON.stringify(u)); } catch (e) {} },
+  trocarUsuarioLocal(nome) {
+    const u = { uid: 'local-' + Math.random().toString(36).slice(2, 10), nome, foto: '' };
+    this.user = u; this._salvarUser(u); return u;
+  },
+
+  async login() {
+    if (this.modo === 'firebase') {
+      const p = new firebase.auth.GoogleAuthProvider();
+      try { await firebase.auth().signInWithPopup(p); } catch (e) { await firebase.auth().signInWithRedirect(p); }
+      return;
+    }
+    // Modo local (prévia): restaura ou cria o usuário deste navegador
+    let u = null; try { u = JSON.parse(localStorage.getItem('crispro2-user')); } catch (e) {}
+    if (!u) u = { uid: 'local-' + Math.random().toString(36).slice(2, 10), nome: 'Mestre', foto: '' };
+    this.user = u; this._salvarUser(u);
+    try { localStorage.setItem('crispro2-sessao', '1'); } catch (e) {}
+    if (typeof App !== 'undefined') App.rota();
+  },
+  async logout() {
+    if (this.modo === 'firebase') { await firebase.auth().signOut(); return; }
+    this.user = null;
+    try { localStorage.removeItem('crispro2-sessao'); } catch (e) {}
+    if (typeof App !== 'undefined') App.rota();
+  },
+  async atualizarPerfil(dados) {
+    if (!this.user) return;
+    Object.assign(this.user, dados);
+    if (this.modo === 'local') this._salvarUser(this.user);
+    try { await this.set('users/' + this.user.uid, dados, true); } catch (e) {}
+  },
+
+  id() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); },
+
+  // ---------- modo local ----------
+  _cache: null,
+  _all() {
+    if (!this._cache) { try { this._cache = JSON.parse(localStorage.getItem('crispro2-db')) || {}; } catch (e) { this._cache = {}; } }
+    return this._cache;
+  },
+  _persist() { try { localStorage.setItem('crispro2-db', JSON.stringify(this._cache)); } catch (e) { UI && UI.toast('Sem espaço no navegador para salvar. Use imagens menores.'); } this._notify(); },
+  _notify() { clearTimeout(this._nt); this._nt = setTimeout(() => this._watchers.forEach(w => w()), 0); },
+  _match(doc, where) {
+    return (where || []).every(([f, op, v]) => {
+      const x = f.split('.').reduce((o, k) => (o == null ? o : o[k]), doc);
+      if (op === '==') return x === v;
+      if (op === '!=') return x !== v;
+      if (op === 'array-contains') return Array.isArray(x) && x.includes(v);
+      if (op === 'in') return v.includes(x);
+      return true;
+    });
+  },
+  _localQuery(col, where) {
+    const all = this._all(), pre = col + '/', n = col.split('/').length + 1, out = [];
+    for (const k in all) if (k.startsWith(pre) && k.split('/').length === n && this._match(all[k], where)) out.push(Object.assign({ id: k.split('/').pop() }, all[k]));
+    return out;
+  },
+
+  // ---------- API ----------
+  async get(path) {
+    if (this.modo === 'local') { const d = this._all()[path]; return d ? Object.assign({ id: path.split('/').pop() }, JSON.parse(JSON.stringify(d))) : null; }
+    const s = await this.fs.doc(path).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
+  },
+  async set(path, data, merge) {
+    data = JSON.parse(JSON.stringify(data)); delete data.id;
+    if (this.modo === 'local') { const all = this._all(); all[path] = merge ? Object.assign({}, all[path] || {}, data) : data; this._persist(); return; }
+    await this.fs.doc(path).set(data, merge ? { merge: true } : {});
+  },
+  async update(path, patch) {
+    patch = JSON.parse(JSON.stringify(patch)); delete patch.id;
+    if (this.modo === 'local') {
+      const all = this._all(), d = all[path]; if (!d) return;
+      for (const k in patch) { const ks = k.split('.'); let o = d; ks.slice(0, -1).forEach(p => { o[p] = o[p] || {}; o = o[p]; }); o[ks[ks.length - 1]] = patch[k]; }
+      this._persist(); return;
+    }
+    await this.fs.doc(path).update(patch);
+  },
+  async add(col, data) { const id = this.id(); await this.set(col + '/' + id, data); return id; },
+  async del(path) {
+    if (this.modo === 'local') { const all = this._all(); Object.keys(all).forEach(k => { if (k === path || k.startsWith(path + '/')) delete all[k]; }); this._persist(); return; }
+    await this.fs.doc(path).delete();
+  },
+  async query(col, where) {
+    if (this.modo === 'local') return this._localQuery(col, where);
+    let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
+    const s = await q.get(); return s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  },
+  watchDoc(path, cb) {
+    if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
+    return this.fs.doc(path).onSnapshot(s => { if (!s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); });
+  },
+  watchQuery(col, where, cb) {
+    if (this.modo === 'local') { let vivo = true; const f = () => vivo && cb(this._localQuery(col, where)); this._watchers.add(f); Promise.resolve().then(f); return () => { vivo = false; this._watchers.delete(f); }; }
+    let q = this.fs.collection(col); (where || []).forEach(w => { q = q.where(w[0], w[1], w[2]); });
+    return q.onSnapshot(s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))));
+  },
+
+  // Exportar / importar (modo local)
+  exportar() { return JSON.stringify({ user: this.user, db: this._all() }); },
+  importar(txt) { const o = JSON.parse(txt); this._cache = o.db || {}; this._persist(); },
+};
+
+// Comprime imagem para data URL (guardada direto no documento)
+function comprimirImagem(file, max = 320, q = 0.82) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
