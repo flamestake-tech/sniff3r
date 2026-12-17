@@ -1023,3 +1023,15 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .camp-mapa:empty { display: none; }
 .btn-mapa { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 9px 16px; font-size: 14px; }
 .btn-mapa svg { width: 18px; height: 18px; fill: currentColor; }
+
+/* Contador de munição */
+.mun-linha { flex-basis: 100%; display: block; margin-top: 4px; }
+.mun-cont { display: inline-flex; align-items: center; gap: 6px; background: #181818; border: 1px solid #333; border-radius: 14px; padding: 2px 6px; font-size: 12px; color: #ddd; user-select: none; }
+.mun-cont .mun-ic svg { width: 13px; height: 13px; fill: #d8b25a; display: block; }
+.mun-cont .mun-n { font-size: 13px; color: #fff; min-width: 24px; text-align: center; }
+.mun-cont small { color: #aaa; font-size: 11px; }
+.mun-cont .mun-b { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--roxo); background: transparent; color: #fff; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.mun-cont .mun-b:hover { background: var(--roxo); }
+.mun-cont.zero { border-color: #7a2a2a; }
+.mun-cont.zero .mun-n { color: #ff6b6b; }
+@media (pointer: coarse) { .mun-cont .mun-b { width: 30px; height: 30px; font-size: 18px; } }

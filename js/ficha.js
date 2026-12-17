@@ -54,6 +54,32 @@ function defesaTotal(a) { return manual(a.defManual) ? num(a.defManual) : defesa
 function bloqueioTotal(a) { return manual(a.bloqManual) ? num(a.bloqManual) : bonusPericia(a, 'fortitude'); }
 function esquivaTotal(a) { return manual(a.esqManual) ? num(a.esqManual) : defesaTotal(a) + bonusPericia(a, 'reflexos'); }
 
+// ---------- Contagem de munição (opcional, manual) ----------
+// Cada pacote de munição guarda sua quantidade em item.qtd (padrão 10). As armas mostram o total
+// dos pacotes compatíveis (mesmo nome do campo "Munição" da arma). Granadas ficam de fora.
+const MUN_POR_PACOTE = 10;
+const ehGranada = n => /granada/i.test(String(n || ''));
+const qtdMun = it => (it.qtd == null || it.qtd === '') ? MUN_POR_PACOTE : Math.max(0, num(it.qtd));
+const chaveMun = n => normal(n).trim();
+function pacotesMun(a, nomeMun) {
+  const k = chaveMun(nomeMun); if (!k || ehGranada(nomeMun)) return [];
+  return (a.inventario || []).filter(i => i.tipoItem === 'municao' && !ehGranada(i.nome) && chaveMun(i.nome) === k);
+}
+const totalMun = (a, nomeMun) => pacotesMun(a, nomeMun).reduce((s, i) => s + qtdMun(i), 0);
+function ajustarMun(a, nomeMun, delta) {
+  const ps = pacotesMun(a, nomeMun); if (!ps.length) return false;
+  if (delta < 0) { const p = ps.find(i => qtdMun(i) > 0); if (!p) return false; p.qtd = qtdMun(p) - 1; return true; }
+  const p = ps.find(i => qtdMun(i) < MUN_POR_PACOTE) || ps[ps.length - 1]; p.qtd = qtdMun(p) + 1; return true;
+}
+const IC_BALA = '<svg viewBox="0 0 24 24"><path d="M12 1.5c1.9 1.6 3 4 3 6.5v2H9V8c0-2.5 1.1-4.9 3-6.5zM9 11.5h6V21a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 21z"/></svg>';
+// HTML do contador: modo 'tot' (soma dos pacotes, para a arma) ou 'pac' (um pacote, no inventário)
+function htmlContador(modo, chave, valor, rotulo, editavel) {
+  return `<span class="mun-cont ${valor <= 0 ? 'zero' : ''}" data-mun-modo="${modo}" data-mun-chave="${esc(chave)}">`
+    + (editavel ? `<button class="mun-b" data-mun-op="-1" title="Tirar uma">−</button>` : '')
+    + `<span class="mun-ic">${IC_BALA}</span><b class="mun-n">${valor}×</b>${rotulo ? `<small>${esc(rotulo)}</small>` : ''}`
+    + (editavel ? `<button class="mun-b" data-mun-op="1" title="Pôr uma">+</button>` : '') + '</span>';
+}
+
 // Ataques = ataques próprios + armas equipadas
 function ataquesDoAgente(a) {
   const doInv = (a.inventario || []).filter(i => i.tipoItem === 'arma' && i.equipado).map(i => {
@@ -348,12 +374,37 @@ const Ficha = {
           ${at.attrDano ? `<div class="linha"><b>Atributo no dano:</b> ${at.attrDano.toUpperCase()}</div>` : ''}
           ${(at.extras || []).map(e => `<div class="linha"><b>Dano extra:</b> ${esc(e.dano)} ${esc(e.tipo || '')}</div>`).join('')}
           ${at.desc ? `<div style="margin-top:6px">${at.desc}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
-        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.dano)}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>`, corpo, direita: rb,
+        const arma = at.invId ? a.inventario.find(i => i.id === at.invId) : null;
+        const mun = arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
+        const contMun = mun ? `<span class="mun-linha">${htmlContador('tot', chaveMun(mun), totalMun(a, mun), mun, this.podeEditar)}</span>` : '';
+        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.dano)}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
           aoRemover: this.podeEditar ? () => { if (at.doInventario) { const it = a.inventario.find(i => i.id === at.invId); if (it) it.equipado = false; } else a.ataques = a.ataques.filter(x => x.id !== at.id); this.salvar(); this.renderAba(); } : null,
           aoEditar: this.podeEditar ? () => at.doInventario ? this.modalItem(a.inventario.find(i => i.id === at.invId)) : this.modalAtaque(at) : null }));
       });
+      this.ligarMun(box);
     };
     lista();
+  },
+
+  // Botões − / + dos contadores de munição (Combate e Inventário mexem no mesmo número)
+  ligarMun(box) {
+    $$('.mun-cont', box).forEach(el => {
+      el.addEventListener('click', e => e.stopPropagation());
+      $$('[data-mun-op]', el).forEach(b => b.onclick = e => {
+        e.stopPropagation(); if (!this.podeEditar) return;
+        const d = +b.dataset.munOp, a = this.a;
+        if (el.dataset.munModo === 'pac') { const it = a.inventario.find(i => i.id === el.dataset.munChave); if (!it) return; it.qtd = Math.max(0, qtdMun(it) + d); }
+        else if (!ajustarMun(a, el.dataset.munChave, d)) return;
+        this.salvar(); this.atualizarMun();
+      });
+    });
+  },
+  atualizarMun() {
+    const a = this.a, r = this.root || document;
+    $$('.mun-cont', r).forEach(el => {
+      const v = el.dataset.munModo === 'pac' ? qtdMun(a.inventario.find(i => i.id === el.dataset.munChave) || {}) : totalMun(a, el.dataset.munChave);
+      $('.mun-n', el).textContent = v + '×'; el.classList.toggle('zero', v <= 0);
+    });
   },
 
   modalAtaque(at) {
@@ -492,11 +543,13 @@ const Ficha = {
           dir = document.createElement('button'); dir.className = 'check-equip so-edicao-livre'; dir.title = 'Equipar'; dir.innerHTML = it.equipado ? IC.check : '';
           dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
         }
-        const meta = it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`;
+        const meta = (it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`)
+          + (it.tipoItem === 'municao' && !ehGranada(it.nome) ? `<span class="mun-linha">${htmlContador('pac', it.id, qtdMun(it), 'neste pacote', this.podeEditar)}</span>` : '');
         box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
           aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));
       });
+      this.ligarMun(box);
     };
     lista();
   },
