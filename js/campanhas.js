@@ -115,7 +115,7 @@ const Campanhas = {
 
   async botao(k, c, agentes) {
     const id = c.id;
-    if (k === 'capa') { const im = await UI.escolherImagem(900); if (im) await DB.update('campaigns/' + id, { capa: im }); }
+    if (k === 'capa') { const im = await UI.escolherImagem(900, 16 / 9); if (im) await DB.update('campaigns/' + id, { capa: im }); }
     if (k === 'editar') location.hash = '#/campanha/' + id + '/editar';
     if (k === 'combate') location.hash = '#/campanha/' + id + '/combate/novo';
     if (k === 'escudo') location.hash = '#/campanha/' + id + '/escudo';
@@ -244,7 +244,7 @@ const Campanhas = {
         $('.tit', d).oninput = e => { n.titulo = e.target.value; salvar(); };
         $('textarea', d).oninput = e => { n.texto = e.target.value; salvar(); };
         $('.del', d).onclick = async () => { if (await UI.confirmar('Excluir este registro?', 'Excluir', true)) { lista.splice(i, 1); DB.update('campaigns/' + c.id, { [campo]: lista }); desenhar(); } };
-        if (investigacao) { $('.tg', d).appendChild(UI.toggle(n.visivel, v => { n.visivel = v; salvar(); }, ['NÃO', 'SIM'], 'peq')); $('.im', d).onclick = async () => { const im = await UI.escolherImagem(700); if (im) { n.imagem = im; salvar(); desenhar(); } }; }
+        if (investigacao) { $('.tg', d).appendChild(UI.toggle(n.visivel, v => { n.visivel = v; salvar(); }, ['NÃO', 'SIM'], 'peq')); $('.im', d).onclick = async () => { const im = await UI.escolherImagem(700, null); if (im) { n.imagem = im; salvar(); desenhar(); } }; }
         p.appendChild(d);
       });
     };

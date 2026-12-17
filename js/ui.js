@@ -157,11 +157,64 @@ const UI = {
     const render = v => { d.innerHTML = `<button class="${!v ? 'on' : ''}">${rotulos[0]}</button><button class="${v ? 'on' : ''}">${rotulos[1]}</button>`; const [a, b] = $$('button', d); a.onclick = () => { render(false); aoMudar(false); }; b.onclick = () => { render(true); aoMudar(true); }; };
     render(!!valor); return d;
   },
-  escolherImagem(max = 320) {
+  // Escolhe uma imagem do computador. Com "proporcao" (1 = quadrado, 16/9 = capa) abre o recorte antes de salvar;
+  // com proporcao null, só comprime como antes.
+  escolherImagem(max = 320, proporcao = 1) {
     return new Promise(res => {
       const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-      i.onchange = async () => { if (!i.files[0]) return res(null); try { res(await comprimirImagem(i.files[0], max)); } catch (e) { UI.toast('Não consegui ler essa imagem.'); res(null); } };
+      i.onchange = async () => {
+        const f = i.files[0]; if (!f) return res(null);
+        try { res(proporcao ? await UI.recortarImagem(f, max, proporcao) : await comprimirImagem(f, max)); }
+        catch (e) { UI.toast('Não consegui ler essa imagem.'); res(null); }
+      };
       i.click();
+    });
+  },
+  recortarImagem(file, max = 320, proporcao = 1) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('imagem')); };
+      img.onload = () => {
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const W = Math.min(proporcao >= 1 ? 440 : 340, window.innerWidth - 70), H = Math.round(W / proporcao);
+        const dpr = window.devicePixelRatio || 1;
+        const corpo = document.createElement('div'); corpo.className = 'crop-wrap';
+        corpo.innerHTML = `<div class="crop-stage" style="width:${W}px;height:${H}px"><canvas width="${W * dpr}" height="${H * dpr}" style="width:${W}px;height:${H}px"></canvas><div class="crop-grade"></div></div>
+          <div class="crop-zoom"><span>−</span><input type="range" min="1" max="4" step="0.01" value="1"><span>+</span></div>
+          <p class="crop-dica">Arraste para posicionar e use o controle (ou a rodinha do mouse) para dar zoom.</p>`;
+        const rod = document.createElement('div'); rod.className = 'crop-botoes';
+        rod.innerHTML = '<button class="btn-sec cancelar">Cancelar</button><button class="btn usar">Usar imagem</button>';
+        let pronto = false;
+        const m = UI.modal({ titulo: proporcao === 1 ? 'Recortar imagem (1:1)' : 'Recortar imagem', corpo, rodape: rod, classe: 'medio', aoFechar: () => { URL.revokeObjectURL(url); if (!pronto) { pronto = true; res(null); } } });
+        const cv = $('canvas', corpo), ctx = cv.getContext('2d'), zr = $('input', corpo);
+        const base = Math.max(W / iw, H / ih);
+        let zoom = 1, esc = base, ox = (W - iw * esc) / 2, oy = (H - ih * esc) / 2;
+        const prender = () => { ox = Math.min(0, Math.max(W - iw * esc, ox)); oy = Math.min(0, Math.max(H - ih * esc, oy)); };
+        const desenhar = () => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, ox, oy, iw * esc, ih * esc); };
+        const setZoom = (z, cx = W / 2, cy = H / 2) => {
+          z = Math.min(4, Math.max(1, z)); const ns = base * z;
+          ox = cx - (cx - ox) * ns / esc; oy = cy - (cy - oy) * ns / esc; esc = ns; zoom = z; zr.value = z; prender(); desenhar();
+        };
+        zr.oninput = () => setZoom(+zr.value);
+        const st = $('.crop-stage', corpo); let arr = null;
+        st.addEventListener('pointerdown', e => { arr = { x: e.clientX, y: e.clientY, ox, oy }; st.setPointerCapture(e.pointerId); st.classList.add('arrastando'); });
+        st.addEventListener('pointermove', e => { if (!arr) return; ox = arr.ox + e.clientX - arr.x; oy = arr.oy + e.clientY - arr.y; prender(); desenhar(); });
+        const solta = () => { arr = null; st.classList.remove('arrastando'); };
+        st.addEventListener('pointerup', solta); st.addEventListener('pointercancel', solta);
+        st.addEventListener('wheel', e => { e.preventDefault(); const r = st.getBoundingClientRect(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+        $('.cancelar', rod).onclick = () => m.fechar();
+        $('.usar', rod).onclick = () => {
+          const sw = W / esc, sh = H / esc, sx = -ox / esc, sy = -oy / esc;
+          const ow = Math.max(1, Math.round(Math.min(max, sw))), oh = Math.max(1, Math.round(ow / proporcao));
+          const c = document.createElement('canvas'); c.width = ow; c.height = oh;
+          const cx = c.getContext('2d'); cx.fillStyle = '#111'; cx.fillRect(0, 0, ow, oh); cx.imageSmoothingQuality = 'high';
+          cx.drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+          pronto = true; res(c.toDataURL('image/jpeg', 0.85)); m.fechar();
+        };
+        desenhar();
+      };
+      img.src = url;
     });
   },
   rte(html, aoMudar) {
