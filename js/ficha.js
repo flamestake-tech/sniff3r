@@ -110,6 +110,7 @@ const Ficha = {
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
+    if (this.podeEditar && typeof enxugarImagens === 'function' && [enxugarImagens(this.a.rituais), enxugarImagens(this.a.ataques), enxugarImagens(this.a.inventario)].some(Boolean)) this.salvar();
     this.root = root; this.render();
     this._unsub && this._unsub();
     this._unsub = DB.watchDoc('agents/' + id, d => {

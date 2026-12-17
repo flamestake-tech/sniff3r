@@ -17,9 +17,9 @@ function cardAgente(a, opts = {}) {
 const Agentes = {
   async lista(root) {
     root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
-    let todos = [], f = '', organizando = false, ordem = [];
+    let todos = null, f = '', organizando = false, ordem = [], ordemPronta = false;
     // Ordem salva no perfil do usuário (users/{uid}.ordemAgentes). Agentes novos aparecem primeiro.
-    try { const u = await DB.get('users/' + DB.user.uid); ordem = (u && Array.isArray(u.ordemAgentes)) ? u.ordemAgentes : []; } catch (e) {}
+    // Nada aqui espera a rede antes de montar a tela: lista e ordem chegam por "watch" e redesenham quando chegam.
     const ordenados = () => {
       const pos = new Map(ordem.map((id, i) => [id, i]));
       const novos = todos.filter(a => !pos.has(a.id)).sort((x, y) => (y.criado || 0) - (x.criado || 0));
@@ -46,6 +46,8 @@ const Agentes = {
       salvarOrdem();
     };
     const desenhar = () => {
+      if (!root.isConnected) return;
+      if (todos === null || !ordemPronta) { $('.cards', root).innerHTML = '<div class="vazio">Carregando agentes…</div>'; return; }
       $('.contador', root).textContent = `Agentes: ${todos.length}/${LIMITE_AGENTES}`;
       $('.novo', root).disabled = todos.length >= LIMITE_AGENTES;
       $('.organizar', root).textContent = organizando ? 'Concluir' : 'Organizar';
@@ -94,10 +96,20 @@ const Agentes = {
     };
     $('.novo', root).onclick = () => location.hash = '#/agentes/novo';
     $('.importar-cris', root).onclick = () => Importar.modal();
-    const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => { todos = l; if (!arr) desenhar(); });
-    // Se a ordem mudar em outro aparelho, a lista se atualiza sozinha
+    let enxugado = false;
+    const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => {
+      todos = l; if (!arr) desenhar();
+      // Uma vez por visita: troca imagens antigas embutidas nas fichas (símbolos de rituais etc.) pelo arquivo, deixando a lista mais leve
+      if (!enxugado && typeof enxugarImagens === 'function') { enxugado = true; l.forEach(a => {
+        const r = clone(a.rituais || []), at = clone(a.ataques || []), inv = clone(a.inventario || []);
+        if ([enxugarImagens(r), enxugarImagens(at), enxugarImagens(inv)].some(Boolean)) DB.update('agents/' + a.id, { rituais: r, ataques: at, inventario: inv }).catch(() => {});
+      }); }
+    });
+    // A ordem chega do perfil; se mudar em outro aparelho, a lista se atualiza sozinha
     let unU = () => {};
-    try { unU = DB.watchDoc('users/' + DB.user.uid, u => { const o = u && Array.isArray(u.ordemAgentes) ? u.ordemAgentes : null; if (o && !organizando && !arr && o.join() !== ordem.join()) { ordem = o; desenhar(); } }) || (() => {}); } catch (e) {}
+    const ordemOk = o => { ordemPronta = true; if (o && !organizando && !arr && o.join() !== ordem.join()) ordem = o; desenhar(); };
+    try { unU = DB.watchDoc('users/' + DB.user.uid, u => ordemOk(u && Array.isArray(u.ordemAgentes) ? u.ordemAgentes : null)) || (() => {}); } catch (e) { ordemOk(null); }
+    setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 1500);   // sem resposta do perfil: mostra mesmo assim
     App.aoSair = () => { un && un(); unU && unU(); };
   },
   menuAgente(a) {

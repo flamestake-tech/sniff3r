@@ -13,6 +13,8 @@ const DB = {
       try {
         firebase.initializeApp(cfg);
         this.fs = firebase.firestore();
+        // Guarda os dados no aparelho: as listas abrem na hora com o que já foi baixado e depois sincronizam
+        try { this.fs.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
         this.modo = 'firebase';
         await new Promise(res => firebase.auth().onAuthStateChanged(async u => {
           this.user = u ? { uid: u.uid, nome: u.displayName || 'Agente', foto: u.photoURL || '' } : null;
