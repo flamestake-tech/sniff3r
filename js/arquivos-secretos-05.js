@@ -114,7 +114,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
     ],
     desc: TRANS + 'Quando o interflorado percebe que corre perigo, ele "aflora": toma o controle total do corpo do hospedeiro, matando-o, e se expõe de forma grotesca a partir do pescoço. Os sinais de que alguém está parasitado (antes de aflorar) são sangue trocado por um plasma verde e ácido, dificuldade para reconhecer cores e o hábito de piscar um olho de cada vez. Para fazer o parasita sair sem matar a pessoa, é preciso um choque térmico forte — esquentar o corpo e depois mergulhá-lo em água gelada —, e o hospedeiro não pode se sentir ameaçado, nervoso ou consciente de que há algo dentro dele; caso contrário, o parasita aflora.' });
 
-  A({ id: 'as5-interflorado', nome: 'Interflorado', vd: 40, tamanho: 'Pequeno',
+  A({ id: 'as5-interflorado', imagem: 'img/ameacas/interflorado.webp', nome: 'Interflorado', vd: 40, tamanho: 'Pequeno',
     presenca: 'DT 15 · 2d8 mental · NEX 30% é imune', presencaDano: '2d8',
     percepcao: '1d20+5', iniciativa: '2d20+5',
     defesa: 19, fortitude: '1d20', reflexos: '2d20+5', vontade: '1d20+5', pv: 70,
@@ -172,7 +172,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
     ],
     desc: 'Simula um civil com pouca experiência. ' + dopDesc });
 
-  A({ id: 'as5-doppelganger-combatente', nome: 'Doppelganger Combatente', vd: 60,
+  A({ id: 'as5-doppelganger-combatente', imagem: 'img/ameacas/doppelganger-combatente.webp', nome: 'Doppelganger Combatente', vd: 60,
     presenca: 'DT 20 · 3d6 mental · NEX 35% é imune', presencaDano: '3d6',
     percepcao: '2d20+5', iniciativa: '2d20+5', defesa: 19, fortitude: '1d20+5', reflexos: '2d20+5', vontade: '2d20+5', pv: 70,
     resistencias: RES_D2, attrs: { agi: 2, for: 2, int: 3, pre: 2, vig: 1 },
