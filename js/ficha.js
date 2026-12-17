@@ -263,9 +263,9 @@ const Ficha = {
         <div class="def-txt"><h3>DEFESA</h3><div class="f">= 10 + AGI + <div class="di"><input class="sheet-input" type="number" data-n="defEquip" value="${a.defEquip}"><small>Equip.</small></div> + <div class="di"><input class="sheet-input" type="number" data-n="defOutros" value="${a.defOutros}"><small>Outros.</small></div></div></div>
         <div class="outras-def"><div><label>BLOQUEIO</label><input class="sheet-input ${manual(a.bloqManual) ? 'manual' : ''}" type="number" data-man="bloqManual" value="${bloqueioTotal(a)}" title="Apague para voltar ao cálculo automático"></div><div><label>ESQUIVA</label><input class="sheet-input ${manual(a.esqManual) ? 'manual' : ''}" type="number" data-man="esqManual" value="${esquivaTotal(a)}" title="Apague para voltar ao cálculo automático"></div></div>
       </div>
-      <div class="info-line"><h3>PROTEÇÃO</h3><input class="sheet-input" data-t="protecao" value="${esc(a.protecao)}"></div>
-      <div class="info-line"><h3>RESISTÊNCIAS</h3><input class="sheet-input" data-t="resistencias" value="${esc(a.resistencias)}"></div>
-      <div class="info-line"><h3>PROFICIÊNCIAS</h3><input class="sheet-input" data-t="proficiencias" value="${esc(a.proficiencias)}"></div>`;
+      <div class="info-line caixa-line"><h3>PROTEÇÃO</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="protecao">${esc(a.protecao)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>
+      <div class="info-line caixa-line"><h3>RESISTÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="resistencias">${esc(a.resistencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>
+      <div class="info-line caixa-line"><h3>PROFICIÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="proficiencias">${esc(a.proficiencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>`;
 
     $$('[data-attr]', el).forEach(b => {
       b.onclick = () => { if (this.editAttr) this.mudarAttr(b.dataset.attr, 1); else this.rolarAtributo(b.dataset.attr); };
@@ -293,6 +293,21 @@ const Ficha = {
       this.salvar(); this.renderStats();
     });
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
+    // Caixas de texto (Proteção, Resistências, Proficiências): crescem com o texto e podem ser aumentadas
+    $$('.caixa-info', el).forEach(t => {
+      const ajustar = () => { if (!t.offsetParent) return; const min = t.classList.contains('aberta') ? 96 : 0; t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, min) + 'px'; };
+      t.addEventListener('input', ajustar); requestAnimationFrame(ajustar);
+      if (window.IntersectionObserver) new IntersectionObserver(en => { if (en[0].isIntersecting && !t.dataset.medida) { t.dataset.medida = 1; ajustar(); } }).observe(t);
+      const g = t.nextElementSibling;
+      // tocar no cantinho abre/fecha; arrastar ajusta a altura (celular e computador)
+      g.onclick = e => e.preventDefault();
+      g.onpointerdown = e => {
+        e.preventDefault(); const y0 = e.clientY, h0 = t.offsetHeight; let moveu = false;
+        const mv = ev => { const d = ev.clientY - y0; if (Math.abs(d) > 4) moveu = true; if (moveu) t.style.height = Math.max(t.scrollHeight > h0 + d ? t.scrollHeight + 2 : 0, 28, h0 + d) + 'px'; };
+        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!moveu) { t.classList.toggle('aberta'); ajustar(); } };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      };
+    });
     // valor digitado substitui o automático; campo vazio volta ao cálculo
     $$('[data-man]', el).forEach(i => i.onchange = () => { a[i.dataset.man] = i.value.trim() === '' ? null : num(i.value); this.salvar(); this.renderStats(); });
     this.aplicarPermissao(el);

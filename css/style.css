@@ -1035,3 +1035,14 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .mun-cont.zero { border-color: #7a2a2a; }
 .mun-cont.zero .mun-n { color: #ff6b6b; }
 @media (pointer: coarse) { .mun-cont .mun-b { width: 30px; height: 30px; font-size: 18px; } }
+
+/* Caixas de Proteção / Resistências / Proficiências */
+.info-line.caixa-line { align-items: flex-start; }
+.info-line.caixa-line h3 { padding-top: 7px; padding-bottom: 0; }
+.caixa-wrap { position: relative; flex: 1; min-width: 0; }
+.caixa-info { display: block; resize: vertical; border: 1px solid #555; border-radius: 5px; padding: 4px 22px 4px 6px; min-height: 26px; line-height: 1.35; font-family: inherit; overflow: hidden; white-space: pre-wrap; }
+.caixa-info:focus { border-color: var(--roxo); }
+.caixa-grip { position: absolute; right: 1px; bottom: 1px; width: 22px; height: 22px; border: none; background: transparent; cursor: ns-resize; touch-action: none; padding: 0; }
+.caixa-grip::before { content: ''; position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; border-right: 2px solid #999; border-bottom: 2px solid #999; transform: skew(0); background: linear-gradient(135deg, transparent 55%, #999 55%, #999 65%, transparent 65%); }
+.caixa-info.aberta + .caixa-grip::before, .caixa-grip:hover::before { border-color: var(--roxo); }
+@media (max-width: 760px) { .caixa-info { min-height: 34px; padding: 6px 30px 6px 8px; } .caixa-grip { width: 30px; height: 30px; } .info-line.caixa-line h3 { padding-top: 9px; } }
