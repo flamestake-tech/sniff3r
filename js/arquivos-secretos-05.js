@@ -94,7 +94,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
   const at = (tipo, nome, ataque, teste, dano, desc = '', critico = '') => ({ tipo, nome, ataque, teste, dano, critico, desc });
   const hab = (tipo, nome, desc) => ({ tipo, nome, ataque: '', teste: '', dano: '', critico: '', desc });
   const comDano = (h, dano) => Object.assign(h, { dano });
-  const T = { base: true, fonte: AS5, elemento: 'Conhecimento', elementos2: ['Energia'], tipo: 'Criatura', tamanho: 'Médio', deslocamento: '9m / 6q', vulnerabilidades: 'Sangue', sentidos: 'Visão no escuro' };
+  const T = { base: true, fonte: AS5, elemento: 'Conhecimento', elementos2: ['Energia'], duploElemento: true, tipo: 'Criatura', tamanho: 'Médio', deslocamento: '9m / 6q', vulnerabilidades: 'Sangue', sentidos: 'Visão no escuro' };
   const A = o => AMEACAS_BASE.push(Object.assign(novaAmeaca(), T, o));
   const TRANS = 'Criatura de Transmissão (Conhecimento e Energia). ';
 

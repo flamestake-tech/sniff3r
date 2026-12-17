@@ -105,7 +105,7 @@ LIVROS_EXTRA.push({ nome: AS, cls: 'fas', img: 'img/livros/arquivos-secretos.jpg
   const hab = (tipo, nome, desc) => ({ tipo, nome, ataque: '', teste: '', dano: '', critico: '', desc });
   AMEACAS_BASE.push(Object.assign(novaAmeaca(), {
     id: 'as-anulado', base: true, fonte: AS, imagem: 'img/ameacas/anulado.webp',
-    nome: 'Anulado', elemento: 'Sangue', elementos2: ['Conhecimento'], tipo: 'Criatura', tamanho: 'Médio', vd: 100,
+    nome: 'Anulado', elemento: 'Sangue', elementos2: ['Conhecimento'], duploElemento: true, tipo: 'Criatura', tamanho: 'Médio', vd: 100,
     presenca: 'DT 20 · 4d6 mental · NEX 45% é imune', presencaDano: '4d6',
     sentidos: 'Visão no escuro', percepcao: '1d20+10', iniciativa: '2d20+10',
     defesa: 25, fortitude: '3d20+10', reflexos: '2d20+5', vontade: '1d20+10', pv: 190,

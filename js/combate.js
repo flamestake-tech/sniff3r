@@ -35,7 +35,7 @@ const Combate = {
     };
     const lista = () => {
       const l = $('.lst', root); l.innerHTML = '';
-      todas.filter(a => (a.base ? (a.fonte || 'Ordem Paranormal') === fonte : el === 'Homebrew') && (el === 'Todos' || (el === 'Homebrew' ? !a.base : (a.elemento === el || (a.elementos2 || []).includes(el)))) && (!f || normal(a.nome).includes(f)))
+      todas.filter(a => (a.base ? (a.fonte || 'Ordem Paranormal') === fonte : el === 'Homebrew') && (el === 'Todos' || (el === 'Homebrew' ? !a.base : (a.elemento === el || (a.duploElemento && (a.elementos2 || []).includes(el))))) && (!f || normal(a.nome).includes(f)))
         .forEach(a => l.appendChild(Ameacas.card(a, [['Ficha', 'btn-ghost', () => Ameacas.ficha(a)], ['Adicionar', 'btn btn-red', () => { cb.ameacas.push(clone(a)); sels(); }]])));
       if (!l.children.length) l.innerHTML = '<div class="vazio">Nenhuma ameaça encontrada.</div>';
     };

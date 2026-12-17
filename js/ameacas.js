@@ -103,7 +103,7 @@ const Ameacas = {
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     let todas = [];
     const tabs = () => { const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Realidade', 'Homebrew'].map(x => `<button class="${x === el ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
-    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && (a.fonte || 'Ordem Paranormal') === livro && (el === 'Todos' || a.elemento === el || (a.elementos2 || []).includes(el)))) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
+    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && (a.fonte || 'Ordem Paranormal') === livro && (el === 'Todos' || a.elemento === el || (a.duploElemento && (a.elementos2 || []).includes(el))))) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
     tabs(); this.todas().then(t => { todas = t; lista(); });
   },
 

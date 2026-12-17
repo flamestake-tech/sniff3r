@@ -99,7 +99,7 @@ LIVROS_EXTRA.push({ nome: AS4, cls: 'fas4', img: 'img/livros/arquivos-secretos-0
   const hab = (tipo, nome, desc) => ({ tipo, nome, ataque: '', teste: '', dano: '', critico: '', desc });
   AMEACAS_BASE.push(Object.assign(novaAmeaca(), {
     id: 'as4-simulacro', base: true, fonte: AS4, imagem: 'img/ameacas/simulacro.webp',
-    nome: 'Simulacro', elemento: 'Energia', elementos2: ['Conhecimento'], tipo: 'Criatura', tamanho: 'Minúsculo', vd: 32,
+    nome: 'Simulacro', elemento: 'Energia', elementos2: ['Conhecimento'], duploElemento: true, tipo: 'Criatura', tamanho: 'Minúsculo', vd: 32,
     presenca: 'DT 15 · 2d6 mental · NEX 30%+ é imune', presencaDano: '2d6',
     sentidos: 'Percepção às cegas, visão no escuro', percepcao: '1d20+5', iniciativa: '1d20+5',
     defesa: 10, fortitude: '1d20+5', reflexos: '1d20+5', vontade: '1d20+5', pv: 70,
