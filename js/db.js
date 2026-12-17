@@ -67,8 +67,11 @@ const DB = {
           'auth/network-request-failed': 'Falha de rede ao falar com o Google. Verifique a conexão.',
         };
         const msg = (msgs[code] || 'Não foi possível entrar.') + ' (' + code + ')';
+        try {
+          const b = document.querySelector('.g-btn');
+          if (b) { let el = document.querySelector('.login-erro'); if (!el) { el = document.createElement('p'); el.className = 'login-erro'; el.style.cssText = 'color:#ff7a90;font-size:13px;margin-top:14px;max-width:340px;word-break:break-word'; b.insertAdjacentElement('afterend', el); } el.textContent = msg; }
+        } catch (_) {}
         if (typeof UI !== 'undefined' && UI.toast) UI.toast(msg);
-        alert(msg);
       }
       return;
     }
