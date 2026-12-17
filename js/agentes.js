@@ -16,19 +16,75 @@ function cardAgente(a, opts = {}) {
 
 const Agentes = {
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="bslot"></div><div class="cards"></div></div>`;
-    let todos = [], f = '';
+    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. Clique em <b>Concluir</b> para salvar.</div><div class="bslot"></div><div class="cards"></div></div>`;
+    let todos = [], f = '', organizando = false, ordem = [];
+    // Ordem salva no perfil do usuário (users/{uid}.ordemAgentes). Agentes novos aparecem primeiro.
+    try { const u = await DB.get('users/' + DB.user.uid); ordem = (u && Array.isArray(u.ordemAgentes)) ? u.ordemAgentes : []; } catch (e) {}
+    const ordenados = () => {
+      const pos = new Map(ordem.map((id, i) => [id, i]));
+      const novos = todos.filter(a => !pos.has(a.id)).sort((x, y) => (y.criado || 0) - (x.criado || 0));
+      const conhecidos = todos.filter(a => pos.has(a.id)).sort((x, y) => pos.get(x.id) - pos.get(y.id));
+      return novos.concat(conhecidos);
+    };
     $('.bslot', root).appendChild(UI.busca('Buscar', v => { f = normal(v); desenhar(); }));
+    const c = $('.cards', root);
+    const idsNaTela = () => $$('.card-agente', c).map(el => el.dataset.id);
+    const mover = (el, dir) => {
+      const alvo = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+      if (!alvo) return;
+      if (dir < 0) c.insertBefore(el, alvo); else c.insertBefore(alvo, el);
+    };
     const desenhar = () => {
       $('.contador', root).textContent = `Agentes: ${todos.length}/${LIMITE_AGENTES}`;
       $('.novo', root).disabled = todos.length >= LIMITE_AGENTES;
-      const c = $('.cards', root); c.innerHTML = '';
-      todos.filter(a => !f || normal(a.nome + ' ' + a.classe).includes(f)).sort((x, y) => y.criado - x.criado).forEach(a => c.appendChild(cardAgente(a, { menu: this.menuAgente.bind(this) })));
+      $('.organizar', root).textContent = organizando ? 'Concluir' : 'Organizar';
+      $('.organizar', root).classList.toggle('on', organizando);
+      $('.org-aviso', root).hidden = !organizando;
+      $('.bslot', root).style.display = organizando ? 'none' : '';
+      c.classList.toggle('organizando', organizando);
+      c.innerHTML = '';
+      const lista = organizando ? ordenados() : ordenados().filter(a => !f || normal(a.nome + ' ' + a.classe).includes(f));
+      lista.forEach(a => {
+        const card = cardAgente(a, { menu: organizando ? null : this.menuAgente.bind(this) });
+        card.dataset.id = a.id;
+        if (organizando) {
+          const h = document.createElement('div'); h.className = 'org-ctrl';
+          h.innerHTML = `<button class="org-seta" data-d="-1" title="Mover para antes">‹</button><span class="org-alca" title="Arrastar">⠿</span><button class="org-seta" data-d="1" title="Mover para depois">›</button>`;
+          $$('.org-seta', h).forEach(b => b.onclick = e => { e.stopPropagation(); mover(card, +b.dataset.d); });
+          card.appendChild(h);
+          const btn = $('.ca-acoes', card); if (btn) btn.style.visibility = 'hidden';
+        }
+        c.appendChild(card);
+      });
       if (!todos.length) c.innerHTML = '<div class="vazio">Nenhum agente ainda. Clique em "Novo Agente" para criar o primeiro.</div>';
+    };
+    // Arrastar (mouse e toque) pela alça
+    let arr = null;
+    c.addEventListener('pointerdown', e => {
+      const alca = e.target.closest('.org-alca'); if (!alca || !organizando) return;
+      const card = alca.closest('.card-agente'); e.preventDefault();
+      arr = { card, id: e.pointerId }; card.classList.add('arrastando'); alca.setPointerCapture(e.pointerId);
+    });
+    c.addEventListener('pointermove', e => {
+      if (!arr) return;
+      const sob = document.elementFromPoint(e.clientX, e.clientY);
+      const alvo = sob && sob.closest('.card-agente');
+      if (!alvo || alvo === arr.card || alvo.parentElement !== c) return;
+      const r = alvo.getBoundingClientRect();
+      const depois = (e.clientY > r.top + r.height / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) > r.height / 4) || (e.clientX > r.left + r.width / 2 && Math.abs(e.clientY - (r.top + r.height / 2)) <= r.height / 4);
+      c.insertBefore(arr.card, depois ? alvo.nextElementSibling : alvo);
+    });
+    const soltar = () => { if (!arr) return; arr.card.classList.remove('arrastando'); arr = null; };
+    c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
+
+    $('.organizar', root).onclick = async () => {
+      if (!organizando) { organizando = true; desenhar(); return; }
+      ordem = idsNaTela(); organizando = false; desenhar();
+      try { await DB.set('users/' + DB.user.uid, { ordemAgentes: ordem }, true); UI.toast('Ordem salva.'); } catch (e) { UI.toast('Não consegui salvar a ordem.'); }
     };
     $('.novo', root).onclick = () => location.hash = '#/agentes/novo';
     $('.importar-cris', root).onclick = () => Importar.modal();
-    const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => { todos = l; desenhar(); });
+    const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => { todos = l; if (!arr) desenhar(); });
     App.aoSair = un;
   },
   menuAgente(a) {

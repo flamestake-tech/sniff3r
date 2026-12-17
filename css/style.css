@@ -986,3 +986,14 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .crop-zoom input { flex: 1; accent-color: var(--roxo); }
 .crop-dica { margin: 0; font-size: 12px; color: #888; text-align: center; }
 .crop-botoes { display: flex; justify-content: flex-end; gap: 8px; width: 100%; }
+
+/* Organizar a ordem dos agentes */
+.lista-topo .organizar.on { background: var(--roxo); color: #fff; }
+.org-aviso { font-size: 13px; color: #ccc; background: rgba(178,77,237,.12); border: 1px solid rgba(178,77,237,.4); border-radius: 3px; padding: 8px 12px; margin-top: 8px; }
+.cards.organizando .card-agente { outline: 1px dashed rgba(178,77,237,.6); }
+.cards .card-agente.arrastando { opacity: .55; outline: 2px solid var(--roxo); }
+.org-ctrl { position: absolute; right: 6px; bottom: 6px; display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,.55); border-radius: 3px; padding: 2px 4px; }
+.org-seta { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; width: 26px; height: 26px; cursor: pointer; }
+.org-seta:hover { color: var(--roxo); }
+.org-alca { cursor: grab; font-size: 18px; color: #ddd; touch-action: none; user-select: none; padding: 0 4px; }
+.cards.organizando .org-alca:active { cursor: grabbing; }
