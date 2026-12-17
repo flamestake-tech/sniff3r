@@ -295,17 +295,34 @@ const Ficha = {
     $$('[data-t]', el).forEach(i => i.oninput = () => { a[i.dataset.t] = i.value; this.salvar(); });
     // Caixas de texto (Proteção, Resistências, Proficiências): crescem com o texto e podem ser aumentadas
     $$('.caixa-info', el).forEach(t => {
-      const ajustar = () => { if (!t.offsetParent) return; const min = t.classList.contains('aberta') ? 96 : 0; t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, min) + 'px'; };
+      const k = t.dataset.t, g = t.nextElementSibling;
+      const minH = () => parseFloat(getComputedStyle(t).minHeight) || 28;
+      const caber = () => { t.style.height = 'auto'; return t.scrollHeight + 2; };
+      // a.caixas[campo] = altura escolhida pela pessoa; sem valor = acompanha o texto
+      const ajustar = () => {
+        if (!t.offsetParent) return;
+        const man = (a.caixas || {})[k], cabe = caber();
+        if (man) { const h = Math.max(minH(), man); t.style.height = h + 'px'; t.style.overflowY = cabe > h + 1 ? 'auto' : 'hidden'; }
+        else { t.style.height = Math.max(minH(), cabe) + 'px'; t.style.overflowY = 'hidden'; }
+        t.classList.toggle('aberta', !!man);
+      };
+      const guardar = h => { a.caixas = Object.assign({}, a.caixas); if (h) a.caixas[k] = Math.round(h); else delete a.caixas[k]; this.salvar(); ajustar(); };
       t.addEventListener('input', ajustar); requestAnimationFrame(ajustar);
-      if (window.IntersectionObserver) new IntersectionObserver(en => { if (en[0].isIntersecting && !t.dataset.medida) { t.dataset.medida = 1; ajustar(); } }).observe(t);
-      const g = t.nextElementSibling;
-      // tocar no cantinho abre/fecha; arrastar ajusta a altura (celular e computador)
+      if (window.IntersectionObserver) new IntersectionObserver(en => { if (en[0].isIntersecting && !t.dataset.medida) { t.dataset.medida = 1; ajustar(); } }, { rootMargin: '100000px 0px' }).observe(t);
+      // tocar no cantinho: se está aberta, fecha para uma linha; se está fechada, abre
+      // arrastar o cantinho: aumenta ou diminui (celular e computador)
       g.onclick = e => e.preventDefault();
       g.onpointerdown = e => {
-        e.preventDefault(); const y0 = e.clientY, h0 = t.offsetHeight; let moveu = false;
-        const mv = ev => { const d = ev.clientY - y0; if (Math.abs(d) > 4) moveu = true; if (moveu) t.style.height = Math.max(t.scrollHeight > h0 + d ? t.scrollHeight + 2 : 0, 28, h0 + d) + 'px'; };
-        const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!moveu) { t.classList.toggle('aberta'); ajustar(); } };
-        addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {}
+        const y0 = e.clientY, h0 = t.offsetHeight; let moveu = false, h = h0;
+        const mv = ev => { ev.preventDefault(); const d = ev.clientY - y0; if (Math.abs(d) > 4) moveu = true; if (moveu) { h = Math.max(minH(), h0 + d); t.style.height = h + 'px'; t.style.overflowY = 'auto'; } };
+        const up = () => {
+          g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+          if (moveu) guardar(h);
+          else if (t.offsetHeight > minH() + 4) guardar(minH());
+          else { const c = caber(); guardar(Math.max(c, 110)); }
+        };
+        g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
       };
     });
     // valor digitado substitui o automático; campo vazio volta ao cálculo
