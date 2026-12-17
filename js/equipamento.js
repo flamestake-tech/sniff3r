@@ -201,11 +201,12 @@ const AMALDICOADOS = [
 // Continuam na aba de itens amaldiçoados, mas podem ser equipados e aparecem na aba Combate.
 // danoTabela: dano base sorteado a cada ataque (role 1d6 e use a posição).
 const ARMAS_AMALDICOADAS = {
-  'Arcabuz dos Moretti': { proficiencia: 'Armas Simples', tipo: 'Arma de Fogo', empunhadura: 'Uma Mão', dano: '2d4', danoTabela: ['2d4', '2d6', '2d8', '2d10', '2d12', '2d20'], critico: 20, mult: 3, tipoDano: 'Energia', alcance: 'Curto', atkBonus: 2, municao: '' },
+  'Arcabuz dos Moretti': { proficiencia: 'Armas Simples', tipo: 'Arma de Fogo', empunhadura: 'Uma Mão', dano: '2d4', danoTabela: ['2d4', '2d6', '2d8', '2d10', '2d12', '2d20'], critico: 20, criticoFixo: true, mult: 3, tipoDano: 'Energia', alcance: 'Curto', atkBonus: 2, municao: '' },
 };
 function aplicarArmaAmaldicoada(it) {
   if (!it || it.tipoItem !== 'amaldicoado') return false;
-  const st = ARMAS_AMALDICOADAS[it.nome]; if (!st || it.armaAmaldicoada) return false;
+  const st = ARMAS_AMALDICOADAS[it.nome]; if (!st) return false;
+  if (it.armaAmaldicoada) { if (st.criticoFixo && (!it.criticoFixo || num(it.critico) !== st.critico)) { it.criticoFixo = true; it.critico = st.critico; return true; } return false; }
   Object.keys(st).forEach(k => { if (it[k] === undefined) it[k] = Array.isArray(st[k]) ? st[k].slice() : st[k]; });
   it.armaAmaldicoada = true; return true;
 }
