@@ -111,6 +111,7 @@ const Ficha = {
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
     if (!this.a.skinEscolhida && this.a.skin && this.a.skin.nome === 'Esmeralda' && this.podeEditar) { this.a.skin = { nome: 'Ametista', cor: '#8a2be2' }; this.salvar(); }
+    if (this.podeEditar && this.preencherProtecao()) this.salvar();
     if ((this.a.inventario || []).map(i => typeof aplicarArmaAmaldicoada === 'function' && aplicarArmaAmaldicoada(i)).some(Boolean) && this.podeEditar) this.salvar();
     if (this.podeEditar && typeof enxugarImagens === 'function' && [enxugarImagens(this.a.rituais), enxugarImagens(this.a.ataques), enxugarImagens(this.a.inventario)].some(Boolean)) this.salvar();
     this.root = root; this.render();
@@ -558,7 +559,15 @@ const Ficha = {
     };
     lista();
   },
-  recalcDef() { const a = this.a; const prot = a.inventario.filter(i => i.tipoItem === 'protecao' && i.equipado); if (prot.length || a._defAuto) { a.defEquip = prot.reduce((s, i) => s + num(i.defesa) + (i.melhorias || []).filter(m => m.nome === 'Reforçada').length * 2, 0); a._defAuto = true; } },
+  recalcDef() { const a = this.a; const prot = a.inventario.filter(i => i.tipoItem === 'protecao' && i.equipado); if (prot.length || a._defAuto) { a.defEquip = prot.reduce((s, i) => s + num(i.defesa) + (i.melhorias || []).filter(m => m.nome === 'Reforçada').length * 2, 0); a._defAuto = true; }
+    this.preencherProtecao(); },
+  // Campo PROTEÇÃO (embaixo dos atributos) mostra as proteções equipadas
+  preencherProtecao() {
+    const a = this.a, nomes = a.inventario.filter(i => i.tipoItem === 'protecao' && i.equipado).map(i => i.nome).join(', ');
+    if (nomes) { if (a.protecao !== nomes) { a.protecao = nomes; a._protAuto = nomes; return true; } }
+    else if (a._protAuto && a.protecao === a._protAuto) { a.protecao = ''; a._protAuto = ''; return true; }
+    return false;
+  },
 
   modalItem(it, tipoNovo) {
     Catalogo.editarItem(it, tipoNovo, n => {
