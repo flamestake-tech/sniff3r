@@ -100,7 +100,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
 
   const guincho = n => comDano(hab('Padrão', 'Guincho Gutural', `${n} solta um som estridente que causa 5d10 pontos de dano (metade Conhecimento, metade Energia) em todos os seres num raio de 9m; hospedeiros e Alheios são imunes. Cada alvo atingido escolhe, como reação: tapar os ouvidos — larga tudo o que estiver segurando, sofre metade do dano e fica surdo por 1 rodada; ou não tapar — sofre o dano inteiro e fica surdo por 1d4+1 rodadas.`), '5d10');
 
-  A({ id: 'as5-hospedeiro-aflorado', nome: 'Hospedeiro Aflorado', vd: 60,
+  A({ id: 'as5-hospedeiro-aflorado', imagem: 'img/ameacas/hospedeiro-aflorado.webp', nome: 'Hospedeiro Aflorado', vd: 60,
     presenca: 'DT 19 · 3d6 mental · NEX 35% é imune', presencaDano: '3d6',
     sentidos: 'Percepção às cegas, visão no escuro', percepcao: '2d20', iniciativa: '2d20+5',
     defesa: 25, fortitude: '3d20+10', reflexos: '2d20+5', vontade: '2d20', pv: 100,
@@ -159,7 +159,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
   const RES_D1 = 'Balístico, corte, impacto e perfuração 5 · Conhecimento e Energia 10';
   const RES_D2 = 'Balístico, corte, impacto e perfuração 10 · Conhecimento e Energia 20';
 
-  A({ id: 'as5-doppelganger-civil', nome: 'Doppelganger Civil', vd: 20,
+  A({ id: 'as5-doppelganger-civil', imagem: 'img/ameacas/doppelganger-civil.webp', nome: 'Doppelganger Civil', vd: 20,
     presenca: 'DT 15 · 1d6 mental · NEX 20% é imune', presencaDano: '1d6',
     percepcao: '2d20+5', iniciativa: '1d20', defesa: 14, fortitude: '1d20', reflexos: '1d20', vontade: '2d20+5', pv: 14,
     resistencias: RES_D1, attrs: { agi: 1, for: 1, int: 3, pre: 2, vig: 1 },
@@ -187,7 +187,7 @@ LIVROS_EXTRA.push({ nome: AS5, cls: 'fas5', img: 'img/livros/arquivos-secretos-0
     ],
     desc: 'Simula um combatente com experiência em batalha. ' + dopDesc });
 
-  A({ id: 'as5-doppelganger-cultista', nome: 'Doppelganger Cultista', vd: 160,
+  A({ id: 'as5-doppelganger-cultista', imagem: 'img/ameacas/doppelganger-cultista.webp', nome: 'Doppelganger Cultista', vd: 160,
     presenca: 'DT 25 · 4d8 mental · NEX 55% é imune', presencaDano: '4d8',
     percepcao: '4d20+10', iniciativa: '3d20+10', defesa: 28, fortitude: '2d20+5', reflexos: '3d20+10', vontade: '4d20+10', pv: 240,
     resistencias: RES_D2, attrs: { agi: 3, for: 2, int: 3, pre: 4, vig: 2 },
