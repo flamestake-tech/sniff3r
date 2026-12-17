@@ -102,8 +102,8 @@ const Ameacas = {
     const fontes = () => { const f = $('.fs', root); f.innerHTML = ''; f.appendChild(UI.fontes(livro, n => { livro = n; fontes(); lista(); })); }; fontes();
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     let todas = [];
-    const tabs = () => { const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Realidade'].map(x => `<button class="${x === el ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
-    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (a.base ? (a.fonte || 'Ordem Paranormal') === livro : true) && (el === 'Todos' || a.elemento === el) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
+    const tabs = () => { const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Realidade', 'Homebrew'].map(x => `<button class="${x === el ? 'on' : ''}">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
+    const lista = () => { const l = $('.lst', root); l.innerHTML = ''; todas.filter(a => (el === 'Homebrew' ? !a.base : (a.base && (a.fonte || 'Ordem Paranormal') === livro && (el === 'Todos' || a.elemento === el || (a.elementos2 || []).includes(el)))) && (!f || normal(a.nome).includes(f))).forEach(a => l.appendChild(this.card(a, [['Ficha', 'btn btn-red', () => this.ficha(a)]]))); if (!l.children.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nenhuma ameaça.</div>'; };
     tabs(); this.todas().then(t => { todas = t; lista(); });
   },
 
