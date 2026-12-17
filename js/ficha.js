@@ -447,7 +447,7 @@ const Ficha = {
       const k = ['I', 'II', 'III', 'IV'].indexOf(String(i.categoria)); if (k >= 0) cont[k]++;
       // Mochila Militar: não ocupa espaço e dá +2 de capacidade (conta como –2); só uma vale
       if (normal(i.nome) === 'mochila militar') { if (!mochila) { carga -= 2; mochila = true; } return; }
-      carga += num(i.espacos);
+      carga += numDec(i.espacos);
     });
     const pat = PATENTES.find(p => p.nome === a.patente);
     const d = document.createElement('div');
@@ -455,7 +455,7 @@ const Ficha = {
         <span>PONTOS DE PRESTÍGIO</span><div class="vals"><div class="box"><input type="number" data-i="pp" value="${a.pp}"></div><span style="margin-left:14px">PATENTE</span><div class="box larga"><select data-i="patente">${PATENTES.map(p => `<option ${p.nome === a.patente ? 'selected' : ''}>${p.nome}</option>`).join('')}</select></div></div>
         <span>LIMITE DE ITENS</span><div class="vals">${a.limite.map((v, k) => `<div class="box"><input type="number" data-lim="${k}" value="${v}"></div>`).join('')}</div>
         <span>NO INVENTÁRIO</span><div class="vals">${cont.map((v, k) => `<div class="box ${v > a.limite[k] ? 'over' : ''}">${v}</div>`).join('')}</div>
-        <span>LIMITE DE CRÉDITO</span><div class="vals"><div class="box media"><input style="width:64px" data-i="credito" value="${esc(a.credito)}"></div><span style="margin-left:14px">CARGA MÁX.</span><div class="box ${carga > a.cargaMax ? 'over' : ''}">${carga}</div><div class="box"><input type="number" data-i="cargaMax" value="${a.cargaMax}"></div></div>
+        <span>LIMITE DE CRÉDITO</span><div class="vals"><div class="box media"><input style="width:64px" data-i="credito" value="${esc(a.credito)}"></div><span style="margin-left:14px">CARGA MÁX.</span><div class="box ${carga > a.cargaMax ? 'over' : ''}">${fmtNum(carga)}</div><div class="box"><input type="number" data-i="cargaMax" value="${a.cargaMax}"></div></div>
       </div>
       <div class="novo-row so-edicao"><label>NOVO</label>${[['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['amaldicoado', 'Item Amald.']].map(([k, n]) => `<button class="btn-sec" data-novo="${k}">${n}</button>`).join('')}</div>`;
     c.appendChild(d);
@@ -478,7 +478,7 @@ const Ficha = {
           dir = document.createElement('button'); dir.className = 'check-equip so-edicao-livre'; dir.title = 'Equipar'; dir.innerHTML = it.equipado ? IC.check : '';
           dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
         }
-        const meta = it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${num(it.espacos)}</span>`;
+        const meta = it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`;
         box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
           aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));

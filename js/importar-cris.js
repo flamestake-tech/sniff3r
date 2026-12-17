@@ -186,7 +186,7 @@ const Importar = {
     a.inventario = (o.inventory || []).map(it => {
       const tipo = this._tipoItem(it.itemType);
       return {
-        id: DB.id(), tipoItem: tipo, nome: it.name || 'Item', categoria: String(it.category ?? '0'), espacos: parseInt(it.slots, 10) || 0,
+        id: DB.id(), tipoItem: tipo, nome: it.name || 'Item', categoria: String(it.category ?? '0'), espacos: numDec(it.slots),
         equipado: tipo === 'arma' ? false : !!it.equipped, defesa: +it.defense || 0, desc: this._txt(it.description),
         melhorias: (it.mods || []).map(m => ({ id: DB.id(), nome: m.name || 'Modificação', desc: this._txt(m.description), efeito: {} })),
       };

@@ -54,8 +54,8 @@ const Catalogo = {
   corpoItem(it) {
     const L = (k, v) => v !== undefined && v !== '' && v !== null ? `<div class="linha"><b>${k}:</b> ${esc(v)}</div>` : '';
     let h = '';
-    if (it.tipoItem === 'arma') h += `<div style="font-size:10px;font-weight:700;font-style:italic;margin-bottom:4px">${esc(it.proficiencia || '')} - ${esc(it.tipo || '')} - ${esc(it.empunhadura || '')}</div>` + L('Categoria', it.categoria) + L('Alcance', it.alcance) + L('Tipo', it.tipoDano) + L('Espaços', it.espacos) + L('Munição', it.municao);
-    else h += L('Categoria', it.categoria) + L('Espaços', it.espacos) + (it.tipoItem === 'protecao' ? L('Defesa', '+' + num(it.defesa)) : '');
+    if (it.tipoItem === 'arma') h += `<div style="font-size:10px;font-weight:700;font-style:italic;margin-bottom:4px">${esc(it.proficiencia || '')} - ${esc(it.tipo || '')} - ${esc(it.empunhadura || '')}</div>` + L('Categoria', it.categoria) + L('Alcance', it.alcance) + L('Tipo', it.tipoDano) + L('Espaços', fmtNum(it.espacos)) + L('Munição', it.municao);
+    else h += L('Categoria', it.categoria) + L('Espaços', fmtNum(it.espacos)) + (it.tipoItem === 'protecao' ? L('Defesa', '+' + num(it.defesa)) : '');
     if ((it.melhorias || []).length) h += `<div class="linha"><b>Melhorias:</b> ${it.melhorias.map(m => esc(m.nome)).join(', ')}</div>`;
     return this.tagsItem(it) + h + `<div style="margin-top:6px">${it.desc || ''}</div>`;
   },
@@ -192,8 +192,8 @@ const Catalogo = {
           const base = !it0._hb, it = base ? this.aplicar('item', it0) : it0;
           const b = document.createElement('button'); b.className = 'add-plus'; b.innerHTML = IC.mais; b.onclick = e => { e.stopPropagation(); const c = clone(it); delete c._hb; aoAdd(c); UI.toast(it.nome + ' adicionado.'); };
           const meta = it.tipoItem === 'arma'
-            ? `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>${it.alcance ? `<span><b>Alcance:</b> ${esc(it.alcance)}</span>` : ''}<span><b>Tipo:</b> ${esc(it.tipoDano)}</span><span><b>Espaços:</b> ${it.espacos}</span>${it.municao ? `<span><b>Munição:</b> ${esc(it.municao)}</span>` : ''}`
-            : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${it.espacos}</span>${it.defesa ? `<span><b>Defesa:</b> +${it.defesa}</span>` : ''}`;
+            ? `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>${it.alcance ? `<span><b>Alcance:</b> ${esc(it.alcance)}</span>` : ''}<span><b>Tipo:</b> ${esc(it.tipoDano)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.municao ? `<span><b>Munição:</b> ${esc(it.municao)}</span>` : ''}`
+            : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.defesa ? `<span><b>Defesa:</b> +${it.defesa}</span>` : ''}`;
           const el = UI.acc({ titulo: it.nome, sub: it.tipoItem === 'arma' ? `${esc(it.proficiencia)} - <i>${esc(it.tipo)} - ${esc(it.empunhadura)}</i>` : '', meta, corpo: `${this.tagsItem(it)}<div>${it.desc || ''}</div>`, direita: b });
           box.appendChild(base ? this._comEditar(el, 'item', it0, lista) : el);
         });
@@ -212,19 +212,21 @@ const Catalogo = {
     it = clone(it || Object.assign({ id: DB.id(), equipado: false, melhorias: [], desc: '' }, base[tipoNovo || 'geral']));
     it.melhorias = it.melhorias || [];
     const corpo = document.createElement('div');
-    const campo = (k, n, cls = 'w80', tipo = 'text') => `<div class="fld"><label>${n}</label><input class="${cls}" type="${tipo}" data-f="${k}" value="${esc(it[k] == null ? '' : it[k])}"></div>`;
+    const campo = (k, n, cls = 'w80', tipo = 'text') => tipo === 'decimal'
+      ? `<div class="fld"><label>${n}</label><input class="${cls}" type="text" inputmode="decimal" data-dec="1" data-f="${k}" value="${esc(it[k] == null ? '' : fmtNum(it[k]))}" placeholder="ex.: 0,5"></div>`
+      : `<div class="fld"><label>${n}</label><input class="${cls}" type="${tipo}" data-f="${k}" value="${esc(it[k] == null ? '' : it[k])}"></div>`;
     const sel = (k, n, ops, cls = 'w80') => `<div class="fld"><label>${n}</label><select class="${cls}" data-f="${k}">${ops.map(o => `<option ${String(it[k]) === String(o) ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
     const desenhar = () => {
       let h = `<div class="form-grid">${campo('nome', 'Nome*', 'w240')}</div>`;
       if (it.tipoItem === 'arma') h += `<div class="form-grid">${sel('proficiencia', 'Proficiência', ['Armas Simples', 'Armas Táticas', 'Armas Pesadas'], 'w110')}${sel('tipo', 'Tipo', ['Corpo a Corpo', 'Arma de Disparo', 'Arma de Fogo'], 'w110')}${sel('empunhadura', 'Empunhadura', ['Leve', 'Uma Mão', 'Duas Mãos'], 'w80')}</div>
         <div class="form-grid">${campo('dano', 'Dano*')}${campo('danoSec', 'Dano secundário', 'w60')}${campo('critico', 'Crítico*', 'w40', 'number')}${campo('mult', 'Multiplicador*', 'w40', 'number')}${campo('tipoDano', 'Tipo de Dano')}</div>
-        <div class="form-grid">${campo('alcance', 'Alcance', 'w60')}${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w40', 'number')}${campo('municao', 'Munição', 'w110')}</div>`;
-      else h += `<div class="form-grid">${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w40', 'number')}${it.tipoItem === 'protecao' ? campo('defesa', 'Defesa', 'w40', 'number') : ''}${it.tipoItem === 'amaldicoado' ? sel('elemento', 'Elemento', ELEMENTOS, 'w110') : ''}</div>`;
+        <div class="form-grid">${campo('alcance', 'Alcance', 'w60')}${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w60', 'decimal')}${campo('municao', 'Munição', 'w110')}</div>`;
+      else h += `<div class="form-grid">${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w60', 'decimal')}${it.tipoItem === 'protecao' ? campo('defesa', 'Defesa', 'w40', 'number') : ''}${it.tipoItem === 'amaldicoado' ? sel('elemento', 'Elemento', ELEMENTOS, 'w110') : ''}</div>`;
       h += `<div class="sub-titulo">Melhorias <button class="btn add-mel">Adicionar</button></div><div class="mels" style="background:#121212;min-height:32px;padding:6px;display:flex;gap:6px;flex-wrap:wrap">${it.melhorias.map((m, i) => `<span class="chip-mel" style="background:#2a2a2a;padding:4px 8px;font-size:12px;border-left:2px solid ${m.elemento ? ELEM_COR[m.elemento] : 'var(--roxo)'}">${esc(m.nome)} <button class="icon-btn" data-rm="${i}" style="vertical-align:middle">${IC.x}</button></span>`).join('')}</div>
         <div class="fld" style="margin-top:10px"><label>Imagem</label><button class="img-pick">${it.imagem ? `<img src="${it.imagem}">` : IC.img}</button></div>
         <div class="fld" style="margin-top:10px"><label>Descrição <small style="font-weight:400">(utilize negrito, itálico e sublinhado)</small></label><div class="rs"></div></div>`;
       corpo.innerHTML = h;
-      $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { it[i.dataset.f] = i.type === 'number' ? num(i.value) : i.value; });
+      $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { it[i.dataset.f] = i.dataset.dec ? numDec(i.value) : i.type === 'number' ? num(i.value) : i.value; });
       $$('[data-rm]', corpo).forEach(b => b.onclick = () => { const [m] = it.melhorias.splice(+b.dataset.rm, 1); this._ajCat(it, m.elemento && !it.melhorias.some(x => x.elemento) ? -2 : -1); desenhar(); });
       $('.add-mel', corpo).onclick = () => this.melhorias(m => { const jaMald = it.melhorias.some(x => x.elemento); it.melhorias.push(m); this._ajCat(it, m.elemento && !jaMald ? 2 : 1); desenhar(); }, it);
       $('.img-pick', corpo).onclick = async () => { const im = await UI.escolherImagem(240); if (im) { it.imagem = im; desenhar(); } };

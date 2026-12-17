@@ -181,7 +181,7 @@ const Homebrew = {
         const sh = document.createElement('button'); sh.className = 'icon-btn'; sh.title = 'Compartilhar'; sh.innerHTML = IC.share; sh.onclick = e => { e.stopPropagation(); compartilhar(h); }; dir.appendChild(sh);
         const g = document.createElement('button'); g.className = 'icon-btn'; g.innerHTML = IC.gear; g.onclick = e => { e.stopPropagation(); UI.menu(g, menu); }; dir.appendChild(g);
         const corpo = h.tipo === 'ritual' ? Catalogo.corpoRitual(h.dados) : h.tipo === 'item' ? Catalogo.corpoItem(h.dados) : Catalogo.corpoHab(h.dados);
-        const meta = h.tipo === 'ritual' ? `<span><b>${esc(h.dados.elemento)}</b></span><span>${h.dados.circulo}º Círculo</span>` : h.tipo === 'item' ? `<span><b>Categoria:</b> ${esc(h.dados.categoria)}</span><span><b>Espaços:</b> ${num(h.dados.espacos)}</span>` : '';
+        const meta = h.tipo === 'ritual' ? `<span><b>${esc(h.dados.elemento)}</b></span><span>${h.dados.circulo}º Círculo</span>` : h.tipo === 'item' ? `<span><b>Categoria:</b> ${esc(h.dados.categoria)}</span><span><b>Espaços:</b> ${fmtNum(h.dados.espacos)}</span>` : '';
         l.appendChild(UI.acc({ titulo: h.dados.nome, meta, corpo, direita: dir }));
       });
     };
