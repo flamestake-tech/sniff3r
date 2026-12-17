@@ -415,6 +415,8 @@ const Ficha = {
     const box = document.createElement('div'); c.appendChild(box);
     const lista = () => {
       box.innerHTML = '';
+      // fichas importadas antes da correção: completa com o livro e salva uma vez
+      if (a.rituais.map(completarRitual).some(Boolean) && this.podeEditar) this.salvar();
       const rs = a.rituais.filter(r => !f || normal(r.nome).includes(f));
       if (!rs.length) box.innerHTML = '<div class="vazio">Nenhum ritual.</div>';
       rs.forEach(r => {

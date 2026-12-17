@@ -321,3 +321,21 @@ const DANO_RITUAL = {
   'Esfolar': ['3d4+3', '5d4+5', '10d4+10'], 'Desfazer Sinapses': ['2d6+2', '3d6+3', '8d6+8'], 'Fedor Pútrido': ['1d4'], 'Tremeluzir': ['1d4'],
 };
 RITUAIS.forEach(r => { const d = DANO_RITUAL[r.nome]; if (d) { r.dano = d[0] || ''; r.danoDiscente = d[1] || ''; r.danoVerdadeiro = d[2] || ''; } });
+
+// Completa um ritual (importado ou antigo) com os dados do livro quando o nome bate com o catálogo.
+// Só preenche o que estiver vazio; o que a pessoa escreveu fica como está. Retorna true se mudou algo.
+function completarRitual(r) {
+  if (!r || !r.nome) return false;
+  const n = normal(String(r.nome).replace(/\s*\((discente|verdadeiro)\)\s*$/i, ''));
+  const c = RITUAIS.find(x => normal(x.nome).trim() === n.trim());
+  if (!c) return false;
+  let mudou = false;
+  const vazio = v => v === undefined || v === null || String(v).replace(/<[^>]+>/g, '').trim() === '';
+  ['desc', 'discente', 'verdadeiro', 'execucao', 'alcance', 'alvo', 'duracao', 'resistencia', 'dano', 'danoDiscente', 'danoVerdadeiro'].forEach(k => {
+    if (vazio(r[k]) && !vazio(c[k])) { r[k] = c[k]; mudou = true; }
+  });
+  if (c.discente && (!r.peDiscente || (r.peDiscente === 2 && c.peDiscente !== 2))) { if (r.peDiscente !== c.peDiscente) { r.peDiscente = c.peDiscente; mudou = true; } }
+  if (c.verdadeiro && (!r.peVerdadeiro || (r.peVerdadeiro === 3 && c.peVerdadeiro !== 3))) { if (r.peVerdadeiro !== c.peVerdadeiro) { r.peVerdadeiro = c.peVerdadeiro; mudou = true; } }
+  if (r.nome !== c.nome && normal(r.nome) === normal(c.nome)) { r.nome = c.nome; mudou = true; }
+  return mudou;
+}

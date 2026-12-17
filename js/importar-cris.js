@@ -86,13 +86,28 @@ const Importar = {
     (o.skills || []).forEach(s => { const id = this._pericia(s.name); if (id && a.pericias[id]) { a.pericias[id].treino = parseInt(s.trainingDegree, 10) || 0; a.pericias[id].outros = +s.otherBonus || 0; } });
     // habilidades (poderes)
     a.habilidades = (o.powers || []).map(p => ({ id: DB.id(), nome: p.name || 'Habilidade', desc: this._txt(p.description) }));
-    // rituais
-    a.rituais = (o.rituals || []).map(r => ({
-      id: DB.id(), nome: r.name || 'Ritual', elemento: r.element || 'Conhecimento', circulo: parseInt(r.circle, 10) || 1,
-      execucao: r.execution || '', alcance: r.range || '', alvo: r.target || '', duracao: r.duration || '', resistencia: '',
-      desc: this._txt(r.description), dano: r.normalDice || '', discente: r.discenteDice || '', verdadeiro: r.verdadeiroDice || '',
-      peDiscente: 2, peVerdadeiro: 3, imagem: this._simboloRitual(r),
-    }));
+    // rituais: lê o que o C.R.I.S. tiver (os nomes de campo variam) e completa com o livro pelo nome
+    const pega = (r, ...ks) => { for (const k of ks) if (r[k] !== undefined && r[k] !== null && r[k] !== '') return r[k]; return ''; };
+    const porChave = (r, re) => { for (const k in r) if (re.test(k) && typeof r[k] === 'string' && r[k].trim()) return r[k]; return ''; };
+    const ehDado = v => /^\s*\d*d\d+([+\-*×x]\s*\d+)?\s*$/i.test(String(v || ''));
+    a.rituais = (o.rituals || []).map(r => {
+      const txtDisc = porChave(r, /discent|student/i), txtVerd = porChave(r, /verdadeir|true/i);
+      const dsc = this._txt(r.description), efe = this._txt(r.effect);
+      const desc = efe && !dsc.includes(efe) ? (dsc ? efe + '\n\n' + dsc : efe) : dsc;
+      const rit = {
+        id: DB.id(), nome: r.name || 'Ritual', elemento: r.element || 'Conhecimento', circulo: parseInt(r.circle, 10) || 1,
+        execucao: r.execution || '', alcance: r.range || '', alvo: [r.target, r.area].filter(Boolean).join(' · '), duracao: r.duration || '',
+        resistencia: pega(r, 'save', 'resistance'), desc,
+        dano: ehDado(pega(r, 'normalDice', 'dice', 'damage')) ? pega(r, 'normalDice', 'dice', 'damage') : '',
+        discente: ehDado(txtDisc) ? '' : this._txt(txtDisc), verdadeiro: ehDado(txtVerd) ? '' : this._txt(txtVerd),
+        peDiscente: 0, peVerdadeiro: 0, imagem: this._simboloRitual(r),
+      };
+      if (ehDado(txtDisc)) rit.danoDiscente = txtDisc;
+      if (ehDado(txtVerd)) rit.danoVerdadeiro = txtVerd;
+      completarRitual(rit);
+      if (!rit.peDiscente) rit.peDiscente = 2; if (!rit.peVerdadeiro) rit.peVerdadeiro = 3;
+      return rit;
+    });
     // ataques
     a.ataques = (o.attacks || []).map(x => ({
       id: DB.id(), nome: x.name || 'Ataque', dano: x.damage || '1d4', critico: +x.criticalRange || 20, mult: +x.criticalMult || 2,
