@@ -206,7 +206,7 @@ const ARMAS_AMALDICOADAS = {
 function aplicarArmaAmaldicoada(it) {
   if (!it || it.tipoItem !== 'amaldicoado') return false;
   const st = ARMAS_AMALDICOADAS[it.nome]; if (!st) return false;
-  if (it.armaAmaldicoada) { if (st.criticoFixo && (!it.criticoFixo || num(it.critico) !== st.critico)) { it.criticoFixo = true; it.critico = st.critico; return true; } return false; }
+  if (it.armaAmaldicoada) { if (st.criticoFixo && (!it.criticoFixo || Number(it.critico) !== st.critico)) { it.criticoFixo = true; it.critico = st.critico; return true; } return false; }
   Object.keys(st).forEach(k => { if (it[k] === undefined) it[k] = Array.isArray(st[k]) ? st[k].slice() : st[k]; });
   it.armaAmaldicoada = true; return true;
 }
