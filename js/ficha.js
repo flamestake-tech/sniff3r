@@ -10,7 +10,7 @@ function novoAgente(base = {}) {
     pp: 0, patente: 'Recruta', limite: [2, 0, 0, 0], credito: 'Baixo', cargaMax: 5,
     desc: { anotacoes: '', aparencia: '', personalidade: '', historico: '', objetivo: '' },
     config: { classeCalc: 'Mundano', privada: false, mestreEdita: true, todosEditam: false },
-    skin: { nome: 'Esmeralda', cor: '#90ee90' },
+    skin: { nome: 'Ametista', cor: '#8a2be2' },
   }, base);
 }
 
@@ -110,6 +110,7 @@ const Ficha = {
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
+    if (!this.a.skinEscolhida && this.a.skin && this.a.skin.nome === 'Esmeralda' && this.podeEditar) { this.a.skin = { nome: 'Ametista', cor: '#8a2be2' }; this.salvar(); }
     if ((this.a.inventario || []).map(i => typeof aplicarArmaAmaldicoada === 'function' && aplicarArmaAmaldicoada(i)).some(Boolean) && this.podeEditar) this.salvar();
     if (this.podeEditar && typeof enxugarImagens === 'function' && [enxugarImagens(this.a.rituais), enxugarImagens(this.a.ataques), enxugarImagens(this.a.inventario)].some(Boolean)) this.salvar();
     this.root = root; this.render();
@@ -592,7 +593,7 @@ const Ficha = {
       $$('.cor-fic', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on');
       const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); }
     });
-    $$('.skin', corpo).forEach(b => b.onclick = () => { a.skin = JSON.parse(b.dataset.s); this.salvar(); $$('.skin', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on'); Rolagens.mostrar({ tipo: 'teste', titulo: 'Prévia', det: '[20]', total: 20, skin: a.skin }); });
+    $$('.skin', corpo).forEach(b => b.onclick = () => { a.skin = JSON.parse(b.dataset.s); a.skinEscolhida = true; this.salvar(); $$('.skin', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on'); Rolagens.mostrar({ tipo: 'teste', titulo: 'Prévia', det: '[20]', total: 20, skin: a.skin }); });
   },
 
   modalConfig() {

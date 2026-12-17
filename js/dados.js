@@ -65,7 +65,7 @@ const Dados = {
 
 // Exibe e publica rolagens
 const Rolagens = {
-  skinPadrao: { nome: 'Esmeralda', cor: '#90ee90' },
+  skinPadrao: { nome: 'Ametista', cor: '#8a2be2' },
   mostrar(r) {
     if (typeof tocarDado === 'function') tocarDado();
     const c = UI.toastBox(); const t = document.createElement('div'); t.className = 'toast-roll';
