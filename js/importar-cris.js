@@ -61,6 +61,75 @@ const Importar = {
     } catch (e) { return url; }
   },
 
+  // HTML do C.R.I.S. -> HTML limpo (só formatação simples, sem atributos)
+  _limpar(no) {
+    const OK = { P: 'p', BR: 'br', STRONG: 'b', B: 'b', EM: 'i', I: 'i', U: 'u', UL: 'ul', OL: 'ol', LI: 'li' };
+    let h = '';
+    no.childNodes.forEach(n => {
+      if (n.nodeType === 3) { h += esc(n.textContent.replace(/\u00a0/g, ' ')); return; }
+      if (n.nodeType !== 1) return;
+      const t = OK[n.tagName], dentro = this._limpar(n);
+      h += !t ? dentro : t === 'br' ? '<br>' : `<${t}>${dentro}</${t}>`;
+    });
+    return h;
+  },
+  // Separa descrição, Discente e Verdadeiro (com o custo em PE) do texto do ritual
+  _secoesRitual(html) {
+    const out = { desc: '', discente: '', verdadeiro: '', peDiscente: 0, peVerdadeiro: 0 };
+    if (!html) return out;
+    const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+    const raiz = doc.body.firstChild;
+    // agrupa nós soltos em parágrafos
+    const blocos = []; let solto = null;
+    Array.from(raiz.childNodes).forEach(n => {
+      if (n.nodeType === 1 && /^(P|DIV|UL|OL|H\d)$/.test(n.tagName)) { solto = null; blocos.push(n); }
+      else { if (!solto) { solto = doc.createElement('p'); blocos.push(solto); } solto.appendChild(n.cloneNode(true)); }
+    });
+    const RE = /^\s*(discente|verdadeiro)\s*(?:\(\s*\+?\s*(\d+)\s*PE\s*\))?\s*:?/i;
+    let atual = 'desc'; const partes = { desc: [], discente: [], verdadeiro: [] };
+    blocos.forEach(b => {
+      const m = (b.textContent || '').match(RE);
+      if (m && (m[2] || /:/.test(m[0]))) {
+        atual = m[1].toLowerCase();
+        if (m[2]) out[atual === 'discente' ? 'peDiscente' : 'peVerdadeiro'] = +m[2];
+        // tira o rótulo do começo do parágrafo, atravessando os nós de texto
+        let falta = m[0].length; const w = doc.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        while (falta > 0 && w.nextNode()) { const t = w.currentNode, k = Math.min(falta, t.textContent.length); t.textContent = t.textContent.slice(k); falta -= k; }
+      }
+      const h = this._limpar(b.tagName === 'DIV' ? b : (() => { const p = doc.createElement('div'); p.appendChild(b.cloneNode(true)); return p; })());
+      if (h.replace(/<[^>]+>|\s|&nbsp;/g, '')) partes[atual].push(h);
+    });
+    const junta = arr => arr.join('').replace(/<(b|i|u)>\s*<\/\1>/g, '').replace(/^<p>\s*/, '<p>').replace(/^\s+/, '');
+    out.desc = junta(partes.desc);
+    // Discente/Verdadeiro aparecem logo depois do rótulo: o primeiro parágrafo vira texto corrido
+    const corrido = arr => junta(arr).replace(/^<p>([\s\S]*?)<\/p>/, '$1').replace(/^\s+/, '');
+    out.discente = corrido(partes.discente); out.verdadeiro = corrido(partes.verdadeiro);
+    return out;
+  },
+
+  // Conserta rituais de fichas importadas antes da correção (dados no lugar do texto, Discente/Verdadeiro dentro da descrição)
+  repararRitual(r) {
+    if (!r) return false;
+    let mudou = false;
+    const dado = v => { v = String(v || '').replace(/\s+/g, ''); return /^\d*d\d+([+\-*×x]\d+)*$/i.test(v) ? v : ''; };
+    [['discente', 'danoDiscente'], ['verdadeiro', 'danoVerdadeiro']].forEach(([t, d]) => {
+      const v = dado(r[t]); if (v) { if (!r[d]) r[d] = v; r[t] = ''; mudou = true; }
+    });
+    if (r.dano && /\s/.test(r.dano) && dado(r.dano)) { r.dano = dado(r.dano); mudou = true; }
+    const desc = String(r.desc || '');
+    if (!/<[a-z][^>]*>/i.test(desc) && /(^|\n)\s*(discente|verdadeiro)\s*\(\s*\+?\s*\d+\s*PE\s*\)/i.test(desc)) {
+      const html = desc.split(/\n+/).filter(l => l.trim()).map(l => '<p>' + esc(l) + '</p>').join('');
+      const sec = this._secoesRitual(html);
+      r.desc = sec.desc;
+      if (!r.discente && sec.discente) r.discente = sec.discente;
+      if (!r.verdadeiro && sec.verdadeiro) r.verdadeiro = sec.verdadeiro;
+      if (sec.peDiscente) r.peDiscente = sec.peDiscente;
+      if (sec.peVerdadeiro) r.peVerdadeiro = sec.peVerdadeiro;
+      mudou = true;
+    }
+    return mudou;
+  },
+
   // C.R.I.S. -> agente deste site
   montar(o) {
     const a = novoAgente();
@@ -86,24 +155,22 @@ const Importar = {
     (o.skills || []).forEach(s => { const id = this._pericia(s.name); if (id && a.pericias[id]) { a.pericias[id].treino = parseInt(s.trainingDegree, 10) || 0; a.pericias[id].outros = +s.otherBonus || 0; } });
     // habilidades (poderes)
     a.habilidades = (o.powers || []).map(p => ({ id: DB.id(), nome: p.name || 'Habilidade', desc: this._txt(p.description) }));
-    // rituais: lê o que o C.R.I.S. tiver (os nomes de campo variam) e completa com o livro pelo nome
-    const pega = (r, ...ks) => { for (const k of ks) if (r[k] !== undefined && r[k] !== null && r[k] !== '') return r[k]; return ''; };
-    const porChave = (r, re) => { for (const k in r) if (re.test(k) && typeof r[k] === 'string' && r[k].trim()) return r[k]; return ''; };
-    const ehDado = v => /^\s*\d*d\d+([+\-*×x]\s*\d+)?\s*$/i.test(String(v || ''));
+    // rituais: dados em normalDice/discenteDice/verdadeiroDice; os textos de Discente e Verdadeiro
+    // ficam dentro da descrição, em parágrafos que começam com "Discente (+N PE):" / "Verdadeiro (+N PE):"
+    const dado = v => { v = String(v || '').replace(/\s+/g, ''); return /^\d*d\d+([+\-*×x]\d+)*$|^\d+$/i.test(v) ? v : ''; };
     a.rituais = (o.rituals || []).map(r => {
-      const txtDisc = porChave(r, /discent|student/i), txtVerd = porChave(r, /verdadeir|true/i);
-      const dsc = this._txt(r.description), efe = this._txt(r.effect);
-      const desc = efe && !dsc.includes(efe) ? (dsc ? efe + '\n\n' + dsc : efe) : dsc;
+      const sec = this._secoesRitual(r.description);
+      const efe = this._txt(r.effect);
+      let desc = sec.desc;
+      if (efe && !this._txt(desc).includes(efe)) desc = `<p><b>Efeito:</b> ${esc(efe)}</p>` + desc;
       const rit = {
         id: DB.id(), nome: r.name || 'Ritual', elemento: r.element || 'Conhecimento', circulo: parseInt(r.circle, 10) || 1,
         execucao: r.execution || '', alcance: r.range || '', alvo: [r.target, r.area].filter(Boolean).join(' · '), duracao: r.duration || '',
-        resistencia: pega(r, 'save', 'resistance'), desc,
-        dano: ehDado(pega(r, 'normalDice', 'dice', 'damage')) ? pega(r, 'normalDice', 'dice', 'damage') : '',
-        discente: ehDado(txtDisc) ? '' : this._txt(txtDisc), verdadeiro: ehDado(txtVerd) ? '' : this._txt(txtVerd),
-        peDiscente: 0, peVerdadeiro: 0, imagem: this._simboloRitual(r),
+        resistencia: r.save || '', desc, discente: sec.discente, verdadeiro: sec.verdadeiro,
+        peDiscente: sec.peDiscente || 0, peVerdadeiro: sec.peVerdadeiro || 0,
+        dano: dado(r.normalDice), danoDiscente: dado(r.discenteDice), danoVerdadeiro: dado(r.verdadeiroDice),
+        imagem: this._simboloRitual(r) || (/^https?:/i.test(r.pictureURL || '') ? r.pictureURL : ''),
       };
-      if (ehDado(txtDisc)) rit.danoDiscente = txtDisc;
-      if (ehDado(txtVerd)) rit.danoVerdadeiro = txtVerd;
       completarRitual(rit);
       if (!rit.peDiscente) rit.peDiscente = 2; if (!rit.peVerdadeiro) rit.peVerdadeiro = 3;
       return rit;
@@ -160,6 +227,7 @@ const Importar = {
         const a = await this.buscar(id);
         a.nome = a.nome + ' (C.R.I.S.)';
         st.textContent = 'Baixando imagem…'; a.foto = await this._imagem(a.foto, 400);
+        for (const r of a.rituais) if (/^https?:/i.test(r.imagem || '')) r.imagem = await this._imagem(r.imagem, 240);
         const novoId = await DB.add('agents', a);
         m.fechar(); UI.toast('Ficha importada! Confira os dados.'); location.hash = '#/ficha/' + novoId;
       } catch (e) {
