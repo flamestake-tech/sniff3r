@@ -84,8 +84,10 @@ const Campanhas = {
       root.innerHTML = `<div class="wrap" style="max-width:1000px"><div class="camp-botoes">${botoes.map(([k, n]) => `<button class="btn-sec" data-b="${k}">${n}</button>`).join('')}</div>
         <div class="camp-tit">${esc(c.nome)}</div>
         <div class="camp-desc-row"><img class="camp-capa" src="${esc(c.capa || CAPA_PADRAO)}"><div class="camp-desc">${c.desc || ''}</div></div>
+        <div class="camp-mapa">${linkSeguro(c.mapa) ? `<a class="btn btn-mapa" href="${esc(linkSeguro(c.mapa))}" target="_blank" rel="noopener">${IC.mapa}Link do Mapa</a>${dm ? '<button class="btn-txt mapa-edit">Alterar link</button>' : ''}` : (dm ? `<button class="btn-sec btn-mapa mapa-edit">${IC.mapa}Adicionar link do mapa</button>` : '')}</div>
         <div class="tabs grandes">${abas.map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join('')}</div><div class="aba"></div></div>`;
       $$('[data-b]', root).forEach(b => b.onclick = () => this.botao(b.dataset.b, c, agentes));
+      const me = $('.mapa-edit', root); if (me) me.onclick = () => this.editarMapa(c);
       $$('.tabs button', root).forEach(b => b.onclick = () => { aba = b.textContent; desenhar(); });
       const box = $('.aba', root);
       if (aba === 'Agentes') {
@@ -110,6 +112,22 @@ const Campanhas = {
       if (aba === 'Investigação') {
         (c.investigacoes || []).filter(i => i.visivel).forEach(i => { const d = document.createElement('div'); d.className = 'nota-card'; d.innerHTML = `<h3 style="font-size:15px;font-weight:500">${esc(i.titulo)}</h3>${i.imagem ? `<img src="${esc(i.imagem)}" style="max-width:100%;margin-top:8px">` : ''}<p style="white-space:pre-wrap;font-size:13px;line-height:1.6">${esc(i.texto)}</p>`; box.appendChild(d); });
       }
+    };
+  },
+
+  // Link do mapa (Owlbear Rodeo ou outro): o mestre define, todos da mesa veem
+  editarMapa(c) {
+    const corpo = document.createElement('div');
+    corpo.innerHTML = `<p style="font-size:13px;color:#bbb;margin:0 0 10px">Cole o link do mapa da mesa (Owlbear Rodeo, por exemplo). Ele aparece para todos os jogadores na campanha e no ícone de mapa das fichas.</p>
+      <input class="mapa-url" type="url" inputmode="url" placeholder="https://www.owlbear.rodeo/room/..." value="${esc(c.mapa || '')}" style="width:100%">`;
+    const m = UI.modal({ titulo: 'Link do Mapa', corpo, classe: 'medio', rodape: `${c.mapa ? '<button class="btn-txt rem" style="color:#e55">Remover link</button>' : ''}<button class="btn-txt cancel">Cancelar</button><button class="btn ok">Salvar</button>` });
+    const inp = $('.mapa-url', m.el); setTimeout(() => inp.focus(), 50);
+    $('.cancel', m.el).onclick = () => m.fechar();
+    const rem = $('.rem', m.el); if (rem) rem.onclick = async () => { await DB.update('campaigns/' + c.id, { mapa: '' }); UI.toast('Link do mapa removido.'); m.fechar(); };
+    $('.ok', m.el).onclick = async () => {
+      const u = linkSeguro(inp.value);
+      if (!u) return UI.toast('Cole um link válido (começando com https://).');
+      try { await DB.update('campaigns/' + c.id, { mapa: u }); UI.toast('Link do mapa salvo.'); m.fechar(); } catch (e) { UI.toast('Não consegui salvar o link.'); }
     };
   },
 

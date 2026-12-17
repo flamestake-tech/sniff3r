@@ -79,6 +79,7 @@ const Ficha = {
     if (!a) { root.innerHTML = '<div class="vazio" style="text-align:center">Ficha não encontrada.</div>'; return; }
     let camp = null; if (a.campanhaId) { try { camp = await DB.get('campaigns/' + a.campanhaId); } catch (e) {} }
     this.souMestre = !!(camp && camp.owner === DB.user.uid);
+    this.mapaUrl = camp ? linkSeguro(camp.mapa) : '';
     const dono = a.owner === DB.user.uid;
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
@@ -152,7 +153,7 @@ const Ficha = {
         ${a.campanhaId ? `<a class="camp-link" href="#/campanha/${a.campanhaId}">Campanha: <b>${esc(a.campanhaNome || 'Ver')}</b></a>` : '<span class="camp-link">Sem campanha</span>'}
         <span class="esp"></span>
         <button class="btn-person" data-act="skins">Personalização</button>
-        <button class="icon-btn" data-act="calc" title="Calculadora">${IC.calc}</button><button class="icon-btn" data-act="mecanicas" title="Mecânicas úteis">${IC.livro}</button>
+        <button class="icon-btn" data-act="mapa" title="Mapa da campanha">${IC.mapa}</button><button class="icon-btn" data-act="calc" title="Calculadora">${IC.calc}</button><button class="icon-btn" data-act="mecanicas" title="Mecânicas úteis">${IC.livro}</button>
         <button class="icon-btn" data-act="share" title="Compartilhar">${IC.share}</button>
         <button class="icon-btn" data-act="config" title="Configurações">${IC.gear}</button>
       </div>
@@ -172,6 +173,18 @@ const Ficha = {
     $$('.so-edicao', el).forEach(b => b.classList.add('hide'));
   },
 
+  // Abre o mapa da campanha (link que o mestre colocou na página da campanha)
+  abrirMapa() {
+    const a = this.a;
+    const modal = html => UI.modal({ titulo: 'Mapa da campanha', corpo: `<div style="font-size:14px;line-height:1.6">${html}</div>`, classe: 'pequeno' });
+    if (!a.campanhaId) return modal('Este agente não está em uma campanha. Entre numa campanha (ou peça para o mestre adicionar você) para acessar o mapa da mesa.');
+    if (this.mapaUrl) { const w = window.open(this.mapaUrl, '_blank', 'noopener'); if (!w) modal(`<a class="btn btn-mapa" href="${esc(this.mapaUrl)}" target="_blank" rel="noopener">${IC.mapa}Abrir o mapa</a>`); return; }
+    DB.get('campaigns/' + a.campanhaId).then(c => {
+      this.mapaUrl = c ? linkSeguro(c.mapa) : '';
+      if (this.mapaUrl) modal(`<a class="btn btn-mapa" href="${esc(this.mapaUrl)}" target="_blank" rel="noopener">${IC.mapa}Abrir o mapa</a>`);
+      else modal('O mestre ainda não colocou o link do mapa nesta campanha.');
+    }).catch(() => UI.toast('Não consegui abrir a campanha.'));
+  },
   async acao(act) {
     const a = this.a;
     if (act === 'foto') { if (!this.podeEditar) return; const img = await UI.escolherImagem(300); if (img) { a.foto = img; this.salvar(); this.render(); } }
@@ -179,6 +192,7 @@ const Ficha = {
     if (act === 'skins') this.modalSkins();
     if (act === 'mecanicas') Mecanicas.modal();
     if (act === 'calc') Calculadora.modal();
+    if (act === 'mapa') this.abrirMapa();
     if (act === 'config') this.modalConfig();
     if (act === 'log') return Ficha.mobile() ? this.gavetaLog() : this.modalLog();
     if (act === 'secoes') this.navSecoes();
