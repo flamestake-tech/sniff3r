@@ -51,7 +51,25 @@ const DB = {
     if (this.modo === 'indisponivel') return;
     if (this.modo === 'firebase') {
       const p = new firebase.auth.GoogleAuthProvider();
-      try { await firebase.auth().signInWithPopup(p); } catch (e) { await firebase.auth().signInWithRedirect(p); }
+      p.setCustomParameters({ prompt: 'select_account' });
+      try { await firebase.auth().signInWithPopup(p); }
+      catch (e) {
+        const code = (e && e.code) || 'desconhecido';
+        console.warn('Login falhou', e);
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+        const msgs = {
+          'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups deste site e tente de novo.',
+          'auth/unauthorized-domain': 'Este domínio não está autorizado no Firebase. Adicione ' + location.hostname + ' em Authentication > Configurações > Domínios autorizados.',
+          'auth/operation-not-allowed': 'O login com Google não está ativado no Firebase (Authentication > Método de login > Google).',
+          'auth/configuration-not-found': 'O Authentication ainda não foi ativado neste projeto do Firebase.',
+          'auth/invalid-api-key': 'A apiKey do firebase-config.js está inválida.',
+          'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'A apiKey do firebase-config.js está inválida.',
+          'auth/network-request-failed': 'Falha de rede ao falar com o Google. Verifique a conexão.',
+        };
+        const msg = (msgs[code] || 'Não foi possível entrar.') + ' (' + code + ')';
+        if (typeof UI !== 'undefined' && UI.toast) UI.toast(msg);
+        alert(msg);
+      }
       return;
     }
     // Modo local (prévia): restaura ou cria o usuário deste navegador
