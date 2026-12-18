@@ -19,8 +19,11 @@ const DB = {
         await new Promise(res => firebase.auth().onAuthStateChanged(async u => {
           this.user = u ? { uid: u.uid, nome: u.displayName || 'Agente', foto: u.photoURL || '' } : null;
           if (this.user) {
-            try { const d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
-            this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true);
+            let d = null;
+            try { d = await this.get('users/' + u.uid); if (d) { if (d.nome) this.user.nome = d.nome; if (d.foto) this.user.foto = d.foto; if (d.patente) this.user.patente = d.patente; } } catch (e) {}
+            // Só grava o perfil se mudou: uma gravação igual a cada visita deixava o perfil "com escrita pendente"
+            // e a ordem dos agentes (que mora no perfil) não chegava na tela.
+            if (!d || d.nome !== this.user.nome || d.foto !== this.user.foto) this.set('users/' + u.uid, { nome: this.user.nome, foto: this.user.foto }, true);
           }
           res(); if (typeof App !== 'undefined' && App.iniciado) App.rota();
         }));

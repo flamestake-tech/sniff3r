@@ -109,6 +109,8 @@ const Agentes = {
     let unU = () => {};
     const ordemOk = o => { ordemPronta = true; if (o && !organizando && !arr && o.join() !== ordem.join()) ordem = o; desenhar(); };
     try { unU = DB.watchDoc('users/' + DB.user.uid, u => ordemOk(u && Array.isArray(u.ordemAgentes) ? u.ordemAgentes : null)) || (() => {}); } catch (e) { ordemOk(null); }
+    // Reforço: busca a ordem uma vez direto (caso o "watch" demore ou não avise)
+    DB.get('users/' + DB.user.uid).then(u => { if (u && Array.isArray(u.ordemAgentes)) ordemOk(u.ordemAgentes); }).catch(() => {});
     setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 1500);   // sem resposta do perfil: mostra mesmo assim
     App.aoSair = () => { un && un(); unU && unU(); };
   },
