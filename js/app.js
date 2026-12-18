@@ -11,21 +11,23 @@ const App = {
     this.iniciado = true; this.rota();
   },
   header(ativo) {
+    const S2 = `<a class="link-s2" href="https://flamestake-tech.github.io/sniffer-2/" target="_blank" rel="noopener" title="Abrir o Sniff3r 2 (Ordem 2) em outra aba">Sniff3r 2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></a>`;
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user;
     if (!u) return `<div class="header header-vazio"></div><div class="header-line"></div>`;
     return `<button class="hamb" aria-label="Menu">${IC.menu}</button><div class="header"><a class="logo" href="#/home"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></a>
-      <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}</nav>
+      <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}${S2}</nav>
       ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
       <div class="header-line"></div>${DB.modo === 'local' ? `<div class="aviso-local">Modo local: os dados ficam só neste navegador. Configure o Firebase (firebase-config.js) para login com Google e mesas compartilhadas.</div>` : ''}`;
   },
   gaveta(ativo) {
+    const S2 = `<a class="link-s2" href="https://flamestake-tech.github.io/sniffer-2/" target="_blank" rel="noopener" title="Abrir o Sniff3r 2 (Ordem 2) em outra aba">Sniff3r 2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></a>`;
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user, bg = document.createElement('div'); bg.className = 'gaveta-bg';
     bg.innerHTML = `<div class="gaveta"><div class="gv-top"><button class="gv-x" aria-label="Fechar">${IC.x}</button>
         ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
       <div class="gv-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></div>
-      <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}</nav></div>`;
+      <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}${S2}</nav></div>`;
     const fechar = () => { bg.classList.remove('on'); setTimeout(() => bg.remove(), 200); };
     bg.onclick = e => { if (e.target === bg) fechar(); };
     $('.gv-x', bg).onclick = fechar;

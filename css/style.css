@@ -1078,3 +1078,9 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 /* Menu lateral (celular): nome branco com glitch, igual ao do computador */
 .gv-logo { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
 .gv-logo .glitch-sm { color: #fff; -webkit-text-fill-color: #fff; font-size: 24px; }
+
+/* Link para o Sniff3r 2 (abre em outra aba) */
+a.link-s2 { display: inline-flex; align-items: center; gap: 5px; color: #7fb0ff !important; }
+a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
+a.link-s2:hover { color: #a9c9ff !important; }
+.gaveta nav a.link-s2 svg { width: 18px; height: 18px; }
