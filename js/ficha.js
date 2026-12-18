@@ -277,7 +277,16 @@ const Ficha = {
   },
   renderStats() {
     const a = this.a, el = $('.col-stats', this.root);
+    if (a.pv && a.pv.a < 0) { a.pv.a = 0; if (this.podeEditar) this.salvar(); }
     const barra = (k, rot, cor) => { const v = a[k], p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
+      // Vida zerada: "morrendo" — 3 bolinhas marcáveis e o botão Curar
+      if (k === 'pv' && v.a <= 0) {
+        const m = Array.isArray(a.morte) ? a.morte : [false, false, false];
+        return `<div class="barra-wrap"><div class="barra-lbl">${rot}</div><div class="barra morrendo${m.every(Boolean) ? ' morto' : ''}"><div class="cont">
+          <div class="morte-bolas">${[0, 1, 2].map(i => `<button class="mb ${m[i] ? 'on' : ''}" data-morte="${i}" title="Rodada ${i + 1} morrendo"></button>`).join('')}</div>
+          <button class="curar so-edicao-livre" data-act2="curar">CURAR</button>
+          <div class="vals"><span class="l">0</span> / <input class="r" type="number" data-bv="pv" data-c="m" value="${v.m}"></div></div></div></div>`;
+      }
       return `<div class="barra-wrap"><div class="barra-lbl">${rot}</div><div class="barra"><div class="fill" data-fill="${k}" style="width:${p}%;background:${cor}"></div><div class="cont">
         <div class="bts so-edicao-livre"><button data-bar="${k}" data-d="-5">«</button><button data-bar="${k}" data-d="-1">‹</button></div>
         <div class="vals"><input class="l" type="number" data-bv="${k}" data-c="a" value="${v.a}"> / <input class="r" type="number" data-bv="${k}" data-c="m" value="${v.m}"></div>
@@ -322,8 +331,13 @@ const Ficha = {
       }
       if (k === 'estagio' && this.podeEditar) UI.dropdown(b, ['1', '2', '3', '4', '5'], v => { a.estagio = +v; aplicarMaximos(a); this.salvar(); this.renderStats(); });
     });
-    $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const v = a[b.dataset.bar]; v.a = Math.max(-99, Math.min(v.m, v.a + +b.dataset.d)); this.salvar(); this.atualizarBarra(b.dataset.bar); });
-    $$('[data-bv]', el).forEach(i => i.onchange = () => { a[i.dataset.bv][i.dataset.c] = num(i.value); this.salvar(); this.atualizarBarra(i.dataset.bv); });
+    // Vida não fica negativa; ao zerar entra em "morrendo", ao subir de 0 sai
+    const trocouMorte = (k, antes) => k === 'pv' && ((antes <= 0) !== (a.pv.a <= 0));
+    const saiuMorte = () => { if (a.pv.a > 0 && a.morte && a.morte.some(Boolean)) a.morte = [false, false, false]; };
+    $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const k = b.dataset.bar, v = a[k], antes = v.a; v.a = Math.max(k === 'pv' ? 0 : -99, Math.min(v.m, v.a + +b.dataset.d)); if (k === 'pv') saiuMorte(); this.salvar(); if (trocouMorte(k, antes)) this.renderStats(); else this.atualizarBarra(k); });
+    $$('[data-bv]', el).forEach(i => i.onchange = () => { const k = i.dataset.bv, antes = a[k].a; a[k][i.dataset.c] = num(i.value); if (k === 'pv') { a.pv.a = Math.max(0, a.pv.a); saiuMorte(); } this.salvar(); if (trocouMorte(k, antes)) this.renderStats(); else this.atualizarBarra(k); });
+    $$('[data-morte]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const m = Array.isArray(a.morte) ? a.morte.slice() : [false, false, false]; m[+b.dataset.morte] = !m[+b.dataset.morte]; a.morte = m; this.salvar(); this.renderStats(); });
+    const cu = $('[data-act2="curar"]', el); if (cu) cu.onclick = () => { if (!this.podeEditar) return; a.pv.a = Math.min(a.pv.m, 1); a.morte = [false, false, false]; this.salvar(); this.renderStats(); UI.toast('Saiu de morrendo: 1 PV.'); };
     $$('[data-n]', el).forEach(i => i.onchange = () => {
       const k = i.dataset.n;
       if (k === 'nex') { a.nex = num(i.value.replace('%', '')); aplicarMaximos(a); }
