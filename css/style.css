@@ -278,7 +278,7 @@ table.pericias td.l { text-align: left; }
 .tr-atk .cel + .cel { border-left: 1px solid #666; }
 .tr-atk .cel b { font-size: 25px; }
 .tr-atk .cel small { font-size: 10px; font-weight: 700; color: #aaa; margin-top: 4px; }
-.tr-atk .cel.crit b { color: #ffd34d; }
+.tr-atk .cel.crit b { color: #39ff14; text-shadow: 0 0 8px rgba(57, 255, 20, .75), 0 0 2px rgba(57, 255, 20, .9); }
 .tip { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: #111; color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 4px; white-space: nowrap; display: none; margin-bottom: 8px; }
 .tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: #111; }
 .cel:hover .tip { display: block; }
