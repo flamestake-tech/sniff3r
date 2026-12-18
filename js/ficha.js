@@ -629,7 +629,12 @@ const Ficha = {
           dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
         }
         const meta = (it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`)
-          + (it.tipoItem === 'municao' && !ehGranada(it.nome) ? `<span class="mun-linha">${htmlContador('pac', it.id, qtdMun(it), 'neste pacote', this.podeEditar)}</span>` : '');
+;
+        // Munição: contador no canto direito, na mesma linha do nome
+        if (it.tipoItem === 'municao' && !ehGranada(it.nome)) {
+          dir = document.createElement('span'); dir.className = 'mun-dir'; dir.title = 'Balas neste pacote';
+          dir.innerHTML = htmlContador('pac', it.id, qtdMun(it), '', this.podeEditar);
+        }
         box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
           aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));

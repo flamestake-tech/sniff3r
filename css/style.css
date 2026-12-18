@@ -1093,3 +1093,5 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .login-mob { display: none; }
 @media (max-width: 760px) { .login-mob { display: block; position: fixed; top: 10px; right: 10px; z-index: 900; padding: 8px 14px; font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,.5); } }
 .modo-pip .login-mob { display: none !important; }
+.mun-dir { display: inline-flex; align-items: center; margin-left: 6px; }
+.mun-dir .mun-cont { white-space: nowrap; }
