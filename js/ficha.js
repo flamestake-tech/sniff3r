@@ -18,8 +18,9 @@ function aplicarMaximos(a, forcar) {
   migrarSah(a);
   const cl = a.config.classeCalc || a.classeBase;
   const m = calcMaximos(cl, a.nex, a.attrs, passoDoAgente(a));
+  const bn = bonusMaximos(a, passoDoAgente(a)); m.pv += bn.pv; m.pe += bn.pe; m.san += bn.san;
   ['pv', 'pe', 'san', 'det'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const cheio = a[k].a >= a[k].m; a[k].m = m[k]; if (cheio || forcar) a[k].a = m[k]; });
-  a.peTurno = (cl === 'Mundano' || cl === 'Sobrevivente') ? 1 : passoDoAgente(a);
+  a.peTurno = ((cl === 'Mundano' || cl === 'Sobrevivente') ? 1 : passoDoAgente(a)) + bn.peTurno;
   garantirEmpenho(a);
   a.cargaMax = (+a.attrs.for || 0) > 0 ? (+a.attrs.for) * 5 : 2;
 }
@@ -196,6 +197,7 @@ const Ficha = {
     <div class="mob-fabs"><button class="fab fab-log" data-act="log" aria-label="Resultados">${IC.log}</button><button class="fab fab-sec" data-act="secoes" aria-label="Seções da ficha">${IC.grade}</button></div>`;
     this.renderStats(); this.renderPericias(); this.renderAba();
     $$('[data-k]', r).forEach(i => i.oninput = () => { a[i.dataset.k] = i.value; this.salvar(); });
+    const io = $('[data-k="origem"]', r); if (io) { let bOrig = bonusMaximos(a, passoDoAgente(a)); io.onfocus = () => { bOrig = bonusMaximos(a, passoDoAgente(a)); }; io.onchange = () => this.revisarBonus(bOrig); }
     $$('[data-act]', r).forEach(b => b.onclick = () => this.acao(b.dataset.act));
     this.aplicarPermissao(r);
   },
@@ -476,23 +478,31 @@ const Ficha = {
     };
   },
 
+  // Se adicionar/remover/editar uma habilidade muda os bônus de PV/PE/SAN, recalcula os máximos
+  revisarBonus(antes) {
+    const a = this.a, depois = bonusMaximos(a, passoDoAgente(a)), chave = b => [b.pv, b.pe, b.san, b.peTurno].join();
+    if (chave(antes) === chave(depois)) return;
+    aplicarMaximos(a); this.salvar(); this.renderStats();
+    const d = ['pv', 'pe', 'san'].map(k => [k, depois[k] - antes[k]]).filter(([, v]) => v).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + k.toUpperCase());
+    if (d.length) UI.toast('Máximos atualizados: ' + d.join(', ') + '.');
+  },
   abaHabilidades(c) {
     const a = this.a; let f = '';
     const fr = this.filtro(c, 'Filtrar habilidades', v => { f = v; lista(); }, 'Adicionar');
-    $('.btn', fr).onclick = () => Catalogo.habilidades(h => { a.habilidades.push(Object.assign({ id: DB.id() }, h, { nome: nomeHab(h.nome) })); this.salvar(); this.renderAba(); });
+    $('.btn', fr).onclick = () => Catalogo.habilidades(h => { const bAntes = bonusMaximos(a, passoDoAgente(a)); a.habilidades.push(Object.assign({ id: DB.id() }, h, { nome: nomeHab(h.nome) })); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); });
     // fichas antigas: tira o "NEX 10% - " que ficou salvo no nome
     let mudou = false; a.habilidades.forEach(h => { const n = nomeHab(h.nome); if (n !== h.nome) { h.nome = n; mudou = true; } });
     if (mudou && this.podeEditar) this.salvar();
     const dir = document.createElement('div'); dir.className = 'dir'; dir.innerHTML = '<button class="btn-sec so-edicao">Nova Habilidade</button>'; c.appendChild(dir);
-    $('button', dir).onclick = () => this.modalTexto('Nova Habilidade', null, h => { a.habilidades.push(h); this.salvar(); this.renderAba(); });
+    $('button', dir).onclick = () => this.modalTexto('Nova Habilidade', null, h => { const bAntes = bonusMaximos(a, passoDoAgente(a)); a.habilidades.push(h); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); });
     const box = document.createElement('div'); c.appendChild(box);
     const lista = () => {
       box.innerHTML = '';
       const hs = a.habilidades.filter(h => !f || normal(h.nome).includes(f));
       if (!hs.length) box.innerHTML = '<div class="vazio">Nenhuma habilidade.</div>';
       hs.forEach(h => box.appendChild(UI.acc({ titulo: h.nome, corpo: `<div>${h.desc || ''}</div>`,
-        aoRemover: this.podeEditar ? () => { a.habilidades = a.habilidades.filter(x => x.id !== h.id); this.salvar(); this.renderAba(); } : null,
-        aoEditar: this.podeEditar ? () => this.modalTexto('Editar', h, n => { Object.assign(h, n); this.salvar(); this.renderAba(); }) : null })));
+        aoRemover: this.podeEditar ? () => { const bAntes = bonusMaximos(a, passoDoAgente(a)); a.habilidades = a.habilidades.filter(x => x.id !== h.id); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); } : null,
+        aoEditar: this.podeEditar ? () => this.modalTexto('Editar', h, n => { const bAntes = bonusMaximos(a, passoDoAgente(a)); Object.assign(h, n); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); }) : null })));
     };
     lista();
   },

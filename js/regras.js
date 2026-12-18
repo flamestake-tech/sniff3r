@@ -90,6 +90,28 @@ function passoDoAgente(a) {
   if (a.config && a.config.sahNivel) return Math.max(1, Math.min(20, Number(a.nivel) || 1));
   return nexPasso(a.nex);
 }
+// Poderes e origens que somam PV / PE / SAN por NEX (o bônus acompanha o NEX)
+function bonusMaximos(a, passo) {
+  const b = { pv: 0, pe: 0, san: 0, peTurno: 0, fontes: [] };
+  if (!a) return b;
+  const p = Math.max(0, passo || 0);
+  const nomes = (a.habilidades || []).map(h => normal(h.nome || ''));
+  const tem = t => nomes.some(n => n.includes(t));
+  const orig = normal(a.origem || '');
+  const soma = (k, v, nome) => { if (v) { b[k] += v; b.fontes.push(nome); } };
+  if (tem('sangue de ferro')) soma('pv', 2 * p, 'Sangue de Ferro');
+  if (tem('potencial aprimorado')) soma('pe', p, 'Potencial Aprimorado');
+  if (tem('casca grossa')) soma('pv', p, 'Casca Grossa');
+  if (tem('vitalidade reforcada')) soma('pv', p, 'Vitalidade Reforçada');
+  if (tem('calejado') || orig.includes('desgarrado')) soma('pv', p, 'Calejado');
+  if (tem('cicatrizes psicologicas') || orig.includes('vitima')) soma('san', p, 'Cicatrizes Psicológicas');
+  if (tem('dedicacao') || orig.includes('universitario')) {
+    const nex = Number(a.nex) || 0; let impar = 0; for (let n = 15; n <= nex; n += 10) impar++;
+    soma('pe', 1 + impar, 'Dedicação'); b.peTurno += 1;
+  }
+  return b;
+}
+
 function calcMaximos(classe, nex, attrs, passo) {
   const c = CLASSES[classe] || CLASSES.Mundano;
   const k = (passo || nexPasso(nex)) - 1, vig = +attrs.vig || 0, pre = +attrs.pre || 0;
