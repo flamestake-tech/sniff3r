@@ -1074,3 +1074,7 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
   .ficha-foto img { border-radius: 2px; }
   .ficha-foto .avatar-vazio { font-size: 30px; }
 }
+
+/* Menu lateral (celular): nome branco com glitch, igual ao do computador */
+.gv-logo { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.gv-logo .glitch-sm { color: #fff; -webkit-text-fill-color: #fff; font-size: 24px; }
