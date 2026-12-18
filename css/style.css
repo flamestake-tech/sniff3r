@@ -1107,3 +1107,5 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .barra.morrendo .vals .l { min-width: 1.5ch; text-align: right; }
 .barra.morto { border-color: #c0121c; }
 @media (max-width: 760px) { .morte-bolas .mb { width: 28px; height: 28px; } .barra.morrendo .curar { font-size: 14px; padding: 5px 12px; } }
+.ficha { transition: filter .6s ease; }
+.ficha.morta { filter: grayscale(1); }

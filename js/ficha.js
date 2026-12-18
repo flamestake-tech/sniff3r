@@ -277,6 +277,8 @@ const Ficha = {
   },
   renderStats() {
     const a = this.a, el = $('.col-stats', this.root);
+    // 3 bolinhas de morrendo marcadas: a ficha inteira fica em preto e branco
+    const fi = $('.ficha', this.root); if (fi) fi.classList.toggle('morta', !!(a.pv && a.pv.a <= 0 && Array.isArray(a.morte) && a.morte.every(Boolean)));
     if (a.pv && a.pv.a < 0) { a.pv.a = 0; if (this.podeEditar) this.salvar(); }
     const barra = (k, rot, cor) => { const v = a[k], p = v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0;
       // Vida zerada: "morrendo" — 3 bolinhas marcáveis e o botão Curar
