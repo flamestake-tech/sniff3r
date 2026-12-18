@@ -1065,3 +1065,12 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
   .toast-roll > div:nth-of-type(1) { min-width: 0; }
   .toast-roll .tr-res { flex: none; padding-right: 12px; }
 }
+
+/* Celular: foto do personagem maior e centralizada na área de informações */
+@media (max-width: 760px) {
+  .ficha-topo { align-items: center; gap: 16px; }
+  .ficha-topo > :not(.ficha-foto) { width: 100%; align-self: stretch; }
+  .ficha-foto { width: 128px; height: 128px; border-color: var(--roxo); padding: 2px; border-radius: 4px; }
+  .ficha-foto img { border-radius: 2px; }
+  .ficha-foto .avatar-vazio { font-size: 30px; }
+}
