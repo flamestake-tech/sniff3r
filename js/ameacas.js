@@ -67,16 +67,18 @@ const Ameacas = {
       ${!(a.habilidades || []).length && !(a.acoes || []).length ? '<div class="vazio">Sem habilidades cadastradas.</div>' : ''}`;
     const descricao = () => `${a.desc ? `<p class="fa-txt">${esc(a.desc)}</p>` : '<div class="vazio">Sem descrição.</div>'}${a.enigma ? `<h4 class="fa-h">Enigma de Medo</h4><p class="fa-txt">${esc(a.enigma)}</p>` : ''}${a.fonte ? `<p class="fa-fonte">Fonte: ${esc(a.fonte)}</p>` : ''}`;
     const corPv = a.elemento === 'Morte' ? '#333' : a.elemento === 'Medo' ? '#10069f' : a.elemento === 'Realidade' ? '#555' : cor;
+    // A cor da barra acompanha a vida: a parte colorida encolhe conforme o PV desce
+    const fundoPv = () => { const p = pv.m > 0 ? Math.max(0, Math.min(100, pv.a / pv.m * 100)) : 0; return `linear-gradient(90deg, ${corPv} ${p}%, #262626 ${p}%)`; };
     const desenhar = () => {
       card.style.borderColor = cor;
       const bnf = bannerElem(a.elemento);
       card.innerHTML = `<div class="fa-top" style="background:${bnf ? `linear-gradient(180deg,rgba(10,8,14,.2),rgba(10,8,14,.6)),url('${bnf}') center/cover` : `radial-gradient(circle at 80% 30%, ${c2} 0%, transparent 60%), ${c1}`}">${a.imagem ? `<img src="${esc(a.imagem)}">` : a.elemento === 'Realidade' ? '' : `<div class="ame-ph">${simboloElemento(a.elemento)}</div>`}
           <div class="fa-id"><h3>${esc(a.nome)}</h3><small>VD: ${a.vd || 0}</small><small>${esc(a.tipo || '')} - ${esc(a.tamanho || '')}</small></div>${op.editar ? `<button class="fa-edit" title="Editar">${IC.lapis}</button>` : ''}</div>
-        ${op.mostrarPv === false ? '' : `<div class="fa-pv" style="background:${corPv}">${op.editavelPv === false ? '' : '<button data-d="-10">«</button><button data-d="-1">‹</button>'}<span>${op.editavelPv === false ? pv.a : `<input class="fa-pva" type="number" value="${pv.a}">`} / ${pv.m}</span>${op.editavelPv === false ? '' : '<button data-d="1">›</button><button data-d="10">»</button>'}</div>`}
+        ${op.mostrarPv === false ? '' : `<div class="fa-pv" style="background:${fundoPv()}">${op.editavelPv === false ? '' : '<button data-d="-10">«</button><button data-d="-1">‹</button>'}<span>${op.editavelPv === false ? pv.a : `<input class="fa-pva" type="number" value="${pv.a}">`} / ${pv.m}</span>${op.editavelPv === false ? '' : '<button data-d="1">›</button><button data-d="10">»</button>'}</div>`}
         <div class="fa-tabs">${['STATUS', 'COMBATE', 'DESCRIÇÃO'].map(t => `<button class="${t === aba ? 'on' : ''}">${t}</button>`).join('')}</div>
         <div class="fa-body">${aba === 'STATUS' ? status() : aba === 'COMBATE' ? combate() : descricao()}</div>`;
       $$('.fa-tabs button', card).forEach(b => b.onclick = () => { aba = b.textContent; op.aoMudarAba && op.aoMudarAba(aba); desenhar(); });
-      const salvarPv = v => { pv.a = Math.max(0, Math.min(pv.m, v)); const i = $('.fa-pva', card); if (i) i.value = pv.a; op.aoMudarPv && op.aoMudarPv(pv); };
+      const salvarPv = v => { pv.a = Math.max(0, Math.min(pv.m, v)); const i = $('.fa-pva', card); if (i) i.value = pv.a; const bp = $('.fa-pv', card); if (bp) bp.style.background = fundoPv(); op.aoMudarPv && op.aoMudarPv(pv); };
       $$('.fa-pv [data-d]', card).forEach(b => b.onclick = () => salvarPv(pv.a + +b.dataset.d));
       const pi = $('.fa-pva', card); if (pi) pi.onchange = () => salvarPv(num(pi.value));
       const ed = $('.fa-edit', card); if (ed) ed.onclick = () => op.editar();
