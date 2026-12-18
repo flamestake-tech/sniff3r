@@ -14,18 +14,17 @@ const App = {
     const S2 = `<a class="link-s2" href="https://flamestake-tech.github.io/sniffer-2/" target="_blank" rel="noopener" title="Abrir o Sniff3r 2 (Ordem 2) em outra aba">Sniff3r 2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></a>`;
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user;
-    if (!u) return `<div class="header header-vazio"></div><div class="header-line"></div>`;
     return `<button class="hamb" aria-label="Menu">${IC.menu}</button><div class="header"><a class="logo" href="#/home"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></a>
       <nav class="nav">${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}${S2}</nav>
-      ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
-      <div class="header-line"></div>${DB.modo === 'local' ? `<div class="aviso-local">Modo local: os dados ficam só neste navegador. Configure o Firebase (firebase-config.js) para login com Google e mesas compartilhadas.</div>` : ''}`;
+      ${u ? `<button class="user-btn">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio" style="width:34px;height:34px;border-radius:50%">${esc((u.nome || '?')[0])}</span>`}</button>` : (DB.modo === 'indisponivel' ? '' : `<button class="login-top">Fazer login</button>`)}</div>
+      <div class="header-line"></div>${!u && DB.modo !== 'indisponivel' ? `<button class="login-top login-mob">Fazer login</button>` : ''}${DB.modo === 'local' ? `<div class="aviso-local">Modo local: os dados ficam só neste navegador. Configure o Firebase (firebase-config.js) para login com Google e mesas compartilhadas.</div>` : ''}`;
   },
   gaveta(ativo) {
     const S2 = `<a class="link-s2" href="https://flamestake-tech.github.io/sniffer-2/" target="_blank" rel="noopener" title="Abrir o Sniff3r 2 (Ordem 2) em outra aba">Sniff3r 2<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></a>`;
     const nav = [['home', 'Início'], ['agentes', 'Agentes'], ['campanhas', 'Campanhas'], ['ameacas', 'Ameaças'], ['homebrew', 'Homebrew'], ['mecanicas', 'Mecânicas']];
     const u = DB.user, bg = document.createElement('div'); bg.className = 'gaveta-bg';
     bg.innerHTML = `<div class="gaveta"><div class="gv-top"><button class="gv-x" aria-label="Fechar">${IC.x}</button>
-        ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : ''}</div>
+        ${u ? `<button class="gv-user">${u.foto ? `<img src="${esc(u.foto)}">` : `<span class="avatar-vazio">${esc((u.nome || '?')[0])}</span>`}</button>` : (DB.modo === 'indisponivel' ? '' : `<button class="login-top">Fazer login</button>`)}</div>
       <div class="gv-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""><span class="glitch-sm">${esc(SITE_NOME)}</span></div>
       <nav>${nav.map(([k, n]) => `<a href="#/${k}" class="${k === ativo ? 'ativo' : ''}">${n}</a>`).join('')}${S2}</nav></div>`;
     const fechar = () => { bg.classList.remove('on'); setTimeout(() => bg.remove(), 200); };
@@ -33,6 +32,7 @@ const App = {
     $('.gv-x', bg).onclick = fechar;
     $$('nav a', bg).forEach(a => a.onclick = fechar);
     const gu = $('.gv-user', bg); if (gu) gu.onclick = e => { e.stopPropagation(); this.userMenu(gu); };
+    const gl = $('.login-top', bg); if (gl) gl.onclick = () => { fechar(); DB.login(); };
     document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('on'));
   },
   userMenu(btn) {
@@ -40,14 +40,14 @@ const App = {
     const itens = [
       ['perfil', 'Ver Perfil', () => location.hash = '#/perfil'],
       ['sino', 'Notificações', () => UI.toast('Você não tem notificações.')],
-      ['sairp', 'Desconectar', () => DB.logout().then(() => location.hash = '#/agentes')],
+      ['sairp', 'Desconectar', () => DB.logout().then(() => location.hash = '#/home')],
     ];
     itens.forEach(([ic, t, fn]) => { const b = document.createElement('button'); b.innerHTML = `<span class="um-ic">${IC[ic]}</span>${t}`; b.onclick = () => { m.remove(); fn(); }; m.appendChild(b); });
     document.body.appendChild(m);
     setTimeout(() => document.addEventListener('click', function f(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', f); } }), 0);
   },
 
-  telaLogin() {
+  telaLogin(secao) {
     return `<div class="login"><div class="login-card">
       <div class="login-logo"><img class="logo-img" src="${IMG_HOME.logo}" alt=""></div>
       <h1>${esc(SITE_NOME)}</h1>
@@ -55,7 +55,7 @@ const App = {
         config: 'O login com Google ainda não foi configurado neste site. Falta o arquivo <b>firebase-config.js</b> com a configuração do Firebase.',
         sdk: 'Não foi possível carregar o login do Google. Confira a conexão e recarregue a página.',
         falhou: 'A configuração do Firebase deste site tem algum erro. Confira o arquivo <b>firebase-config.js</b>.',
-      })[DB.erroLogin] || 'O login não está disponível agora.'}</p>` : `<p>Entre com a sua conta Google para acessar seus agentes, campanhas e ameaças.</p>
+      })[DB.erroLogin] || 'O login não está disponível agora.'}</p>` : `<p>${secao ? `Faça login para acessar ${secao}.` : 'Entre com a sua conta Google para acessar seus agentes, campanhas e ameaças.'}</p>
       <button class="g-btn"><span class="g-ic"><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.4 6.6v5.5h7.1c4.1-3.8 6.6-9.4 6.6-16.1z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.5-9.1H4.2v5.7C7.8 41.1 15.3 46 24 46z"/><path fill="#FBBC05" d="M11.5 28.1c-.5-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.2A22 22 0 0 0 2 24c0 3.5.8 6.9 2.2 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.1 30 2 24 2 15.3 2 7.8 6.9 4.2 14.2l7.3 5.7c1.8-5.2 6.7-9.1 12.5-9.1z"/></svg></span>Entrar com Google</button>`}
     </div></div>`;
   },
@@ -72,7 +72,7 @@ const App = {
       </div>
       ${DB.modo === 'local' ? `<div class="perfil-extra"><button class="btn-sec exp">Exportar backup</button><button class="btn-sec imp">Importar backup</button></div>` : ''}
     </div>`;
-    $('.deslogar', main).onclick = () => DB.logout().then(() => location.hash = '#/agentes');
+    $('.deslogar', main).onclick = () => DB.logout().then(() => location.hash = '#/home');
     const nome = $('.pf-nome', main);
     nome.onchange = () => { const v = nome.value.trim() || 'Agente'; nome.value = v; DB.atualizarPerfil({ nome: v }); UI.toast('Nome salvo.'); };
     $('.perfil-foto', main).onclick = async () => { const img = await UI.escolherImagem(300); if (img) { DB.atualizarPerfil({ foto: img }); this.perfil(main); } };
@@ -126,6 +126,7 @@ const App = {
           <p>O <b>C.R.I.S.</b> foi, por anos, uma das principais ferramentas da comunidade para montar e jogar fichas de Ordem Paranormal, e está sendo encerrado por seu criador. Fica registrado o <b>agradecimento aos desenvolvedores do C.R.I.S.</b> pelo trabalho e por todo o tempo em que a plataforma ajudou tantos jogadores.</p>
           <p>Este projeto foi desenvolvido de forma independente, com código próprio e textos reescritos, utilizando o C.R.I.S. apenas como referência de interface. O objetivo é preservar esse modelo de ficha após o encerramento do site original.</p>
           <p>Projeto <b>não oficial</b>, sem vínculo com a Jambô Editora, o Cellbit, a equipe de Ordem Paranormal ou o criador do C.R.I.S. <b>Sem fins lucrativos</b>: não há venda, anúncio ou qualquer forma de monetização. Uso destinado apenas aos participantes das mesas.</p>
+          <p class="uso-restrito"><b>Uso restrito:</b> não é permitido usar este site sem a autorização da desenvolvedora.</p>
         </div>
       </section>
     </div>`;
@@ -133,15 +134,20 @@ const App = {
   rota() {
     if (this.aoSair) { try { this.aoSair(); } catch (e) {} this.aoSair = null; }
     $$('.overlay, .menu-pop, .user-menu, .gaveta-bg, .sec-nav, .res-gaveta').forEach(x => x.remove());
-    const h = (location.hash || '#/agentes').replace(/^#\//, '').split('/');
+    const h = (location.hash || '#/home').replace(/^#\//, '').split('/');
     const app = $('#app');
     if (h[0] === 'portrait') { this.rotaAtual = 'portrait'; app.innerHTML = '<div class="pr"></div>'; return Agentes.portrait($('.pr', app), h[1]); }
-    const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'agentes';
+    const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'home';
     app.innerHTML = this.header(ativo) + '<div class="main"></div>';
     const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); this.userMenu(ub); };
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
+    $$('.login-top', app).forEach(lt => lt.onclick = () => DB.login());
     const main = $('.main', app);
-    if (!DB.user) { this.rotaAtual = 'login'; main.innerHTML = this.telaLogin(); const gb = $('.g-btn', main); if (gb) gb.onclick = () => DB.login(); return; }
+    if (!DB.user && (h[0] || 'home') !== 'home') {
+      const secao = { agentes: 'os agentes', ficha: 'esta ficha', campanhas: 'as campanhas', campanha: 'esta campanha', entrar: 'esta campanha', ameacas: 'as ameaças', homebrew: 'os homebrews', hb: 'este homebrew', mecanicas: 'as mecânicas', patente: 'as mecânicas', perfil: 'o seu perfil' }[h[0]];
+      if (!secao) { location.hash = '#/home'; return; }
+      this.rotaAtual = 'login'; main.innerHTML = this.telaLogin(secao); const gb = $('.g-btn', main); if (gb) gb.onclick = () => DB.login(); return;
+    }
     this.rotaAtual = h[0];
     window.scrollTo(0, 0);
     switch (h[0]) {
@@ -162,7 +168,7 @@ const App = {
       case 'mecanicas':
       case 'patente':
         return Mecanicas.pagina(main);
-      default: location.hash = '#/agentes';
+      default: location.hash = '#/home';
     }
   },
 };

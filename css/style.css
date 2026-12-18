@@ -1083,3 +1083,13 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 a.link-s2 { display: inline-flex; align-items: center; gap: 5px; }
 a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .gaveta nav a.link-s2 svg { width: 18px; height: 18px; }
+
+/* Botão "Fazer login" no canto superior direito (Início é público) */
+.login-top { position: absolute; right: 22px; background: var(--roxo); color: #fff; border: none; border-radius: 4px; padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.login-top:hover { filter: brightness(1.15); }
+.gv-top .login-top { position: static; }
+@media (max-width: 900px) { .header .login-top { right: 8px; padding: 6px 12px; font-size: 13px; } }
+.uso-restrito { border-left: 3px solid var(--roxo); padding-left: 10px; }
+.login-mob { display: none; }
+@media (max-width: 760px) { .login-mob { display: block; position: fixed; top: 10px; right: 10px; z-index: 900; padding: 8px 14px; font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,.5); } }
+.modo-pip .login-mob { display: none !important; }
