@@ -231,7 +231,10 @@ const Campanhas = {
 
   miniAgente(a, podeMexer) {
     const d = document.createElement('div'); d.className = 'mini-ag' + (agenteMorto(a) ? ' morto-pb' : '');
-    const bar = (k, rot, cor) => { const v0 = a[k] || { a: 0, m: 0 }, v = k === 'pv' ? { a: Math.max(0, v0.a), m: v0.m } : v0; return `<div class="mini-bar-lbl">${rot}</div><div class="mini-bar" data-b="${k}" title="${podeMexer ? 'Clique para alterar' : ''}"><div class="fill" style="width:${v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0}%;background:${cor}"></div><span>${v.a} / ${v.m}</span></div>`; };
+    const bar = (k, rot, cor) => { const v0 = a[k] || { a: 0, m: 0 }, v = k === 'pv' ? { a: Math.max(0, v0.a), m: v0.m } : v0;
+      // Vida zerada: mostra as 3 bolinhas de morrendo (vermelhas = marcadas) no lugar do número
+      if (k === 'pv' && v.a <= 0) { const m = Array.isArray(a.morte) ? a.morte : []; return `<div class="mini-bar-lbl">${rot} <small class="mm-txt">${m.length >= 3 && m.every(Boolean) ? 'MORTO' : 'MORRENDO'}</small></div><div class="mini-bar mini-morte"><div class="morte-bolas">${[0, 1, 2].map(i => `<button class="mb ${m[i] ? 'on' : ''}" data-mm="${i}" ${podeMexer ? '' : 'disabled'} title="Rodada ${i + 1} morrendo"></button>`).join('')}</div></div>`; }
+      return `<div class="mini-bar-lbl">${rot}</div><div class="mini-bar" data-b="${k}" title="${podeMexer ? 'Clique para alterar' : ''}"><div class="fill" style="width:${v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0}%;background:${cor}"></div><span>${v.a} / ${v.m}</span></div>`; };
     const def = defesaTotal(a);
     d.innerHTML = `<div class="top">${UI.avatar(a.foto)}<div><b>${esc(a.nome || '[Sem nome]')}</b><small>${esc(a.classe)}</small><small>${esc(a.origem)}</small><small>${(a.config && a.config.sahNivel) ? 'NÍVEL: <b style="display:inline;color:#fff">' + a.nivel + '</b>' : 'NEX: <b style="display:inline;color:#fff">' + a.nex + '%</b>'}</small></div></div>
       <div class="mini-attrs">${ATRIBUTOS.map(x => `<div>${x.sigla}<b>${a.attrs[x.id]}</b></div>`).join('')}</div>
@@ -240,6 +243,10 @@ const Campanhas = {
       <div class="mini-def"><div>DEFESA<b>${def}</b></div><div>BLOQUEIO<b>${bloqueioTotal(a)}</b></div><div>ESQUIVA<b>${esquivaTotal(a)}</b></div></div>
       <button class="lnk">Ficha</button>`;
     $('.lnk', d).onclick = () => location.hash = '#/ficha/' + a.id;
+    if (podeMexer) $$('[data-mm]', d).forEach(b => b.onclick = async e => {
+      e.stopPropagation(); const m = [0, 1, 2].map(i => !!(a.morte && a.morte[i])); m[+b.dataset.mm] = !m[+b.dataset.mm];
+      try { await DB.update('agents/' + a.id, { morte: m }); } catch (er) { UI.toast('Sem permissão para editar esta ficha.'); }
+    });
     if (podeMexer) $$('[data-b]', d).forEach(b => b.onclick = async () => {
       const k = b.dataset.b, v = await UI.prompt('Alterar ' + ({ pv: 'Vida', san: 'Sanidade', pe: 'Esforço', det: 'Determinação' })[k], a[k].a, `Valor atual (máx. ${a[k].m}). Use -5 ou +3 para somar.`);
       if (v == null || v === '') return; const s = String(v).trim(); const nv = /^[+\-]/.test(s) ? a[k].a + num(s) : num(s);

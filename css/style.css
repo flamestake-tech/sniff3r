@@ -1110,5 +1110,14 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .ficha { transition: filter .6s ease; }
 .ficha.morta { filter: grayscale(1); }
 /* Agente morto (3 bolinhas): preto e branco nos cards, no escudo, na campanha e no combate */
-.card-agente.morto-pb, .mini-ag.morto-pb { filter: grayscale(1); }
+.card-agente.morto-pb { filter: grayscale(1); }
+.mini-ag.morto-pb > :not(.mini-morte):not(.mini-bar-lbl) { filter: grayscale(1); }
 .ini-item.morto-pb > img, .ini-item.morto-pb > .avatar-vazio { filter: grayscale(1); }
+
+/* Escudo: bolinhas de morrendo no card do agente */
+.mini-bar.mini-morte { display: flex; align-items: center; justify-content: center; height: 22px; background: #1d1d1d; cursor: default; }
+.mini-bar.mini-morte .morte-bolas { gap: 5px; }
+.mini-bar.mini-morte .mb { width: 15px; height: 15px; border-width: 1.5px; }
+.mini-bar.mini-morte .mb:disabled { cursor: default; }
+.mini-bar-lbl .mm-txt { color: #ff5a5a; font-size: 10px; letter-spacing: .5px; margin-left: 4px; }
+.mini-ag.morto-pb .mini-bar.mini-morte { border-color: #c0121c; }
