@@ -76,14 +76,14 @@ const Combate = {
     const agMap = {}; agentes.forEach(a => agMap[a.id] = Object.assign(novoAgente(), a, { id: a.id }));
     const g = document.createElement('div'); g.className = 'combate-grid'; el.appendChild(g);
     const barras = p => {
-      if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">fora da campanha</span>'; return `<span style="color:#e55">${a.pv.a} / ${a.pv.m}</span>${a.sah ? `<span style="color:#2cb3d4">${a.det.a} / ${a.det.m}</span>` : `<span style="color:#b07cff">${a.san.a} / ${a.san.m}</span><span style="color:#f9a54a">${a.pe.a} / ${a.pe.m}</span>`}`; }
+      if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">fora da campanha</span>'; return `<span style="color:#e55">${Math.max(0, a.pv.a)} / ${a.pv.m}</span>${a.sah ? `<span style="color:#2cb3d4">${a.det.a} / ${a.det.m}</span>` : `<span style="color:#b07cff">${a.san.a} / ${a.san.m}</span><span style="color:#f9a54a">${a.pe.a} / ${a.pe.m}</span>`}`; }
       return (dm || cb.mostrarPv) ? `<span style="color:#e55">${p.pv.a} / ${p.pv.m}</span>` : '<span style="color:#e55">? / ?</span>';
     };
     g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Iniciativa</b><small>Rodada Atual: ${cb.rodada || 0}</small></div>${dm ? '<div class="bts"><button class="btn-sec vt">Voltar Turno</button><button class="btn pt">Próximo turno</button></div>' : ''}</div><div class="ini-lista"></div></div></div>
       <div><div class="cb-acoes">${dm ? '<button class="btn-ghost cfg" style="border-color:#888">Configurações</button><button class="btn-sec enc">Encerrar</button><button class="btn add">Adicionar</button>' : ''}</div><div class="cb-det-slot"></div></div>`;
     const lst = $('.ini-lista', g);
     ps.forEach((p, i) => {
-      const d = document.createElement('div'); d.className = 'ini-item' + (i === (cb.turno || 0) ? ' atual' : '') + (this.sel === p.key ? ' sel' : '');
+      const d = document.createElement('div'); d.className = 'ini-item' + (i === (cb.turno || 0) ? ' atual' : '') + (this.sel === p.key ? ' sel' : '') + (p.tipo === 'agente' && agenteMorto(agMap[p.ref]) ? ' morto-pb' : '');
       d.innerHTML = `${UI.avatar(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].foto : p.foto)}<div class="nm"><b>${esc(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].nome : p.nome)}</b><small>${barras(p)}</small></div><div class="iv">${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<input type="number" value="${p.ini}" ${dm ? '' : 'readonly'}></div>`;
       d.onclick = e => { if (e.target.closest('input,.rm')) return; this.sel = p.key; Campanhas._escudoRedraw && 0; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
       const inp = $('input', d); inp.onchange = () => { p.ini = num(inp.value); const atual = ps[cb.turno || 0]; ps.sort((x, y) => y.ini - x.ini); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); };

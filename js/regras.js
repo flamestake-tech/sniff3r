@@ -91,6 +91,9 @@ function passoDoAgente(a) {
   return nexPasso(a.nex);
 }
 // Poderes e origens que somam PV / PE / SAN por NEX (o bônus acompanha o NEX)
+// Agente com as 3 bolinhas de morrendo marcadas (vida zerada): fica em preto e branco em todo lugar
+function agenteMorto(a) { return !!(a && a.pv && a.pv.a <= 0 && Array.isArray(a.morte) && a.morte.length >= 3 && a.morte.every(Boolean)); }
+
 function bonusMaximos(a, passo) {
   const b = { pv: 0, pe: 0, san: 0, peTurno: 0, fontes: [] };
   if (!a) return b;

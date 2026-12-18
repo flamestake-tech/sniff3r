@@ -230,8 +230,8 @@ const Campanhas = {
   },
 
   miniAgente(a, podeMexer) {
-    const d = document.createElement('div'); d.className = 'mini-ag';
-    const bar = (k, rot, cor) => { const v = a[k] || { a: 0, m: 0 }; return `<div class="mini-bar-lbl">${rot}</div><div class="mini-bar" data-b="${k}" title="${podeMexer ? 'Clique para alterar' : ''}"><div class="fill" style="width:${v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0}%;background:${cor}"></div><span>${v.a} / ${v.m}</span></div>`; };
+    const d = document.createElement('div'); d.className = 'mini-ag' + (agenteMorto(a) ? ' morto-pb' : '');
+    const bar = (k, rot, cor) => { const v0 = a[k] || { a: 0, m: 0 }, v = k === 'pv' ? { a: Math.max(0, v0.a), m: v0.m } : v0; return `<div class="mini-bar-lbl">${rot}</div><div class="mini-bar" data-b="${k}" title="${podeMexer ? 'Clique para alterar' : ''}"><div class="fill" style="width:${v.m ? Math.max(0, Math.min(100, v.a / v.m * 100)) : 0}%;background:${cor}"></div><span>${v.a} / ${v.m}</span></div>`; };
     const def = defesaTotal(a);
     d.innerHTML = `<div class="top">${UI.avatar(a.foto)}<div><b>${esc(a.nome || '[Sem nome]')}</b><small>${esc(a.classe)}</small><small>${esc(a.origem)}</small><small>${(a.config && a.config.sahNivel) ? 'NÍVEL: <b style="display:inline;color:#fff">' + a.nivel + '</b>' : 'NEX: <b style="display:inline;color:#fff">' + a.nex + '%</b>'}</small></div></div>
       <div class="mini-attrs">${ATRIBUTOS.map(x => `<div>${x.sigla}<b>${a.attrs[x.id]}</b></div>`).join('')}</div>

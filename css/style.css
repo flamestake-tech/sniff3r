@@ -1109,3 +1109,6 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 @media (max-width: 760px) { .morte-bolas .mb { width: 28px; height: 28px; } .barra.morrendo .curar { font-size: 14px; padding: 5px 12px; } }
 .ficha { transition: filter .6s ease; }
 .ficha.morta { filter: grayscale(1); }
+/* Agente morto (3 bolinhas): preto e branco nos cards, no escudo, na campanha e no combate */
+.card-agente.morto-pb, .mini-ag.morto-pb { filter: grayscale(1); }
+.ini-item.morto-pb > img, .ini-item.morto-pb > .avatar-vazio { filter: grayscale(1); }

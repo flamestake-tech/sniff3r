@@ -2,7 +2,7 @@
 const LIMITE_AGENTES = 50, LIMITE_CAMPANHAS = 20;
 
 function cardAgente(a, opts = {}) {
-  const d = document.createElement('div'); d.className = 'card-agente';
+  const d = document.createElement('div'); d.className = 'card-agente' + (agenteMorto(a) ? ' morto-pb' : '');
   d.innerHTML = `${a.foto ? `<img class="ca-img" src="${esc(a.foto)}">` : ''}<div class="ca-info">
     <button class="gear">${IC.gear}</button>
     <div class="ca-nome">${esc(a.nome || '[Sem nome]')}</div><div class="ca-classe">${esc(a.classe || a.classeBase || '')}</div>
