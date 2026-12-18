@@ -3,6 +3,8 @@ const SITE_NOME = window.SITE_NOME || 'Sniff3r';
 const App = {
   iniciado: false, rotaAtual: '', aoSair: null,
   async init() {
+    // Ficha destacada (janela flutuante / pop-up): sem cabeçalho, só a ficha
+    if (/[?&]pip=1/.test(location.search)) document.documentElement.classList.add('modo-pip');
     await DB.init();
     window.addEventListener('hashchange', () => this.rota());
     document.addEventListener('click', () => $$('.dd-menu').forEach(m => m.remove()));

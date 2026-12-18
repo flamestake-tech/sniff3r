@@ -126,6 +126,42 @@ const Ficha = {
     App.aoSair = () => { this._unsub && this._unsub(); this._unsub = null; this.salvarJa(); };
   },
 
+  // ---------- Ficha destacada (janela flutuante) ----------
+  // Chrome, Edge e Firefox novos: Document Picture-in-Picture (fica sempre por cima, como vídeo).
+  // Outros navegadores: pop-up comum. A janela carrega a própria ficha (?pip=1) num iframe; esta aba
+  // mostra um aviso para não haver duas cópias editando a mesma ficha ao mesmo tempo.
+  async destacar() {
+    const id = this.id, nome = this.a.nome || 'Ficha';
+    const url = location.origin + location.pathname + '?pip=1#/ficha/' + id;
+    this.salvarJa();
+    const voltar = () => { if (location.hash.replace(/^#\//, '') === 'ficha/' + id) App.rota(); };
+    if (window.documentPictureInPicture) {
+      try {
+        const w = await documentPictureInPicture.requestWindow({ width: 440, height: 800 });
+        w.document.title = nome + ' — Sniff3r';
+        w.document.body.style.cssText = 'margin:0;background:#111;overflow:hidden';
+        const f = w.document.createElement('iframe');
+        f.src = url; f.title = nome; f.allow = 'clipboard-write';
+        f.style.cssText = 'border:0;width:100vw;height:100vh;display:block';
+        w.document.body.append(f);
+        w.addEventListener('pagehide', voltar);
+        return this.avisoDestacada(() => w.close());
+      } catch (e) { console.warn('Picture-in-Picture falhou, usando pop-up', e); }
+    }
+    const w = window.open(url, 'sniff3r-ficha-' + id, 'popup,width=440,height=800');
+    if (!w) return UI.toast('O navegador bloqueou a janela. Libere os pop-ups deste site e tente de novo.');
+    const t = setInterval(() => { if (w.closed) { clearInterval(t); voltar(); } }, 700);
+    this.avisoDestacada(() => w.close(), true);
+  },
+  avisoDestacada(fechar, popup) {
+    this._unsub && this._unsub(); this._unsub = null;
+    const root = this.root; if (!root) return;
+    root.innerHTML = `<div class="destacada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7h-8v6h8V7zm2-4H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18v14z"/></svg>
+      <h2>${esc(this.a.nome || 'Ficha')} está na janela ${popup ? 'separada' : 'flutuante'}</h2>
+      <p>${popup ? 'Este navegador não tem janela flutuante, então a ficha abriu numa janela separada. Deixe ela ao lado do mapa (ou em outro monitor).' : 'Ela fica por cima das outras janelas: abra o mapa e continue jogando. Arraste a janelinha e mude o tamanho como quiser.'}</p>
+      <button class="btn trazer">Trazer a ficha de volta</button></div>`;
+    $('.trazer', root).onclick = () => { try { fechar(); } catch (e) {} App.rota(); };
+  },
   salvar() { if (!this.podeEditar) return; this._sujo = true; clearTimeout(this._t); this._t = setTimeout(() => this.salvarJa(), 450); },
   salvarJa() { if (!this._sujo) return; clearTimeout(this._t); this._sujo = false; return DB.set('agents/' + this.id, this.a).catch(e => UI.toast('Erro ao salvar: ' + e.message)); },
 
@@ -186,7 +222,7 @@ const Ficha = {
         ${a.campanhaId ? `<a class="camp-link" href="#/campanha/${a.campanhaId}">Campanha: <b>${esc(a.campanhaNome || 'Ver')}</b></a>` : '<span class="camp-link">Sem campanha</span>'}
         <span class="esp"></span>
         <button class="btn-person" data-act="skins">Personalização</button>
-        <button class="icon-btn" data-act="mapa" title="Mapa da campanha">${IC.mapa}</button><button class="icon-btn" data-act="calc" title="Calculadora">${IC.calc}</button><button class="icon-btn" data-act="mecanicas" title="Mecânicas úteis">${IC.livro}</button>
+        <button class="icon-btn destacar" data-act="pip" title="Destacar ficha: abre numa janela flutuante, por cima do mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7h-8v6h8V7zm2-4H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18v14z"/></svg></button><button class="icon-btn" data-act="mapa" title="Mapa da campanha">${IC.mapa}</button><button class="icon-btn" data-act="calc" title="Calculadora">${IC.calc}</button><button class="icon-btn" data-act="mecanicas" title="Mecânicas úteis">${IC.livro}</button>
         <button class="icon-btn" data-act="share" title="Compartilhar">${IC.share}</button>
         <button class="icon-btn" data-act="config" title="Configurações">${IC.gear}</button>
       </div>
@@ -226,6 +262,7 @@ const Ficha = {
     if (act === 'skins') this.modalSkins();
     if (act === 'mecanicas') Mecanicas.modal();
     if (act === 'calc') Calculadora.modal();
+    if (act === 'pip') return this.destacar();
     if (act === 'mapa') this.abrirMapa();
     if (act === 'config') this.modalConfig();
     if (act === 'log') return Ficha.mobile() ? this.gavetaLog() : this.modalLog();

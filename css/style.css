@@ -1046,3 +1046,14 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .caixa-grip::before { content: ''; position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; border-right: 2px solid #999; border-bottom: 2px solid #999; transform: skew(0); background: linear-gradient(135deg, transparent 55%, #999 55%, #999 65%, transparent 65%); }
 .caixa-info.aberta + .caixa-grip::before, .caixa-grip:hover::before { border-color: var(--roxo); }
 @media (max-width: 760px) { .caixa-info { min-height: 34px; padding: 6px 30px 6px 8px; } .caixa-grip { width: 30px; height: 30px; } .info-line.caixa-line h3 { padding-top: 9px; } }
+
+/* ===== Ficha destacada (janela flutuante) ===== */
+.icon-btn.destacar svg { width: 20px; height: 20px; fill: #fff; }
+.modo-pip .hamb, .modo-pip .header, .modo-pip .header-line, .modo-pip .gaveta, .modo-pip .aviso-local, .modo-pip .icon-btn.destacar { display: none !important; }
+.modo-pip .main { padding-top: 6px !important; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 760px) { .icon-btn.destacar { display: none; } }
+.destacada { max-width: 520px; margin: 60px auto; text-align: center; padding: 30px 24px; background: #161616; border: 1px solid #333; border-radius: 6px; }
+.destacada svg { width: 46px; height: 46px; fill: var(--roxo); }
+.destacada h2 { font-size: 22px; margin: 10px 0 8px; }
+.destacada p { color: #bbb; font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+.destacada .btn { font-size: 14px; padding: 10px 22px; }
