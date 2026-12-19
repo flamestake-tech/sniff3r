@@ -96,6 +96,16 @@ service cloud.firestore {
         allow read: if ehMembro(c);
         allow write: if ehMestre(c);
       }
+      // Anexos das fichas de investigação (imagens e PDFs guardados em partes).
+      // O mestre envia e apaga; os jogadores só leem os anexos das fichas marcadas como visíveis.
+      match /anexos/{x} {
+        allow read: if ehMestre(c) || (ehMembro(c) && resource.data.get('visivel', false) == true);
+        allow write: if ehMestre(c);
+        match /partes/{p} {
+          allow read: if ehMestre(c) || (ehMembro(c) && get(/databases/$(database)/documents/campaigns/$(c)/anexos/$(x)).data.get('visivel', false) == true);
+          allow write: if ehMestre(c) && request.resource.data.get('d', '').size() <= 800000;
+        }
+      }
     }
 
     // Textos do catálogo que cada pessoa corrigiu pra si
