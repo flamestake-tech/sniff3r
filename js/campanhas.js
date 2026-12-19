@@ -221,8 +221,10 @@ const Campanhas = {
     let c = null, agentes = [], rolls = [], combates = [], aba = Campanhas._abaEscudo || (Ficha.mobile() ? 'LOG' : 'AGENTES'), mostrarRes = true, publico = true; Campanhas._abaEscudo = null;
     const unC = DB.watchDoc('campaigns/' + id, d => { const antes = c; c = d; if (!antes || !document.activeElement || !root.contains(document.activeElement) || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) desenhar(); });
     const unA = DB.watchQuery('agents', [['campanhaId', '==', id]], l => { agentes = l; if (aba === 'AGENTES' || aba === 'COMBATES') desenharAba(); });
-    const unR = DB.watchQuery('campaigns/' + id + '/rolls', [], l => { rolls = l; desenharRes(); });
-    const unB = DB.watchQuery('campaigns/' + id + '/combats', [], l => { combates = l; if (aba === 'COMBATES') desenharAba(); });
+    // O mestre aplica no combate as iniciativas que os jogadores rolaram na ficha
+    const iniciativas = () => { if (dm()) Combate.aplicarIniciativas(c, combates, rolls); };
+    const unR = DB.watchQuery('campaigns/' + id + '/rolls', [], l => { rolls = l; desenharRes(); iniciativas(); });
+    const unB = DB.watchQuery('campaigns/' + id + '/combats', [], l => { combates = l; iniciativas(); if (aba === 'COMBATES') desenharAba(); });
     App.aoSair = () => { unC(); unA(); unR(); unB(); Combate.sel = null; };
     const dm = () => c && c.owner === DB.user.uid;
     const desenhar = () => {

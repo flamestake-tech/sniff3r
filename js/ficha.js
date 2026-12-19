@@ -192,7 +192,7 @@ const Ficha = {
   rolarPericia(id) {
     const p = PERICIAS.find(x => x.id === id), st = this.a.pericias[id];
     const t = Dados.teste(this.a.attrs[st.attr], bonusPericia(this.a, id));
-    this.rolar({ tipo: 'teste', titulo: p.nome, det: t.det, total: t.total });
+    this.rolar({ tipo: 'teste', titulo: p.nome, det: t.det, total: t.total, pericia: id });
   },
   rolarAtributo(k) {
     const t = Dados.teste(this.a.attrs[k], 0);

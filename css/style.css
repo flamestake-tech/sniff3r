@@ -1144,3 +1144,6 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
   .designados .dsg-bts { width: 100%; }
   .jog-card { flex-wrap: wrap; }
 }
+.ini-item .iv { flex-direction: row; align-items: center; gap: 6px; }
+.ini-item .iv .ini-rolar svg { width: 20px; height: 20px; fill: none; }
+.ini-item .iv input::placeholder { color: #777; }

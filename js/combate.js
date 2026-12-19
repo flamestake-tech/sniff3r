@@ -49,16 +49,37 @@ const Combate = {
     };
   },
 
-  participanteAgente(a) { const st = a.pericias.iniciativa || { attr: 'agi' }; const t = Dados.teste(a.attrs[st.attr], bonusPericia(a, 'iniciativa')); return { key: 'ag-' + a.id, tipo: 'agente', ref: a.id, nome: a.nome, foto: a.foto, ini: t.total }; },
-  participanteAmeaca(a) { return { key: 'am-' + DB.id(), tipo: 'ameaca', ref: a.id || '', nome: a.nome, foto: a.imagem || '', ini: (Dados.testeTxt(a.iniciativa || 0) || { total: Dados.d(20) }).total, pv: { a: num(a.pv), m: num(a.pv) }, dados: a }; },
+  // Ninguém rola iniciativa sozinho: todos entram sem valor. Os jogadores rolam Iniciativa na própria ficha
+  // (o valor entra no combate pelo escudo do mestre) e o mestre rola as ameaças ou digita qualquer valor.
+  participanteAgente(a) { return { key: 'ag-' + a.id, tipo: 'agente', ref: a.id, nome: a.nome, foto: a.foto, ini: null }; },
+  participanteAmeaca(a) { return { key: 'am-' + DB.id(), tipo: 'ameaca', ref: a.id || '', nome: a.nome, foto: a.imagem || '', ini: null, pv: { a: num(a.pv), m: num(a.pv) }, dados: a }; },
+  rolarIniAmeaca(p) { const a = p.dados || {}; return (Dados.testeTxt(a.iniciativa || 0) || { total: Dados.d(20) }).total; },
+  temIni: p => p.ini !== null && p.ini !== undefined && p.ini !== '',
+  // Ordena: quem já tem iniciativa primeiro (maior para menor); quem ainda não rolou vai para o fim
+  ordenar(ps) { return ps.sort((x, y) => (this.temIni(y) - this.temIni(x)) || (num(y.ini) - num(x.ini))); },
+  // Chamado no escudo do mestre: rolagens de Iniciativa feitas na ficha depois do início do combate
+  aplicarIniciativas(c, combates, rolls) {
+    if (!c || !c.combateAtivo) return;
+    const cb = combates.find(x => x.id === c.combateAtivo && x.ativo); if (!cb || !cb.iniciado) return;
+    const ps = (cb.participantes || []).map(p => Object.assign({}, p)); let mudou = false;
+    ps.forEach(p => {
+      if (p.tipo !== 'agente' || this.temIni(p)) return;
+      const r = rolls.filter(x => x.pericia === 'iniciativa' && x.agenteId === p.ref && num(x.t) >= cb.iniciado).sort((x, y) => x.t - y.t)[0];
+      if (r) { p.ini = num(r.total); mudou = true; }
+    });
+    if (!mudou) return;
+    const atual = (cb.participantes || [])[cb.turno || 0];
+    this.ordenar(ps);
+    DB.update('campaigns/' + c.id + '/combats/' + cb.id, { participantes: ps, turno: atual ? Math.max(0, ps.findIndex(x => x.key === atual.key)) : 0 }).catch(() => {});
+  },
 
   async iniciar(c, cb) {
     if (c.combateAtivo && !(await UI.confirmar('Já existe um combate em andamento. Encerrar e iniciar este?', 'Iniciar'))) return;
     const ags = await DB.query('agents', [['campanhaId', '==', c.id]]);
-    const ps = [...ags.map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))].sort((x, y) => y.ini - x.ini);
-    await DB.update('campaigns/' + c.id + '/combats/' + cb.id, { ativo: true, rodada: 0, turno: 0, participantes: ps, mostrarPv: false });
+    const ps = [...ags.map(a => this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))), ...(cb.ameacas || []).map(a => this.participanteAmeaca(a))];
+    await DB.update('campaigns/' + c.id + '/combats/' + cb.id, { ativo: true, iniciado: Date.now(), rodada: 0, turno: 0, participantes: ps, mostrarPv: false });
     await DB.update('campaigns/' + c.id, { combateAtivo: cb.id });
-    Rolagens.publicar(c.id, { tipo: 'teste', titulo: 'Combate iniciado: ' + cb.nome, det: 'Iniciativas roladas', total: ps.length ? ps[0].ini : 0, autor: 'DM', skin: { nome: 'Quartzo', cor: '#fff' } });
+    Rolagens.publicar(c.id, { tipo: 'teste', titulo: 'Combate iniciado: ' + cb.nome, det: ps.length + ' participantes · rolem Iniciativa na ficha', total: ps.length, autor: 'DM', skin: { nome: 'Quartzo', cor: '#fff' } });
     Campanhas._abaEscudo = 'COMBATES'; location.hash = '#/campanha/' + c.id + '/escudo';
   },
 
@@ -79,19 +100,28 @@ const Combate = {
       if (p.tipo === 'agente') { const a = agMap[p.ref]; if (!a) return '<span style="color:#888">fora da campanha</span>'; return `<span style="color:#e55">${Math.max(0, a.pv.a)} / ${a.pv.m}</span>${a.sah ? `<span style="color:#2cb3d4">${a.det.a} / ${a.det.m}</span>` : `<span style="color:#b07cff">${a.san.a} / ${a.san.m}</span><span style="color:#f9a54a">${a.pe.a} / ${a.pe.m}</span>`}`; }
       return (dm || cb.mostrarPv) ? `<span style="color:#e55">${p.pv.a} / ${p.pv.m}</span>` : '<span style="color:#e55">? / ?</span>';
     };
-    g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Iniciativa</b><small>Rodada Atual: ${cb.rodada || 0}</small></div>${dm ? '<div class="bts"><button class="btn-sec vt">Voltar Turno</button><button class="btn pt">Próximo turno</button></div>' : ''}</div><div class="ini-lista"></div></div></div>
+    g.innerHTML = `<div><div class="cb-titulo"><h2>${esc(cb.nome)}</h2></div><div class="ini-painel"><div class="ini-head"><div><b>Iniciativa</b><small>Rodada Atual: ${cb.rodada || 0}</small></div>${dm ? '<div class="bts"><button class="btn-sec ini-am" title="Rola a iniciativa das ameaças que ainda não têm">Rolar ameaças</button><button class="btn-sec vt">Voltar Turno</button><button class="btn pt">Próximo turno</button></div>' : ''}</div><div class="ini-lista"></div></div></div>
       <div><div class="cb-acoes">${dm ? '<button class="btn-ghost cfg" style="border-color:#888">Configurações</button><button class="btn-sec enc">Encerrar</button><button class="btn add">Adicionar</button>' : ''}</div><div class="cb-det-slot"></div></div>`;
     const lst = $('.ini-lista', g);
     ps.forEach((p, i) => {
       const d = document.createElement('div'); d.className = 'ini-item' + (i === (cb.turno || 0) ? ' atual' : '') + (this.sel === p.key ? ' sel' : '') + (p.tipo === 'agente' && agenteMorto(agMap[p.ref]) ? ' morto-pb' : '');
-      d.innerHTML = `${UI.avatar(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].foto : p.foto)}<div class="nm"><b>${esc(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].nome : p.nome)}</b><small>${barras(p)}</small></div><div class="iv">${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}<input type="number" value="${p.ini}" ${dm ? '' : 'readonly'}></div>`;
-      d.onclick = e => { if (e.target.closest('input,.rm')) return; this.sel = p.key; Campanhas._escudoRedraw && 0; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
-      const inp = $('input', d); inp.onchange = () => { p.ini = num(inp.value); const atual = ps[cb.turno || 0]; ps.sort((x, y) => y.ini - x.ini); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); };
+      d.innerHTML = `${UI.avatar(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].foto : p.foto)}<div class="nm"><b>${esc(p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].nome : p.nome)}</b><small>${barras(p)}</small></div><div class="iv">${dm && p.tipo === 'ameaca' ? `<button class="icon-btn rm" title="Remover do combate">${IC.sair}</button>` : ''}${dm ? `<button class="icon-btn ini-rolar" title="Rolar iniciativa">${d20()}</button>` : ''}<input type="number" value="${this.temIni(p) ? p.ini : ''}" placeholder="—" title="${this.temIni(p) ? '' : 'Ainda sem iniciativa'}" ${dm ? '' : 'readonly'}></div>`;
+      d.onclick = e => { if (e.target.closest('input,.rm,.ini-rolar')) return; this.sel = p.key; Campanhas._escudoRedraw && 0; el.innerHTML = ''; this.abaEscudo(el, c, agentes, combates, dm); };
+      const salvarIni = v => { p.ini = v; const atual = ps[cb.turno || 0]; this.ordenar(ps); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); };
+      const inp = $('input', d); inp.onchange = () => salvarIni(inp.value.trim() === '' ? null : num(inp.value));
+      const ir = $('.ini-rolar', d); if (ir) ir.onclick = e => {
+        e.stopPropagation(); let v, det = '';
+        if (p.tipo === 'agente' && agMap[p.ref]) { const a = agMap[p.ref], st = a.pericias.iniciativa || { attr: 'agi' }, t = Dados.teste(a.attrs[st.attr], bonusPericia(a, 'iniciativa')); v = t.total; det = t.det; }
+        else { v = this.rolarIniAmeaca(p); }
+        Rolagens.mostrar({ tipo: 'teste', titulo: 'Iniciativa — ' + (p.tipo === 'agente' && agMap[p.ref] ? agMap[p.ref].nome : p.nome), det, total: v });
+        salvarIni(v);
+      };
       const rm = $('.rm', d); if (rm) rm.onclick = async () => { if (!(await UI.confirmar('Remover ' + esc(p.nome) + ' do combate?', 'Remover'))) return; ps.splice(i, 1); DB.update(caminho, { participantes: ps, turno: Math.min(cb.turno || 0, Math.max(0, ps.length - 1)) }); };
       lst.appendChild(d);
     });
     if (!ps.length) lst.innerHTML = '<div class="vazio">Ninguém no combate. Use "Adicionar".</div>';
     if (dm) {
+      $('.ini-am', g).onclick = () => { const atual = ps[cb.turno || 0]; let n = 0; ps.forEach(p => { if (p.tipo === 'ameaca' && !this.temIni(p)) { p.ini = this.rolarIniAmeaca(p); n++; } }); if (!n) return UI.toast('Todas as ameaças já têm iniciativa.'); this.ordenar(ps); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); };
       $('.pt', g).onclick = () => { let t = (cb.turno || 0) + 1, r = cb.rodada || 0; if (t >= ps.length) { t = 0; r++; } DB.update(caminho, { turno: t, rodada: r }); };
       $('.vt', g).onclick = () => { let t = (cb.turno || 0) - 1, r = cb.rodada || 0; if (t < 0) { if (r > 0) { r--; t = ps.length - 1; } else t = 0; } DB.update(caminho, { turno: t, rodada: r }); };
       $('.enc', g).onclick = async () => { if (!(await UI.confirmar('Encerrar o combate?', 'Encerrar'))) return; await DB.update(caminho, { ativo: false }); await DB.update('campaigns/' + c.id, { combateAtivo: '' }); this.sel = null; };
@@ -136,9 +166,9 @@ const Combate = {
     const fora = agentes.filter(a => !ps.some(p => p.ref === a.id));
     corpo.innerHTML = `<div class="sub-titulo" style="margin-top:0">Agentes</div><div class="ag"></div><div class="sub-titulo">Ameaças</div><div class="bs"></div><div class="am" style="margin-top:8px"></div>`;
     const ag = $('.ag', corpo); if (!fora.length) ag.innerHTML = '<div class="vazio">Todos os agentes da campanha já estão no combate.</div>';
-    fora.forEach(a => { const d = document.createElement('div'); d.className = 'jog-card'; d.style.marginBottom = '6px'; d.innerHTML = `${UI.avatar(a.foto)}<b style="flex:1">${esc(a.nome)}</b><button class="btn">Adicionar</button>`; $('.btn', d).onclick = () => { ps.push(this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))); ps.sort((x, y) => y.ini - x.ini); DB.update(caminho, { participantes: ps }); d.remove(); }; ag.appendChild(d); });
+    fora.forEach(a => { const d = document.createElement('div'); d.className = 'jog-card'; d.style.marginBottom = '6px'; d.innerHTML = `${UI.avatar(a.foto)}<b style="flex:1">${esc(a.nome)}</b><button class="btn">Adicionar</button>`; $('.btn', d).onclick = () => { ps.push(this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))); this.ordenar(ps); DB.update(caminho, { participantes: ps }); d.remove(); }; ag.appendChild(d); });
     let f = ''; const am = $('.am', corpo);
-    const lista = () => { am.innerHTML = ''; todas.filter(a => !f || normal(a.nome).includes(f)).forEach(a => am.appendChild(Ameacas.card(a, [['Adicionar', 'btn btn-red', () => { const atual = ps[cb.turno || 0]; ps.push(this.participanteAmeaca(a)); ps.sort((x, y) => y.ini - x.ini); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); UI.toast(a.nome + ' entrou no combate.'); }]]))); };
+    const lista = () => { am.innerHTML = ''; todas.filter(a => !f || normal(a.nome).includes(f)).forEach(a => am.appendChild(Ameacas.card(a, [['Adicionar', 'btn btn-red', () => { const atual = ps[cb.turno || 0]; ps.push(this.participanteAmeaca(a)); this.ordenar(ps); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); UI.toast(a.nome + ' entrou no combate.'); }]]))); };
     $('.bs', corpo).appendChild(UI.busca('Buscar ameaça', v => { f = normal(v); lista(); })); lista();
     UI.modal({ titulo: 'Adicionar ao combate', corpo });
   },
