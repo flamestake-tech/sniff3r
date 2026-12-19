@@ -182,7 +182,16 @@ const DB = {
   },
   watchDoc(path, cb) {
     if (this.modo === 'local') { let vivo = true; const f = () => this.get(path).then(d => vivo && cb(d)); this._watchers.add(f); f(); return () => { vivo = false; this._watchers.delete(f); }; }
-    return this.fs.doc(path).onSnapshot(s => { if (!s.metadata.hasPendingWrites) cb(s.exists ? Object.assign({ id: s.id }, s.data()) : null); });
+    // Ignora o eco das próprias gravações ainda pendentes, mas recebe a confirmação do servidor
+    // (includeMetadataChanges). Sem isso, uma mudança feita por este navegador (ex.: iniciar combate)
+    // nunca chegava aqui. Só chama o callback quando os dados mudaram de fato.
+    let ultimo;
+    return this.fs.doc(path).onSnapshot({ includeMetadataChanges: true }, s => {
+      if (s.metadata.hasPendingWrites) return;
+      const d = s.exists ? Object.assign({ id: s.id }, s.data()) : null;
+      const j = JSON.stringify(d); if (j === ultimo) return; ultimo = j;
+      cb(d);
+    });
   },
   watchQuery(col, where, cb) {
     if (this.modo === 'local') { let vivo = true; const f = () => vivo && cb(this._localQuery(col, where)); this._watchers.add(f); Promise.resolve().then(f); return () => { vivo = false; this._watchers.delete(f); }; }
