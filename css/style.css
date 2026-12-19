@@ -1121,3 +1121,26 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .mini-bar.mini-morte .mb:disabled { cursor: default; }
 .mini-bar-lbl .mm-txt { color: #ff5a5a; font-size: 10px; letter-spacing: .5px; margin-left: 4px; }
 .mini-ag.morto-pb .mini-bar.mini-morte { border-color: #c0121c; }
+
+/* Agentes da campanha (designar / assumir) */
+.card-agente.ca-dacamp { height: auto; min-height: 96px; }
+.card-agente.ca-dacamp .ca-img { height: auto; min-height: 96px; align-self: stretch; }
+.ca-posse { margin-top: 6px; font-size: 10.5px; color: #cfa6f2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; line-height: 1.3; }
+.ca-posse b { color: #fff; font-weight: 600; }
+.ca-posse-bts { display: flex; gap: 6px; }
+.ca-posse-bts button { font-size: 10px; padding: 3px 8px; }
+.ca-dacamp .ca-acoes { margin-top: 6px; }
+.designados { background: #1a1424; border: 1px solid #3a2a50; border-left: 3px solid var(--roxo); padding: 12px 14px; margin-bottom: 16px; }
+.designados h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.designados p { margin: 0 0 10px; font-size: 12px; color: #b9a8cc; }
+.designados .dsg-lista { display: flex; flex-direction: column; gap: 8px; }
+.designados .dsg-bts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.designados .dsg-bts button { font-size: 11px; padding: 5px 10px; }
+.cria-camp { max-width: 860px; margin: 0 auto 14px; background: #1a1424; border: 1px solid #3a2a50; border-left: 3px solid var(--roxo); padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: #ddd0ee; }
+.jog-card .dsg { font-size: 11px; padding: 5px 10px; white-space: nowrap; }
+.jog-aguarda { color: #cfa6f2; }
+@media (max-width: 760px) {
+  .designados .jog-card { flex-wrap: wrap; }
+  .designados .dsg-bts { width: 100%; }
+  .jog-card { flex-wrap: wrap; }
+}

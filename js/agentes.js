@@ -16,7 +16,7 @@ function cardAgente(a, opts = {}) {
 
 const Agentes = {
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="designados" hidden></div><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
     let todos = null, f = '', organizando = false, ordem = [], ordemPronta = false;
     // Ordem salva no perfil do usuário (users/{uid}.ordemAgentes). Agentes novos aparecem primeiro.
     // Nada aqui espera a rede antes de montar a tela: lista e ordem chegam por "watch" e redesenham quando chegam.
@@ -94,11 +94,11 @@ const Agentes = {
       if (!organizando) { organizando = true; desenhar(); return; }
       ordem = idsNaTela(); organizando = false; desenhar(); salvarOrdem(true);
     };
-    $('.novo', root).onclick = () => location.hash = '#/agentes/novo';
+    $('.novo', root).onclick = () => { try { sessionStorage.removeItem('s1-campNova'); } catch (e) {} location.hash = '#/agentes/novo'; };
     $('.importar-cris', root).onclick = () => Importar.modal();
     let enxugado = false;
     const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => {
-      todos = l; if (!arr) desenhar();
+      todos = Designar.proprios(l); if (!arr) desenhar();
       // Uma vez por visita: troca imagens antigas embutidas nas fichas (símbolos de rituais etc.) pelo arquivo, deixando a lista mais leve
       if (!enxugado && typeof enxugarImagens === 'function') { enxugado = true; l.forEach(a => {
         const r = clone(a.rituais || []), at = clone(a.ataques || []), inv = clone(a.inventario || []);
@@ -112,29 +112,45 @@ const Agentes = {
     // Reforço: busca a ordem uma vez direto (caso o "watch" demore ou não avise)
     DB.get('users/' + DB.user.uid).then(u => { if (u && Array.isArray(u.ordemAgentes)) ordemOk(u.ordemAgentes); }).catch(() => {});
     setTimeout(() => { if (!ordemPronta) ordemOk(null); }, 1500);   // sem resposta do perfil: mostra mesmo assim
-    App.aoSair = () => { un && un(); unU && unU(); };
+    // Agentes que o mestre de alguma campanha designou para mim (preciso aceitar)
+    const unD = DB.watchQuery('agents', [['designadoPara', '==', DB.user.uid]], l => {
+      const box = $('.designados', root); if (!box) return;
+      l = l.filter(a => Designar.comCampanha(a));
+      box.hidden = !l.length; box.innerHTML = l.length ? `<h3>Agentes designados para você</h3><p>O mestre da campanha preparou ${l.length > 1 ? 'estes agentes' : 'este agente'} para você. Ao aceitar, a ficha vem para cá.</p><div class="dsg-lista"></div>` : '';
+      l.forEach(a => {
+        const d = document.createElement('div'); d.className = 'jog-card';
+        d.innerHTML = `${UI.avatar(a.foto)}<div style="flex:1;min-width:0"><b>${esc(a.nome || '[Sem nome]')}</b><div style="font-size:11px;color:#aaa">${esc([a.classe, a.origem].filter(Boolean).join(' · '))}${a.campanhaNome ? ' · campanha ' + esc(a.campanhaNome) : ''}</div></div><div class="dsg-bts"><button class="btn-sec ver">Ver ficha</button><button class="btn-sec rec">Recusar</button><button class="btn ace">Aceitar</button></div>`;
+        $('.ver', d).onclick = () => location.hash = '#/ficha/' + a.id;
+        $('.rec', d).onclick = () => Designar.recusar(a);
+        $('.ace', d).onclick = () => Designar.aceitar(a);
+        $('.dsg-lista', box).appendChild(d);
+      });
+    });
+    App.aoSair = () => { un && un(); unU && unU(); unD && unD(); };
   },
   menuAgente(a) {
     return [
       { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + a.id); UI.toast('Link da ficha copiado.'); } },
       { ic: IC.copia, txt: 'Duplicar', fn: async () => {
-        const n = await DB.query('agents', [['owner', '==', DB.user.uid]]); await Catalogo.carregarTextos(); if (n.length >= LIMITE_AGENTES) return UI.toast('Limite de agentes atingido.');
-        const c = clone(a); delete c.id; c.nome = (c.nome || 'Agente') + ' (cópia)'; c.criado = Date.now(); c.campanhaId = ''; c.campanhaNome = ''; await DB.add('agents', c); } },
+        await Catalogo.carregarTextos(); if (!(await Designar.cabe(DB.user.uid))) return UI.toast('Limite de agentes atingido.');
+        const c = clone(a); delete c.id; c.nome = (c.nome || 'Agente') + ' (cópia)'; c.criado = Date.now(); c.campanhaId = ''; c.campanhaNome = ''; Object.assign(c, Designar.LIMPO, { daCampanha: false, mestre: '' }); await DB.add('agents', c); } },
       { ic: IC.video, txt: 'Portrait', fn: () => window.open(location.href.split('#')[0] + '#/portrait/' + a.id, '_blank') },
+      ...(Designar.comJogador(a) ? [{ ic: IC.sair, txt: 'Devolver à campanha', fn: () => Designar.devolver(a) }] : []),
       { ic: IC.lixo, txt: 'Deletar', cls: 'del', fn: async () => { if (await UI.confirmar(`Deletar <b>${esc(a.nome || 'este agente')}</b>? Isso não pode ser desfeito.`, 'Deletar', true)) await DB.del('agents/' + a.id); } },
     ];
   },
 
   // ---------- Criação em 4 etapas ----------
   async criar(root) {
-    const n = await DB.query('agents', [['owner', '==', DB.user.uid]]); await Catalogo.carregarTextos();
-    if (n.length >= LIMITE_AGENTES) { UI.toast('Limite de agentes atingido.'); location.hash = '#/agentes'; return; }
+    await Catalogo.carregarTextos();
+    let cn = null; try { cn = JSON.parse(sessionStorage.getItem('s1-campNova') || 'null'); } catch (e) {}
+    if (!(cn && cn.daCampanha) && !(await Designar.cabe(DB.user.uid))) { UI.toast('Limite de agentes atingido.'); location.hash = '#/agentes'; return; }
     const st = { passo: 0, attrs: { agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, origem: null, classe: null, nome: '', jogador: '', desc: {} };
     const comum = () => st.classe === 'Mundano' || st.classe === 'Sobrevivente';
     const pts = () => (comum() ? 3 : 4) - Object.values(st.attrs).reduce((s, v) => s + v - 1, 0);
     const passos = ['Atributos', 'Origem', 'Classe', 'Toques Finais'];
     const desenhar = () => {
-      root.innerHTML = `<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
+      root.innerHTML = `${cn && cn.daCampanha ? `<div class="cria-camp">Criando um <b>agente da campanha ${esc(cn.nome || '')}</b>. Ele não entra nos seus Agentes: fica na campanha até você designar para um jogador ou um jogador pedir para assumir.</div>` : ''}<div class="passos">${passos.map((p, i) => `${i ? '<span class="linha"></span>' : ''}<button class="${i === st.passo ? 'on' : ''}" data-p="${i}">${p}</button>`).join('')}</div><div class="cp"></div>`;
       $$('[data-p]', root).forEach(b => b.onclick = () => { st.passo = +b.dataset.p; desenhar(); });
       const c = $('.cp', root);
       [this.pAttr, this.pOrigem, this.pClasse, this.pToques][st.passo].call(this, c, st, pts, desenhar);
@@ -250,6 +266,7 @@ const Agentes = {
       if (org) { const oo = Catalogo.aplicar('hab', { nome: org.poder, desc: org.poderDesc }); a.habilidades.push({ id: DB.id(), nome: org.poder, desc: oo.desc }); }
       cls.habilidades.forEach(([nx, n, d]) => a.habilidades.push({ id: DB.id(), nome: n, desc: d }));
       a.habilidades.sort((x, y) => /Empenho/.test(y.nome) - /Empenho/.test(x.nome));
+      try { const cn = JSON.parse(sessionStorage.getItem('s1-campNova') || 'null'); if (cn && cn.id) { a.campanhaId = cn.id; a.campanhaNome = cn.nome || ''; if (cn.daCampanha) Object.assign(a, Designar.LIMPO, { daCampanha: true, mestre: DB.user.uid, jogador: st.jogador || '' }); } sessionStorage.removeItem('s1-campNova'); } catch (e) {}
       aplicarMaximos(a, true);
       const id = await DB.add('agents', a);
       location.hash = '#/ficha/' + id;
