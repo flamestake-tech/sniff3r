@@ -9,48 +9,59 @@
 <link rel="apple-touch-icon" href="img/icones/apple-touch-icon.png">
 <title>Sniff3r — Ordem Paranormal RPG</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/archivo-black@5/index.css">
-<link rel="stylesheet" href="css/style.css?v=20261218q">
+<link rel="stylesheet" href="css/style.css?v=20261218r">
 <!--FIREBASE-->
+<script>
+// Se o site não terminar de abrir, mostra o motivo na tela (ajuda a descobrir problemas em navegadores diferentes)
+window.__errosIniciais = [];
+window.addEventListener('error', function (e) { var t = e.target; if (t && t !== window && (t.src || t.href)) { if (t.tagName === 'SCRIPT') window.__errosIniciais.push('Não carregou: ' + String(t.src).split('/').pop().split('?')[0]); return; } window.__errosIniciais.push((e.message || 'erro') + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '')); }, true);
+window.addEventListener('unhandledrejection', function (e) { window.__errosIniciais.push('Promessa: ' + (e.reason && (e.reason.message || e.reason.code) || e.reason)); });
+setTimeout(function () {
+  var c = document.querySelector('.carregando-inicial'); if (!c) return;
+  c.style.flexDirection = 'column'; c.style.gap = '14px'; c.style.padding = '20px'; c.style.textAlign = 'center';
+  c.innerHTML = '<div>O SITE NÃO TERMINOU DE ABRIR</div><div style="color:#ccc;font-weight:400;letter-spacing:0;font-size:13px;max-width:560px;line-height:1.6">Tente recarregar a página. Se continuar, mande um print desta tela pra quem cuida do site.<br>Navegador: ' + navigator.userAgent.replace(/[<>&]/g, '') + '<br>' + (window.__errosIniciais.length ? 'Erros: ' + window.__errosIniciais.slice(0, 5).join(' | ').replace(/[<>&]/g, '') : 'Nenhum erro registrado (pode ser a conexão com o Firebase demorando).') + '</div><button onclick="location.reload()" style="background:#B24DED;color:#fff;border:0;border-radius:4px;padding:9px 20px;font:600 14px system-ui;cursor:pointer">Recarregar</button>';
+}, 15000);
+</script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="firebase-config.js?v=2"></script>
 <!--/FIREBASE-->
-<script defer src="js/regras.js?v=20261218q"></script>
-<script defer src="js/origens.js?v=20261218q"></script>
-<script defer src="js/skins-img.js?v=20261218q"></script>
-<script defer src="js/skins-sym.js?v=20261218q"></script>
-<script defer src="js/som.js?v=20261218q"></script>
-<script defer src="js/catalogo.js?v=20261218q"></script>
-<script defer src="js/habilidades.js?v=20261218q"></script>
-<script defer src="js/sah.js?v=20261218q"></script>
-<script defer src="js/rituais.js?v=20261218q"></script>
-<script defer src="js/equipamento.js?v=20261218q"></script>
-<script defer src="js/imagens-mapa.js?v=20261218q"></script>
-<script defer src="js/db.js?v=20261218q"></script>
-<script defer src="js/assets.js?v=20261218q"></script>
-<script defer src="js/ameacas-img.js?v=20261218q"></script>
-<script defer src="js/rituais-img.js?v=20261218q"></script>
-<script defer src="js/home-img.js?v=20261218q"></script>
-<script defer src="js/importar-cris.js?v=20261218q"></script>
-<script defer src="js/ameacas-bg.js?v=20261218q"></script>
-<script defer src="js/ameacas-dados.js?v=20261218q"></script>
-<script defer src="js/arquivos-secretos.js?v=20261218q"></script>
-<script defer src="js/arquivos-secretos-04.js?v=20261218q"></script>
-<script defer src="js/arquivos-secretos-05.js?v=20261218q"></script>
-<script defer src="js/ui.js?v=20261218q"></script>
-<script defer src="js/dados.js?v=20261218q"></script>
-<script defer src="js/pericias-desc.js?v=20261218q"></script>
-<script defer src="js/ficha.js?v=20261218q"></script>
-<script defer src="js/catalogo-ui.js?v=20261218q"></script>
-<script defer src="js/agentes.js?v=20261218q"></script>
-<script defer src="js/campanhas.js?v=20261218q"></script>
-<script defer src="js/combate.js?v=20261218q"></script>
-<script defer src="js/ameacas.js?v=20261218q"></script>
-<script defer src="js/mecanicas-img.js?v=20261218q"></script>
-<script defer src="js/mecanicas.js?v=20261218q"></script>
-<script defer src="js/calculadora.js?v=20261218q"></script>
-<script defer src="js/app.js?v=20261218q"></script>
+<script defer src="js/regras.js?v=20261218r"></script>
+<script defer src="js/origens.js?v=20261218r"></script>
+<script defer src="js/skins-img.js?v=20261218r"></script>
+<script defer src="js/skins-sym.js?v=20261218r"></script>
+<script defer src="js/som.js?v=20261218r"></script>
+<script defer src="js/catalogo.js?v=20261218r"></script>
+<script defer src="js/habilidades.js?v=20261218r"></script>
+<script defer src="js/sah.js?v=20261218r"></script>
+<script defer src="js/rituais.js?v=20261218r"></script>
+<script defer src="js/equipamento.js?v=20261218r"></script>
+<script defer src="js/imagens-mapa.js?v=20261218r"></script>
+<script defer src="js/db.js?v=20261218r"></script>
+<script defer src="js/assets.js?v=20261218r"></script>
+<script defer src="js/ameacas-img.js?v=20261218r"></script>
+<script defer src="js/rituais-img.js?v=20261218r"></script>
+<script defer src="js/home-img.js?v=20261218r"></script>
+<script defer src="js/importar-cris.js?v=20261218r"></script>
+<script defer src="js/ameacas-bg.js?v=20261218r"></script>
+<script defer src="js/ameacas-dados.js?v=20261218r"></script>
+<script defer src="js/arquivos-secretos.js?v=20261218r"></script>
+<script defer src="js/arquivos-secretos-04.js?v=20261218r"></script>
+<script defer src="js/arquivos-secretos-05.js?v=20261218r"></script>
+<script defer src="js/ui.js?v=20261218r"></script>
+<script defer src="js/dados.js?v=20261218r"></script>
+<script defer src="js/pericias-desc.js?v=20261218r"></script>
+<script defer src="js/ficha.js?v=20261218r"></script>
+<script defer src="js/catalogo-ui.js?v=20261218r"></script>
+<script defer src="js/agentes.js?v=20261218r"></script>
+<script defer src="js/campanhas.js?v=20261218r"></script>
+<script defer src="js/combate.js?v=20261218r"></script>
+<script defer src="js/ameacas.js?v=20261218r"></script>
+<script defer src="js/mecanicas-img.js?v=20261218r"></script>
+<script defer src="js/mecanicas.js?v=20261218r"></script>
+<script defer src="js/calculadora.js?v=20261218r"></script>
+<script defer src="js/app.js?v=20261218r"></script>
 </head>
 <body><div id="app"><div class="carregando-inicial" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121212;color:#B24DED;font:600 15px system-ui,sans-serif;letter-spacing:2px">CARREGANDO…</div></div></body>
 </html>
