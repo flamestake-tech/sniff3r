@@ -170,7 +170,7 @@ const Homebrew = {
       const l = $('.lst', root); l.innerHTML = '';
       const doTipo = itens.filter(h => h.tipo === tipos[aba] && (!f || normal(h.dados.nome).includes(f))).sort((x, y) => (x.dados.nome || '').localeCompare(y.dados.nome || ''));
       if (!doTipo.length) l.innerHTML = '<div class="vazio" style="text-align:center">Nada criado ainda.</div>';
-      const compartilhar = h => { const link = location.href.split('#')[0] + '#/hb/' + h.id; if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {}); UI.toast('Link de compartilhamento copiado!'); };
+      const compartilhar = h => { const link = location.href.split('#')[0] + '#/hb/' + h.id; copiarTexto(link, 'Link de compartilhamento copiado!'); };
       doTipo.forEach(h => {
         const menu = [
           { ic: IC.share, txt: 'Compartilhar', fn: () => compartilhar(h) },

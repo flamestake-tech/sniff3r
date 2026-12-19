@@ -5,6 +5,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const dataBR = t => { const d = new Date(t || Date.now()); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
 const horaBR = t => { const d = new Date(t || Date.now()); return dataBR(t) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 const clone = o => JSON.parse(JSON.stringify(o));
+// Copia texto para a área de transferência sem quebrar quando o navegador nega a permissão
+function copiarTexto(t, aviso = 'Link copiado.') {
+  const reserva = () => { try { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(x); x.select(); const ok = document.execCommand('copy'); x.remove(); return ok; } catch (e) { return false; } };
+  const fim = ok => { if (typeof UI !== 'undefined') UI.toast(ok ? aviso : 'Não consegui copiar. Link: ' + t); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => fim(true), () => fim(reserva()));
+  else fim(reserva());
+}
 const num = v => { const n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
 // Número com casas decimais (aceita vírgula): espaços de itens como 0,5 ou 0,25
 // Link externo seguro (só http/https); devolve '' se inválido

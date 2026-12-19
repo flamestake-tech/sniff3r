@@ -271,7 +271,7 @@ const Ficha = {
   async acao(act) {
     const a = this.a;
     if (act === 'foto') { if (!this.podeEditar) return; const img = await UI.escolherImagem(300); if (img) { a.foto = img; this.salvar(); this.render(); } }
-    if (act === 'share') { const url = location.href.split('#')[0] + '#/ficha/' + this.id; navigator.clipboard && navigator.clipboard.writeText(url); UI.toast('Link da ficha copiado.'); }
+    if (act === 'share') { const url = location.href.split('#')[0] + '#/ficha/' + this.id; copiarTexto(url, 'Link da ficha copiado.'); }
     if (act === 'skins') this.modalSkins();
     if (act === 'mecanicas') Mecanicas.modal();
     if (act === 'calc') Calculadora.modal();
@@ -741,7 +741,7 @@ const Ficha = {
         const url = location.href.split('#')[0] + '#/portrait/' + this.id;
         cc.innerHTML = `<p style="font-size:13px;line-height:1.6">Use este link como <b>fonte de navegador</b> no OBS para mostrar o retrato do agente com as barras de vida, sanidade e esforço atualizando em tempo real.</p>
           <div class="fld"><input class="wfull" readonly value="${esc(url)}"></div><div style="margin-top:10px;display:flex;gap:10px"><button class="btn cp">Copiar</button><a class="btn-sec" href="${esc(url)}" target="_blank" style="text-decoration:none">Abrir</a></div>`;
-        $('.cp', cc).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); UI.toast('Link copiado.'); };
+        $('.cp', cc).onclick = () => { copiarTexto(url, 'Link copiado.'); };
       }
     };
     desenhar();

@@ -130,7 +130,7 @@ const Agentes = {
   },
   menuAgente(a) {
     return [
-      { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + a.id); UI.toast('Link da ficha copiado.'); } },
+      { ic: IC.share, txt: 'Compartilhar', fn: () => { copiarTexto(location.href.split('#')[0] + '#/ficha/' + a.id, 'Link da ficha copiado.'); } },
       { ic: IC.copia, txt: 'Duplicar', fn: async () => {
         await Catalogo.carregarTextos(); if (!(await Designar.cabe(DB.user.uid))) return UI.toast('Limite de agentes atingido.');
         const c = clone(a); delete c.id; c.nome = (c.nome || 'Agente') + ' (cópia)'; c.criado = Date.now(); c.campanhaId = ''; c.campanhaNome = ''; Object.assign(c, Designar.LIMPO, { daCampanha: false, mestre: '' }); await DB.add('agents', c); } },

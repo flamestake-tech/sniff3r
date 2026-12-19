@@ -138,7 +138,7 @@ const Campanhas = {
 
   // Menu (engrenagem) dos cards na aba Agentes da campanha
   menuCamp(ag, c, dm) {
-    const compartilhar = { ic: IC.share, txt: 'Compartilhar', fn: () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/ficha/' + ag.id); UI.toast('Link copiado.'); } };
+    const compartilhar = { ic: IC.share, txt: 'Compartilhar', fn: () => { copiarTexto(location.href.split('#')[0] + '#/ficha/' + ag.id, 'Link copiado.'); } };
     if (Designar.comCampanha(ag)) return dm ? [compartilhar, { ic: IC.lixo, txt: 'Apagar agente', cls: 'del', fn: async () => { if (await UI.confirmar(`Apagar <b>${esc(ag.nome || 'este agente')}</b>? Isso não pode ser desfeito.`, 'Apagar', true)) await DB.del('agents/' + ag.id); } }] : [compartilhar];
     if (Designar.comJogador(ag)) {
       if (ag.owner === DB.user.uid) return [compartilhar, { ic: IC.sair, txt: 'Devolver à campanha', cls: 'del', fn: () => Designar.devolver(ag) }];
@@ -200,7 +200,7 @@ const Campanhas = {
       const des = () => { corpo.innerHTML = `<p style="text-align:center;font-size:11px;word-break:break-all"><a href="${esc(link())}" style="color:#ddd">${esc(link())}</a></p>${DB.modo === 'local' ? '<p style="font-size:11px;color:#c9a4ff">Modo local: o convite só funciona neste navegador. Com o Firebase configurado, qualquer pessoa com o link entra.</p>' : ''}`; };
       des();
       const m = UI.modal({ titulo: 'Link para entrar na Campanha', corpo, classe: 'pequeno', rodape: `${c.owner === DB.user.uid ? '<button class="btn-txt res" style="margin-right:auto">Resetar</button>' : ''}<button class="btn cp" style="width:78px">Copiar</button>` });
-      $('.cp', m.el).onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link()); UI.toast('Link copiado.'); };
+      $('.cp', m.el).onclick = () => { copiarTexto(link(), 'Link copiado.'); };
       const r = $('.res', m.el); if (r) r.onclick = async () => { c.inviteCode = DB.id(); await DB.update('campaigns/' + id, { inviteCode: c.inviteCode }); des(); UI.toast('Novo link gerado; o anterior deixou de funcionar.'); };
     }
     if (k === 'criarag') { try { sessionStorage.setItem('s1-campNova', JSON.stringify({ id, nome: c.nome, daCampanha: true })); } catch (e) {} location.hash = '#/agentes/novo'; }

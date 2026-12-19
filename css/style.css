@@ -1154,3 +1154,4 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .am-filtro { display: flex; gap: 8px; margin-bottom: 10px; }
 .am-filtro button { background: transparent; border: 1px solid #555; color: #ccc; border-radius: 3px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
 .am-filtro button.on { border-color: var(--roxo); background: var(--roxo); color: #fff; }
+.mont-grid > *, .combate-grid > *, .escudo-grid > * { min-width: 0; }
