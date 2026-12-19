@@ -21,13 +21,14 @@ const Combate = {
     const todas = await Ameacas.todas();
     let el = 'Todos', f = '', fonte = 'Ordem Paranormal';
     root.innerHTML = `<div class="montador"><div class="mont-top"><div class="fld"><label style="font-size:13px">Nome*</label><input class="nm" style="width:356px;background:#1a1a1a;border:1px solid #333;padding:9px" value="${esc(cb.nome)}"></div><div class="vd"><label style="font-size:13px">VD Total</label><b></b></div><div class="acs"><button class="btn-sec sair">Sair sem salvar</button><button class="btn salvar">Salvar</button></div></div>
-      <div class="mont-grid"><div><div class="painel fs"></div><div class="painel"><h4>Lista de Ameaças</h4><div class="bs"></div><div class="tabs els" style="margin-top:12px;gap:14px"></div></div><div class="painel lst"></div></div>
+      <div class="mont-grid"><div><div class="painel fs"></div><div class="painel"><h4 class="lst-tit">Lista de Ameaças<button class="btn-hb"></button></h4><div class="bs"></div><div class="tabs els" style="margin-top:12px;gap:14px"></div></div><div class="painel lst"></div></div>
       <div class="painel" style="min-height:600px"><div class="sel-tit">Ameaças Selecionadas</div><div class="sels"></div></div></div></div>`;
     const renderFontes = () => { const fs = $('.fs', root); fs.innerHTML = ''; fs.appendChild(UI.fontes(fonte, n => { fonte = n; renderFontes(); lista(); })); };
     renderFontes();
     $('.bs', root).appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }));
     $('.nm', root).oninput = e => cb.nome = e.target.value;
-    const tabs = () => { const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Realidade', 'Homebrew'].map(x => `<button class="${x === el ? 'on' : ''}" style="font-size:12px">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
+    const nHb = todas.filter(a => !a.base).length;
+    const tabs = () => { const bh = $('.btn-hb', root); bh.textContent = el === 'Homebrew' ? '← Todas as ameaças' : `Minhas Homebrew (${nHb})`; bh.classList.toggle('on', el === 'Homebrew'); bh.onclick = () => { el = el === 'Homebrew' ? 'Todos' : 'Homebrew'; tabs(); lista(); }; const t = $('.els', root); t.innerHTML = ['Todos', ...ELEMENTOS, 'Realidade', 'Homebrew'].map(x => `<button class="${x === el ? 'on' : ''}" style="font-size:12px">${x}</button>`).join(''); $$('button', t).forEach(b => b.onclick = () => { el = b.textContent; tabs(); lista(); }); };
     const sels = () => {
       $('.vd b', root).textContent = cb.ameacas.reduce((s, a) => s + num(a.vd), 0);
       const s = $('.sels', root); s.innerHTML = cb.ameacas.length ? '' : '<div class="vazio" style="text-align:center">Adicione ameaças da lista.</div>';
@@ -52,7 +53,7 @@ const Combate = {
   // Ninguém rola iniciativa sozinho: todos entram sem valor. Os jogadores rolam Iniciativa na própria ficha
   // (o valor entra no combate pelo escudo do mestre) e o mestre rola as ameaças ou digita qualquer valor.
   participanteAgente(a) { return { key: 'ag-' + a.id, tipo: 'agente', ref: a.id, nome: a.nome, foto: a.foto, ini: null }; },
-  participanteAmeaca(a) { return { key: 'am-' + DB.id(), tipo: 'ameaca', ref: a.id || '', nome: a.nome, foto: a.imagem || '', ini: null, pv: { a: num(a.pv), m: num(a.pv) }, dados: a }; },
+  participanteAmeaca(a) { return { key: 'am-' + DB.id(), tipo: 'ameaca', ref: a.id || '', nome: a.nome, foto: a.imagem || '', ini: null, pv: { a: num(a.pv), m: num(a.pv) }, dados: clone(a) }; },
   rolarIniAmeaca(p) { const a = p.dados || {}; return (Dados.testeTxt(a.iniciativa || 0) || { total: Dados.d(20) }).total; },
   temIni: p => p.ini !== null && p.ini !== undefined && p.ini !== '',
   // Ordena: quem já tem iniciativa primeiro (maior para menor); quem ainda não rolou vai para o fim
@@ -164,11 +165,24 @@ const Combate = {
   async modalAdicionar(c, cb, ps, agentes, caminho) {
     const corpo = document.createElement('div'); const todas = await Ameacas.todas();
     const fora = agentes.filter(a => !ps.some(p => p.ref === a.id));
-    corpo.innerHTML = `<div class="sub-titulo" style="margin-top:0">Agentes</div><div class="ag"></div><div class="sub-titulo">Ameaças</div><div class="bs"></div><div class="am" style="margin-top:8px"></div>`;
+    const nHb = todas.filter(a => !a.base).length; let soHb = false;
+    corpo.innerHTML = `<div class="sub-titulo" style="margin-top:0">Agentes</div><div class="ag"></div><div class="sub-titulo">Ameaças</div><div class="am-filtro"><button class="on" data-hb="0">Todas</button><button data-hb="1">Minhas Homebrew (${nHb})</button></div><div class="bs"></div><div class="am" style="margin-top:8px"></div>`;
     const ag = $('.ag', corpo); if (!fora.length) ag.innerHTML = '<div class="vazio">Todos os agentes da campanha já estão no combate.</div>';
     fora.forEach(a => { const d = document.createElement('div'); d.className = 'jog-card'; d.style.marginBottom = '6px'; d.innerHTML = `${UI.avatar(a.foto)}<b style="flex:1">${esc(a.nome)}</b><button class="btn">Adicionar</button>`; $('.btn', d).onclick = () => { ps.push(this.participanteAgente(Object.assign(novoAgente(), a, { id: a.id }))); this.ordenar(ps); DB.update(caminho, { participantes: ps }); d.remove(); }; ag.appendChild(d); });
     let f = ''; const am = $('.am', corpo);
-    const lista = () => { am.innerHTML = ''; todas.filter(a => !f || normal(a.nome).includes(f)).forEach(a => am.appendChild(Ameacas.card(a, [['Adicionar', 'btn btn-red', () => { const atual = ps[cb.turno || 0]; ps.push(this.participanteAmeaca(a)); this.ordenar(ps); DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); UI.toast(a.nome + ' entrou no combate.'); }]]))); };
+    const lista = () => {
+      am.innerHTML = '';
+      const l = todas.filter(a => (!soHb || !a.base) && (!f || normal(a.nome).includes(f)));
+      l.sort((x, y) => (x.base ? 1 : 0) - (y.base ? 1 : 0));   // homebrew primeiro
+      l.slice(0, f || soHb ? 400 : 120).forEach(a => am.appendChild(Ameacas.card(a, [['Adicionar', 'btn btn-red', async () => {
+        const atual = ps[cb.turno || 0]; const novo = this.participanteAmeaca(clone(a)); ps.push(novo); this.ordenar(ps);
+        try { await DB.update(caminho, { participantes: ps, turno: Math.max(0, ps.indexOf(atual)) }); UI.toast(a.nome + ' entrou no combate.'); }
+        catch (e) { ps.splice(ps.indexOf(novo), 1); UI.toast('Não consegui adicionar: ' + (e.message || e)); }
+      }]])));
+      if (!l.length) am.innerHTML = `<div class="vazio">${soHb ? 'Você ainda não tem ameaças homebrew.' : 'Nenhuma ameaça encontrada.'}</div>`;
+      else if (!f && !soHb && l.length > 120) am.insertAdjacentHTML('beforeend', '<div class="vazio">Use a busca para ver mais ameaças.</div>');
+    };
+    $$('.am-filtro button', corpo).forEach(b => b.onclick = () => { soHb = b.dataset.hb === '1'; $$('.am-filtro button', corpo).forEach(x => x.classList.toggle('on', x === b)); lista(); });
     $('.bs', corpo).appendChild(UI.busca('Buscar ameaça', v => { f = normal(v); lista(); })); lista();
     UI.modal({ titulo: 'Adicionar ao combate', corpo });
   },

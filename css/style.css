@@ -1147,3 +1147,10 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .ini-item .iv { flex-direction: row; align-items: center; gap: 6px; }
 .ini-item .iv .ini-rolar svg { width: 20px; height: 20px; fill: none; }
 .ini-item .iv input::placeholder { color: #777; }
+/* Achar ameaças homebrew com facilidade */
+.lst-tit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.btn-hb { background: transparent; border: 1px solid var(--roxo); color: #e2c6ff; border-radius: 3px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.btn-hb.on, .btn-hb:hover { background: var(--roxo); color: #fff; }
+.am-filtro { display: flex; gap: 8px; margin-bottom: 10px; }
+.am-filtro button { background: transparent; border: 1px solid #555; color: #ccc; border-radius: 3px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.am-filtro button.on { border-color: var(--roxo); background: var(--roxo); color: #fff; }
