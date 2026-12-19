@@ -56,12 +56,34 @@ const DB = {
   async login() {
     if (this.modo === 'indisponivel') return;
     if (this.modo === 'firebase') {
+      // Firefox: login direto com o Google (Google Identity Services) e depois entra no Firebase com a credencial.
+      // O login padrão passa por sniff3r-a5266.firebaseapp.com, e a proteção de cookies do Firefox atrapalha esse caminho.
+      const gis = window.GOOGLE_CLIENT_ID && window.google && google.accounts && google.accounts.oauth2;
+      if (gis && /Firefox|FxiOS/.test(navigator.userAgent)) {
+        return new Promise(res => {
+          const tc = google.accounts.oauth2.initTokenClient({
+            client_id: window.GOOGLE_CLIENT_ID, scope: 'openid email profile', prompt: 'select_account',
+            callback: async r => {
+              if (!r || r.error) { if (r && r.error !== 'access_denied') this._erroLogin('gis/' + r.error); return res(); }
+              try { await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null, r.access_token)); }
+              catch (e) { console.warn('Login falhou', e); this._erroLogin((e && e.code) || 'desconhecido'); }
+              res();
+            },
+            error_callback: e => { const t = e && e.type; if (t !== 'popup_closed') this._erroLogin(t === 'popup_failed_to_open' ? 'auth/popup-blocked' : 'gis/' + (t || 'erro')); res(); },
+          });
+          tc.requestAccessToken();
+        });
+      }
       const p = new firebase.auth.GoogleAuthProvider();
       p.setCustomParameters({ prompt: 'select_account' });
       try { await firebase.auth().signInWithPopup(p); }
-      catch (e) {
-        const code = (e && e.code) || 'desconhecido';
-        console.warn('Login falhou', e);
+      catch (e) { console.warn('Login falhou', e); this._erroLogin((e && e.code) || 'desconhecido'); }
+      return;
+    }
+    return this._loginLocal();
+  },
+  _erroLogin(code) {
+    {
         if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
         const msgs = {
           'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups deste site e tente de novo.',
@@ -71,6 +93,8 @@ const DB = {
           'auth/invalid-api-key': 'A apiKey do firebase-config.js está inválida.',
           'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'A apiKey do firebase-config.js está inválida.',
           'auth/network-request-failed': 'Falha de rede ao falar com o Google. Verifique a conexão.',
+          'gis/popup_failed_to_open': 'O navegador bloqueou a janela do Google. Libere os pop-ups deste site e tente de novo.',
+          'auth/invalid-credential': 'O Google recusou o login. Tente de novo.',
         };
         const msg = (msgs[code] || 'Não foi possível entrar.') + ' (' + code + ')';
         try {
@@ -78,9 +102,9 @@ const DB = {
           if (b) { let el = document.querySelector('.login-erro'); if (!el) { el = document.createElement('p'); el.className = 'login-erro'; el.style.cssText = 'color:#ff7a90;font-size:13px;margin-top:14px;max-width:340px;word-break:break-word'; b.insertAdjacentElement('afterend', el); } el.textContent = msg; }
         } catch (_) {}
         if (typeof UI !== 'undefined' && UI.toast) UI.toast(msg);
-      }
-      return;
     }
+  },
+  _loginLocal() {
     // Modo local (prévia): restaura ou cria o usuário deste navegador
     let u = null; try { u = JSON.parse(localStorage.getItem('crispro2-user')); } catch (e) {}
     if (!u) u = { uid: 'local-' + Math.random().toString(36).slice(2, 10), nome: 'Mestre', foto: '' };

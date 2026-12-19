@@ -11,3 +11,6 @@ window.FIREBASE_CONFIG = {
 };
 // Nome exibido no canto do cabeçalho
 window.SITE_NOME = "Sniff3r";
+
+// ID do cliente OAuth do Google (projeto sniff3r-a5266), usado no login direto com o Google no Firefox
+window.GOOGLE_CLIENT_ID = "158762293988-8rgjsimrqugdmev9rsjcvviidgc9246m.apps.googleusercontent.com";
