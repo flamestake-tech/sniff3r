@@ -103,7 +103,7 @@ const Campanhas = {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
         if (!agentes.length) g.innerHTML = `<div class="vazio">Nenhum agente na campanha. Use ${dm ? '"Criar Agente da Campanha" ou ' : ''}"Adicionar Agentes".</div>`;
         const ord = agentes.slice().sort((x, y) => (Designar.comCampanha(x) ? 1 : 0) - (Designar.comCampanha(y) ? 1 : 0));
-        ord.forEach(a => g.appendChild(Designar.decorar(cardAgente(a, { menu: (dm || a.owner === DB.user.uid) ? ag => this.menuCamp(ag, c, dm) : null }), a, c)));
+        ord.forEach(a => g.appendChild(Designar.decorar(cardAgente(a, { semFicha: !Designar.podeVer(a, c.owner), menu: (dm || a.owner === DB.user.uid) ? ag => this.menuCamp(ag, c, dm) : null }), a, c)));
       }
       if (aba === 'Jogadores') {
         const g = document.createElement('div'); g.className = 'camp-cards-ag'; box.appendChild(g);
@@ -252,7 +252,7 @@ const Campanhas = {
         if (!dm() && c.hideAgents) { el.innerHTML = '<div class="vazio">O mestre ocultou os agentes.</div>'; return; }
         const g = document.createElement('div'); g.style.cssText = 'display:flex;flex-wrap:wrap;gap:22px'; el.appendChild(g);
         if (!agentes.length) g.innerHTML = '<div class="vazio">Nenhum agente na campanha.</div>';
-        agentes.forEach(a => g.appendChild(this.miniAgente(a, dm() || a.owner === DB.user.uid)));
+        agentes.filter(a => dm() || !Designar.comCampanha(a)).forEach(a => g.appendChild(this.miniAgente(a, dm() || a.owner === DB.user.uid, !Designar.podeVer(a, c.owner))));
       }
       if (aba === 'COMBATES') Combate.abaEscudo(el, c, agentes, combates, dm());
       if (aba === 'INVESTIGAÇÃO') this.notas(el, c, 'investigacoes', 'Fichas de Investigação', true);
@@ -283,7 +283,7 @@ const Campanhas = {
     };
   },
 
-  miniAgente(a, podeMexer) {
+  miniAgente(a, podeMexer, semFicha) {
     const d = document.createElement('div'); d.className = 'mini-ag' + (agenteMorto(a) ? ' morto-pb' : '');
     const bar = (k, rot, cor) => { const v0 = a[k] || { a: 0, m: 0 }, v = k === 'pv' ? { a: Math.max(0, v0.a), m: v0.m } : v0;
       // Vida zerada: mostra as 3 bolinhas de morrendo (vermelhas = marcadas) no lugar do número
@@ -295,8 +295,8 @@ const Campanhas = {
       ${bar('pv', 'VIDA', 'var(--vida)')}${semSan(a) ? bar('det', 'DETERMINAÇÃO', 'var(--det)') : bar('san', 'SANIDADE', 'var(--san)') + bar('pe', 'ESFORÇO', 'var(--pe)')}
       <div class="mini-linha"><span>PE/TURNO: <b>${a.peTurno}</b></span><span>DESL: <b>${a.desl.m}m / ${a.desl.q}q</b></span></div>
       <div class="mini-def"><div>DEFESA<b>${def}</b></div><div>BLOQUEIO<b>${bloqueioTotal(a)}</b></div><div>ESQUIVA<b>${esquivaTotal(a)}</b></div></div>
-      <button class="lnk">Ficha</button>`;
-    $('.lnk', d).onclick = () => location.hash = '#/ficha/' + a.id;
+      ${semFicha ? '' : '<button class="lnk">Ficha</button>'}`;
+    const lk = $('.lnk', d); if (lk) lk.onclick = () => location.hash = '#/ficha/' + a.id;
     if (podeMexer) $$('[data-mm]', d).forEach(b => b.onclick = async e => {
       e.stopPropagation(); const m = [0, 1, 2].map(i => !!(a.morte && a.morte[i])); m[+b.dataset.mm] = !m[+b.dataset.mm];
       try { await DB.update('agents/' + a.id, { morte: m }); } catch (er) { UI.toast('Sem permissão para editar esta ficha.'); }

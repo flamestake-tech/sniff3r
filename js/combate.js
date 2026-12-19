@@ -103,7 +103,7 @@ const Combate = {
     if (p.tipo === 'agente') {
       const a = agMap[p.ref]; if (!a) { slot.innerHTML = '<div class="cb-vazio">Agente não encontrado.</div>'; return; }
       const box = document.createElement('div'); box.className = 'cb-det'; box.style.display = 'flex'; box.style.gap = '20px'; box.style.flexWrap = 'wrap';
-      box.appendChild(Campanhas.miniAgente(a, dm || a.owner === DB.user.uid));
+      box.appendChild(Campanhas.miniAgente(a, dm || a.owner === DB.user.uid, !Designar.podeVer(a, c.owner)));
       const ats = document.createElement('div'); ats.style.flex = '1';
       ats.innerHTML = '<b style="font-size:13px">Ataques</b>' + (ataquesDoAgente(a).map((at, k) => `<div class="cb-acao"><div><b>${esc(at.nome)}</b><br><span style="color:#aaa">Dano ${esc(at.dano)} · ${txtCritico(at)}</span></div>${(dm || a.owner === DB.user.uid) ? `<button class="roll-d20" data-k="${k}">${d20()}</button>` : ''}</div>`).join('') || '<div class="vazio">Sem ataques.</div>');
       $$('[data-k]', ats).forEach(b => b.onclick = () => { const at = ataquesDoAgente(a)[+b.dataset.k]; const prev = { a: Ficha.a, id: Ficha.id }; Ficha.a = a; Ficha.id = a.id; Ficha.logLocal = []; Ficha.rolarAtaque(at); Ficha.a = prev.a; Ficha.id = prev.id; });

@@ -109,6 +109,7 @@ const Ficha = {
     this.mapaUrl = camp ? linkSeguro(camp.mapa) : '';
     const dono = a.owner === DB.user.uid;
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
+    if (!Designar.podeVer(a, camp && camp.owner)) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta é uma ficha de agente da campanha. Só o mestre e o jogador que está com ela podem abrir.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
     if (!this.a.skinEscolhida && this.a.skin && this.a.skin.nome === 'Esmeralda' && this.podeEditar) { this.a.skin = { nome: 'Ametista', cor: '#8a2be2' }; this.salvar(); }
