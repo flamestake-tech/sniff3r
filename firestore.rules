@@ -108,6 +108,22 @@ service cloud.firestore {
       }
     }
 
+    // Notificações (painel ao clicar na foto)
+    match /notificacoes/{n} {
+      // Cada um só vê, marca como lida e apaga as próprias
+      allow read: if logado() && resource.data.para == uid();
+      allow delete: if logado() && resource.data.para == uid();
+      allow update: if logado() && resource.data.para == uid()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida']);
+      // Só dá para avisar alguém da mesma campanha (mestre <-> jogadores)
+      allow create: if logado() && request.resource.data.de == uid()
+                    && request.resource.data.para is string && request.resource.data.para != uid()
+                    && request.resource.data.lida == false
+                    && ehMembro(request.resource.data.get('campanhaId', ''))
+                    && (request.resource.data.para == camp(request.resource.data.campanhaId).owner
+                        || request.resource.data.para in camp(request.resource.data.campanhaId).get('players', []));
+    }
+
     // Textos do catálogo que cada pessoa corrigiu pra si
     match /textos/{dono} {
       allow read, write: if logado() && dono == uid();

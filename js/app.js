@@ -31,7 +31,7 @@ const App = {
     bg.onclick = e => { if (e.target === bg) fechar(); };
     $('.gv-x', bg).onclick = fechar;
     $$('nav a', bg).forEach(a => a.onclick = fechar);
-    const gu = $('.gv-user', bg); if (gu) gu.onclick = e => { e.stopPropagation(); this.userMenu(gu); };
+    const gu = $('.gv-user', bg); if (gu) gu.onclick = e => { e.stopPropagation(); fechar(); Notif.abrir(); };
     const gl = $('.login-top', bg); if (gl) gl.onclick = () => { fechar(); DB.login(); };
     document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('on'));
   },
@@ -133,13 +133,14 @@ const App = {
   },
   rota() {
     if (this.aoSair) { try { this.aoSair(); } catch (e) {} this.aoSair = null; }
-    $$('.overlay, .menu-pop, .user-menu, .gaveta-bg, .sec-nav, .res-gaveta').forEach(x => x.remove());
+    $$('.overlay, .menu-pop, .user-menu, .gaveta-bg, .sec-nav, .res-gaveta').forEach(x => x.remove()); try { Notif.fechar(); } catch (e) {}
     const h = (location.hash || '#/home').replace(/^#\//, '').split('/');
     const app = $('#app');
     if (h[0] === 'portrait') { this.rotaAtual = 'portrait'; app.innerHTML = '<div class="pr"></div>'; return Agentes.portrait($('.pr', app), h[1]); }
     const ativo = { home: 'home', agentes: 'agentes', ficha: 'agentes', campanhas: 'campanhas', campanha: 'campanhas', entrar: 'campanhas', ameacas: 'ameacas', homebrew: 'homebrew', mecanicas: 'mecanicas', patente: 'mecanicas', perfil: '' }[h[0]] ?? 'home';
     app.innerHTML = this.header(ativo) + '<div class="main"></div>';
-    const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); this.userMenu(ub); };
+    const ub = $('.user-btn', app); if (ub) ub.onclick = e => { e.stopPropagation(); Notif.abrir(); };
+    try { Notif.iniciar(); Notif.pintarBadge(); } catch (e) { console.warn('Notificações', e); }
     const hb = $('.hamb', app); if (hb) hb.onclick = () => this.gaveta(ativo);
     $$('.login-top', app).forEach(lt => lt.onclick = () => DB.login());
     const main = $('.main', app);
