@@ -55,6 +55,12 @@ function defesaTotal(a) { return manual(a.defManual) ? num(a.defManual) : defesa
 function bloqueioTotal(a) { return manual(a.bloqManual) ? num(a.bloqManual) : bonusPericia(a, 'fortitude'); }
 function esquivaTotal(a) { return manual(a.esqManual) ? num(a.esqManual) : defesaTotal(a) + bonusPericia(a, 'reflexos'); }
 
+// Cor clara (pastel, amarelo, branco...): o texto em cima dela fica escuro para dar para ler
+function corClara(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false;
+  const n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150;
+}
+
 // ---------- Contagem de munição (opcional, manual) ----------
 // Cada pacote de munição guarda sua quantidade em item.qtd (padrão 10). As armas mostram o total
 // dos pacotes compatíveis (mesmo nome do campo "Munição" da arma). Granadas ficam de fora.
@@ -243,7 +249,7 @@ const Ficha = {
 
   render() {
     const a = this.a, r = this.root;
-    r.innerHTML = `<div class="ficha" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}>
+    r.innerHTML = `<div class="ficha" data-sec="${this.secao}"${a.corFicha ? ` style="--roxo:${esc(a.corFicha)}"` : ''}${corClara(a.corFicha) ? ' data-clara' : ''}>
       <div class="ficha-topo">
         <button class="ficha-foto" data-act="foto">${a.foto ? `<img src="${esc(a.foto)}">` : `<div class="avatar-vazio" style="width:100%;height:100%">+</div>`}</button>
         <div class="info-cols">
@@ -747,11 +753,14 @@ const Ficha = {
 
   modalSkins() {
     const a = this.a, corpo = document.createElement('div'); corpo.className = 'skins-sec';
-    const cores = [['Roxo', ''], ['Azul', '#3b82f6'], ['Rosa', '#ec4899'], ['Verde', '#22c55e'], ['Vermelho', '#ef4444'], ['Branco', '#e5e7eb']];
+    const coresGrupos = [
+      ['Vivas', [['Roxo', ''], ['Violeta', '#7c4dff'], ['Azul', '#3b82f6'], ['Azul céu', '#38bdf8'], ['Ciano', '#06b6d4'], ['Verde-água', '#14b8a6'], ['Verde', '#22c55e'], ['Verde-limão', '#a3e635'], ['Amarelo', '#facc15'], ['Dourado', '#d9a520'], ['Laranja', '#f97316'], ['Coral', '#ff6b5e'], ['Vermelho', '#ef4444'], ['Vinho', '#b0243f'], ['Rosa', '#ec4899'], ['Magenta', '#e026d9'], ['Marrom', '#a9714b'], ['Cinza', '#9ca3af'], ['Branco', '#e5e7eb']]],
+      ['Pastéis', [['Lilás', '#d0b3f5'], ['Lavanda', '#b8b8f7'], ['Azul bebê', '#a9cdf5'], ['Azul gelo', '#bfe6f2'], ['Verde-água', '#a5e3d8'], ['Menta', '#b5ecc3'], ['Sálvia', '#bfd0a8'], ['Amarelo', '#f7eca0'], ['Creme', '#f2e3c4'], ['Pêssego', '#fbcfae'], ['Laranja', '#f9bf8f'], ['Salmão', '#f7b0a3'], ['Rosa', '#f9a8d4'], ['Rosa bebê', '#f9cfe0'], ['Orquídea', '#e8b4ec']]],
+    ];
     const corAtual = a.corFicha || '';
     const corCss = (v) => v || '#B24DED';
-    corpo.innerHTML = `<h3>Cor da ficha</h3><div class="cores-ficha">${cores.map(([nome, hex]) =>
-      `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`
+    corpo.innerHTML = '<h3>Cor da ficha</h3>' + coresGrupos.map(([g, cores]) => `<div class="cores-tit">${g}</div><div class="cores-ficha">${cores.map(([nome, hex]) =>
+      `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`).join('')
       + Object.entries(SKINS).map(([grp, lista]) => `<h3>${grp}</h3><div class="skins">${lista.map(s => {
       const sk = { nome: s[0], cor: grp === 'Elementos' ? s[1] : s[1], cor2: grp === 'Relíquias' ? s[2] : undefined, elemento: grp === 'Elementos' ? s[0] : undefined };
       return `<button class="skin ${a.skin && (({ 'Arco-íris': 'LGBTQIAPN+', Trans: 'Transgênero', Bi: 'Bissexual' })[a.skin.nome] || a.skin.nome) === s[0] ? 'on' : ''}" data-s='${esc(JSON.stringify(sk))}'>${hexSkin(sk)}<span>| ${esc(s[0])}</span></button>`; }).join('')}</div>`).join('');
@@ -759,7 +768,7 @@ const Ficha = {
     $$('.cor-fic', corpo).forEach(b => b.onclick = () => {
       a.corFicha = b.dataset.cor; this.salvar();
       $$('.cor-fic', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on');
-      const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); }
+      const f = $('.ficha', this.root); if (f) { if (a.corFicha) f.style.setProperty('--roxo', a.corFicha); else f.style.removeProperty('--roxo'); f.toggleAttribute('data-clara', corClara(a.corFicha)); }
     });
     $$('.skin', corpo).forEach(b => b.onclick = () => { a.skin = JSON.parse(b.dataset.s); a.skinEscolhida = true; this.salvar(); $$('.skin', corpo).forEach(x => x.classList.remove('on')); b.classList.add('on'); Rolagens.mostrar({ tipo: 'teste', titulo: 'Prévia', det: '[20]', total: 20, skin: a.skin }); });
   },
