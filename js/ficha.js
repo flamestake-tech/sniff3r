@@ -696,6 +696,8 @@ const Ficha = {
         // Componentes ritualísticos: contador igual, com o símbolo do elemento
         if (it.tipoItem !== 'municao' && ehComponente(it)) {
           const el = elemComponente(it);
+          // Descrição antiga do catálogo (não editada pela pessoa): mostra a nova do elemento
+          if (el && (!it.desc || /^Objetos necessários para conjurar rituais de/.test(it.desc))) { const g = GERAIS.find(x => x.nome === 'Componentes Ritualísticos de ' + el); if (g) it.desc = g.desc; }
           dir = document.createElement('span'); dir.className = 'mun-dir'; dir.title = 'Componentes' + (el ? ' de ' + el : '') + ' neste pacote';
           dir.innerHTML = htmlContador('pac', it.id, qtdMun(it), '', this.podeEditar, icComponente(it, this.podeEditar));
           const esc1 = $('.comp-esc', dir);   // item antigo sem elemento: toca no "?" e escolhe
