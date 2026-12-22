@@ -312,6 +312,9 @@ const Ficha = {
     const cl = a.config.classeCalc || a.classeBase, sobr = cl === 'Sobrevivente', sem = semSan(a);
     const caixaNivel = sobr ? `<div class="nivel-wrap"><h4>ESTÁGIO</h4><div class="dd"><button class="box" data-act2="estagio" style="min-width:42px">${a.estagio}</button></div></div>`
       : a.config.sahNivel ? `<div class="nivel-wrap"><h4>NÍVEL</h4><div class="dd"><button class="box" data-act2="nivel" style="min-width:42px">${a.nivel}</button></div></div>` : '';
+    // Redesenhar sem "pular" a tela: reaproveita as imagens já carregadas, segura a altura e a rolagem
+    const imgs = $$('img', el), rolagem = window.scrollY, alt = el.offsetHeight;
+    if (alt) el.style.minHeight = alt + 'px';
     el.innerHTML = `
       ${pentagrama(a.attrs, this.editAttr, `<button class="icon-btn attr-edit-btn so-edicao" data-act2="editattr">${IC.lapis}</button>`)}
       <button class="sah ${a.config.sahNivel || sem ? 'on' : ''}" data-act2="sah" title="Regras opcionais de Sobrevivendo ao Horror"><img src="${IMG_BANNER_SAH}" alt="Sobrevivendo ao Horror"></button>
@@ -332,6 +335,8 @@ const Ficha = {
       <div class="info-line caixa-line"><h3>RESISTÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="resistencias">${esc(a.resistencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>
       <div class="info-line caixa-line"><h3>PROFICIÊNCIAS</h3><div class="caixa-wrap"><textarea class="sheet-input caixa-info" rows="1" data-t="proficiencias">${esc(a.proficiencias)}</textarea><button class="caixa-grip" title="Aumentar / diminuir" aria-label="Aumentar ou diminuir a caixa"></button></div></div>`;
 
+    $$('img', el).forEach(n => { const i = imgs.findIndex(v => v.getAttribute('src') === n.getAttribute('src') && v.className === n.className); if (i >= 0) n.replaceWith(imgs.splice(i, 1)[0]); });
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.minHeight = ''; }));
     $$('[data-attr]', el).forEach(b => {
       b.onclick = () => { if (this.editAttr) this.mudarAttr(b.dataset.attr, 1); else this.rolarAtributo(b.dataset.attr); };
       b.oncontextmenu = e => { if (this.editAttr) { e.preventDefault(); this.mudarAttr(b.dataset.attr, -1); } };
@@ -377,7 +382,7 @@ const Ficha = {
         t.classList.toggle('aberta', !!man);
       };
       const guardar = h => { a.caixas = Object.assign({}, a.caixas); if (h) a.caixas[k] = Math.round(h); else delete a.caixas[k]; this.salvar(); ajustar(); };
-      t.addEventListener('input', ajustar); requestAnimationFrame(ajustar);
+      t.addEventListener('input', ajustar); ajustar(); requestAnimationFrame(ajustar);
       if (window.IntersectionObserver) new IntersectionObserver(en => { if (en[0].isIntersecting && !t.dataset.medida) { t.dataset.medida = 1; ajustar(); } }, { rootMargin: '100000px 0px' }).observe(t);
       // tocar no cantinho: se está aberta, fecha para uma linha; se está fechada, abre
       // arrastar o cantinho: aumenta ou diminui (celular e computador)
@@ -395,6 +400,7 @@ const Ficha = {
         g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
       };
     });
+    if (alt && window.scrollY !== rolagem) window.scrollTo(0, rolagem);
     // valor digitado substitui o automático; campo vazio volta ao cálculo
     $$('[data-man]', el).forEach(i => i.onchange = () => { a[i.dataset.man] = i.value.trim() === '' ? null : num(i.value); this.salvar(); this.renderStats(); });
     this.aplicarPermissao(el);

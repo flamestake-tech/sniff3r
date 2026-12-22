@@ -1225,3 +1225,6 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .barra .bts button { -webkit-user-select: none; user-select: none; }
 .caixa-grip, .org-alca, .crop-stage { touch-action: none; }
+
+/* iPhone: campo com letra menor que 16px faz a tela dar zoom sozinha ao tocar nele */
+@media (max-width: 760px) and (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
