@@ -42,6 +42,11 @@ const ARMAS = [
 
 const REGRAS_ARMAS = 'Ágeis (faca, punhal, cajado, nunchaku, florete, katana): permitem usar Agilidade no lugar de Força no ataque e no dano. Automáticas (fuzil de assalto, submetralhadora, metralhadora): podem disparar uma rajada, sofrendo –1d20 no ataque para causar um dado de dano extra do mesmo tipo. Corpo a corpo e arremesso somam Força ao dano; disparo e fogo não somam atributo. Atacar além do alcance (até o dobro) dá –1d20; sem proficiência, –2d20.';
 
+// Venenos (preenchido pelos suplementos)
+const VENENOS = [];
+// Medicamentos aceitam as modificações e maldições próprias deles
+const ehMedicamento = it => !!it && it.tipoItem === 'geral' && (!!it.medicamento || /^cicatrizante/i.test(it.nome || '') || /^\s*(<[^>]+>\s*)*medicamento\b/i.test(it.desc || ''));
+
 const MUNICOES = [
   ['Balas Curtas', '0', 1, 'Munição básica de pistolas, revólveres e submetralhadoras. Um pacote dura duas cenas.'],
   ['Balas Longas', 'I', 1, 'Munição maior e mais potente, de fuzis e metralhadoras. Um pacote dura uma cena.'],

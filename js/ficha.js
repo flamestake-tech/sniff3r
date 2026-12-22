@@ -671,7 +671,7 @@ const Ficha = {
         <span>NO INVENTÁRIO</span><div class="vals">${cont.map((v, k) => `<div class="box ${v > a.limite[k] ? 'over' : ''}">${v}</div>`).join('')}</div>
         <span>LIMITE DE CRÉDITO</span><div class="vals"><div class="box media"><input style="width:64px" data-i="credito" value="${esc(a.credito)}"></div><span style="margin-left:14px">CARGA MÁX.</span><div class="box ${carga > a.cargaMax ? 'over' : ''}">${fmtNum(carga)}</div><div class="box"><input type="number" data-i="cargaMax" value="${a.cargaMax}"></div></div>
       </div>
-      <div class="novo-row so-edicao"><label>NOVO</label>${[['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['amaldicoado', 'Item Amald.']].map(([k, n]) => `<button class="btn-sec" data-novo="${k}">${n}</button>`).join('')}</div>`;
+      <div class="novo-row so-edicao"><label>NOVO</label>${[['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['veneno', 'Veneno'], ['amaldicoado', 'Item Amald.']].map(([k, n]) => `<button class="btn-sec" data-novo="${k}">${n}</button>`).join('')}</div>`;
     c.appendChild(d);
     $$('[data-i]', d).forEach(i => i.onchange = () => {
       const k = i.dataset.i;
@@ -692,7 +692,7 @@ const Ficha = {
           dir = document.createElement('button'); dir.className = 'check-equip so-edicao-livre'; dir.title = 'Equipar'; dir.innerHTML = it.equipado ? IC.check : '';
           dir.onclick = e => { e.stopPropagation(); if (!this.podeEditar) return; it.equipado = !it.equipado; this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
         }
-        const meta = (it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`)
+        const meta = (it.tipoItem === 'arma' ? `<span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>` : it.tipoItem === 'veneno' ? `<span><b>Tipo:</b> ${esc(it.tipoVeneno)}</span><span><b>Fortitude:</b> DT ${esc(it.dtVeneno)}</span>` : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>`)
 ;
         // Munição: contador no canto direito, na mesma linha do nome
         if (it.tipoItem === 'municao' && !ehGranada(it.nome)) {

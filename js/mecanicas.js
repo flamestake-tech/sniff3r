@@ -15,7 +15,7 @@ const Mecanicas = {
     UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
   },
   montar(host) {
-    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes'];
+    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes', 'Doenças e Venenos', 'Regras Opcionais'];
     host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
     const tabs = () => {
       const t = $('.mec-tabs', host);
@@ -27,6 +27,8 @@ const Mecanicas = {
       c.innerHTML = this._aba === 'Básicas' ? this.basicas()
         : this._aba === 'Elementos' ? this.elementos()
         : this._aba === 'Interlúdio' ? this.interludio()
+        : this._aba === 'Doenças e Venenos' ? this.doencas()
+        : this._aba === 'Regras Opcionais' ? this.opcionais()
         : this.patentes();
       c.scrollTop = 0;
     };
@@ -34,6 +36,37 @@ const Mecanicas = {
   },
 
   bloco(titulo, html) { return `<div class="mec-bloco"><h3>${titulo}</h3>${html}</div>`; },
+
+  // Arquivos Secretos 06 (as Indústrias Panacea)
+  doencas() {
+    const D = [
+      ['Crise Alérgica', 'Fortitude DT 20', 'O sistema imunológico reage com exagero a algo de fora do corpo.', ['–2 em testes, com sintomas leves.', '–5 em testes, com sintomas intensos.', '–5 em testes e fica <b>enjoado</b>.', '–5 em testes e fica <b>enjoado</b> e <b>asfixiado</b>.']],
+      ['Crise Hipertensiva', 'Vontade DT 20', 'Vem de ataques de pânico, sustos extremos ou ansiedade grave.', ['Fica <b>trêmulo</b> (AS #03, p. 124).', 'Fica <b>trêmulo</b> e <b>abalado</b>.', 'Fica <b>trêmulo</b>, <b>abalado</b> e <b>enjoado</b>.', 'Sofre um infarto e <b>morre</b>.']],
+      ['Crise Hipocondríaca', 'o livro não informa a DT', 'Um pavor paralisante de ter pegado uma doença perigosa.', ['Fica <b>abalado</b>.', 'Fica <b>abalado</b> e <b>confuso</b>.', 'Toma todos os medicamentos do grupo sem receber nenhum efeito positivo, perde <b>2d12 PV</b> e fica <b>abalado</b> e <b>confuso</b>.', '<b>Morre</b> intoxicado pela mistura de remédios.']],
+      ['Infecção Cerebral', 'Fortitude DT 20', 'Microrganismos atacam as membranas do cérebro.', ['Fica <b>frustrado</b>.', 'Fica <b>esmorecido</b>.', 'Fica <b>esmorecido</b>, o Intelecto cai para 0 e não consegue mais se comunicar nem raciocinar.', 'Sofre <b>morte</b> cerebral.']],
+      ['Infecção Generalizada', 'Fortitude DT 20', 'Microrganismos atacam vários órgãos ao mesmo tempo.', ['Fica <b>fatigado</b>.', 'Fica <b>exausto</b>.', 'Fica <b>exausto</b> e <b>inconsciente</b>.', 'Os órgãos infectados falham e o personagem <b>morre</b>.']],
+    ];
+    const linhas = VENENOS.map(v => `<tr><td><b>${esc(v.nome)}</b></td><td>${esc(v.tipoVeneno)}</td><td>${v.dtVeneno}</td><td>${v.desc}</td></tr>`).join('');
+    return `<div class="mec-destaque">Conteúdo do Arquivos Secretos 06 (as Indústrias Panacea).</div>
+    ${D.map(([n, dt, d, e]) => this.bloco(n, `<p>${d} <b>Teste:</b> ${dt}.</p><table class="mec-tab"><tr><th>Estágio</th><th>Efeito</th></tr>${['I', 'II', 'III', 'IV ou superior'].map((x, i) => `<tr><td>${x}</td><td>${e[i]}</td></tr>`).join('')}</table>`)).join('')}
+    ${this.bloco('Venenos', `<p>Também dá para colocar no inventário: na ficha, Inventário → Adicionar → Arquivos Secretos 06 → Venenos.</p><div style="overflow-x:auto"><table class="mec-tabela"><thead><tr><th>Veneno</th><th>Tipo</th><th>DT</th><th>Efeito</th></tr></thead><tbody>${linhas}</tbody></table></div>`)}`;
+  },
+
+  opcionais() {
+    return `${this.bloco('Evolução Modular', `
+      <p>Regra opcional do <b>Arquivos Secretos 06</b>, criada por um fã e publicada no pacote (não oficial e não canônica). Serve para mesas que querem agentes úteis tanto em combate quanto nas outras cenas: cada personagem ganha <b>um poder por NEX</b> a partir de 10%, alternando entre dois grupos.</p>
+      <p>Troque a habilidade "Poder" da classe por <b>Poder de Classe</b>:</p>
+      <table class="mec-tab"><tr><th>NEX</th><th>Você recebe</th></tr>
+        <tr><td>10% e a cada NEX par depois</td><td>1 poder de <b>utilidade</b> da classe</td></tr>
+        <tr><td>15% e a cada NEX ímpar depois</td><td>1 poder de <b>combate</b> da classe</td></tr></table>
+      <p>Com NEX 55%, por exemplo, são 5 poderes de utilidade e 5 de combate.</p>
+      <p><b>Versatilidade</b> também muda: em NEX 50%, você recebe o primeiro poder de outra trilha da sua classe.</p>`)}
+    ${this.bloco('Os dois grupos', `
+      <p><b>Poderes de combate:</b> os que ajudam a enfrentar um perigo. Proficiência com armas ou proteções, bônus em ataque, resistência, Defesa, dano ou DT, ignorar penalidades em cenas de ação e fazer mais ataques ou ações mais rápidas.</p>
+      <p><b>Poderes de utilidade:</b> os que não são gerais, paranormais nem de combate. Achar pistas, baixar a visibilidade em furtividade, ganhar dados em testes sociais e por aí vai.</p>
+      <p>Os dois continuam sendo poderes da classe, e no lugar de qualquer um deles você pode pegar um <b>poder geral</b> (SaH, p. 33).</p>
+      <p class="mec-obs">No nível 20, isso dá 9 poderes de combate e 10 de utilidade, contra 7 no total da regra normal. O mestre pode diminuir a quantidade até ficar bom para a mesa.</p>`)}`;
+  },
 
   basicas() {
     return `

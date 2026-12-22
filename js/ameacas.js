@@ -162,7 +162,7 @@ const Homebrew = {
       if (t === 'ameaca') Ameacas.editar(h, ok);
       if (t === 'habilidade') Ficha.modalTexto(h ? 'Editar habilidade' : 'Nova habilidade', h, ok);
       if (t === 'ritual') Catalogo.editarRitual(h, ok);
-      if (t === 'item') { if (h) Catalogo.editarItem(h, null, ok); else { const corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; [['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['amaldicoado', 'Item Amaldiçoado']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'btn-sec'; b.textContent = n; b.onclick = () => { m.fechar(); Catalogo.editarItem(null, k, ok); }; corpo.appendChild(b); }); const m = UI.modal({ titulo: 'Tipo de item', corpo, classe: 'medio' }); } }
+      if (t === 'item') { if (h) Catalogo.editarItem(h, null, ok); else { const corpo = document.createElement('div'); corpo.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap'; [['arma', 'Arma'], ['municao', 'Munição'], ['protecao', 'Proteção'], ['geral', 'Geral'], ['veneno', 'Veneno'], ['amaldicoado', 'Item Amaldiçoado']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'btn-sec'; b.textContent = n; b.onclick = () => { m.fechar(); Catalogo.editarItem(null, k, ok); }; corpo.appendChild(b); }); const m = UI.modal({ titulo: 'Tipo de item', corpo, classe: 'medio' }); } }
     };
     const lista = () => {
       $('.hb-top h3', root).textContent = `Homebrew (${itens.length}/${LIMITE_HOMEBREW})`;

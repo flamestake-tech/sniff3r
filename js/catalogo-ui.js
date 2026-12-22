@@ -55,6 +55,7 @@ const Catalogo = {
     const L = (k, v) => v !== undefined && v !== '' && v !== null ? `<div class="linha"><b>${k}:</b> ${esc(v)}</div>` : '';
     let h = '';
     if (it.tipoItem === 'arma') h += `<div style="font-size:10px;font-weight:700;font-style:italic;margin-bottom:4px">${esc(it.proficiencia || '')} - ${esc(it.tipo || '')} - ${esc(it.empunhadura || '')}</div>` + L('Categoria', it.categoria) + L('Alcance', it.alcance) + L('Tipo', it.tipoDano) + L('Espaços', fmtNum(it.espacos)) + L('Munição', it.municao);
+    else if (it.tipoItem === 'veneno') h += L('Tipo', it.tipoVeneno) + L('Resistência', 'Fortitude DT ' + (it.dtVeneno || '—')) + L('Categoria', it.categoria) + L('Espaços', fmtNum(it.espacos));
     else h += L('Categoria', it.categoria) + L('Espaços', fmtNum(it.espacos)) + (it.tipoItem === 'protecao' ? L('Defesa', '+' + num(it.defesa)) : '');
     if ((it.melhorias || []).length) h += `<div class="linha"><b>Melhorias:</b> ${it.melhorias.map(m => esc(m.nome)).join(', ')}</div>`;
     return this.tagsItem(it) + h + `<div style="margin-top:6px">${it.desc || ''}</div>`;
@@ -165,7 +166,7 @@ const Catalogo = {
     const meus = await this.meus('item');
     await this.carregarTextos();
     let modo = 'base', aba = 'Armas', f = '';
-    const abas = { Armas: ARMAS, 'Munições': MUNICOES, 'Proteções': PROTECOES, Geral: GERAIS, 'Itens Amaldiçoados': AMALDICOADOS };
+    const abas = { Armas: ARMAS, 'Munições': MUNICOES, 'Proteções': PROTECOES, Geral: GERAIS, Venenos: VENENOS, 'Itens Amaldiçoados': AMALDICOADOS };
     const corpo = document.createElement('div');
     const desenhar = () => {
       corpo.innerHTML = '';
@@ -181,8 +182,8 @@ const Catalogo = {
         $$('button', g).forEach(b => b.onclick = () => { aba = b.textContent; desenhar(); }); corpo.appendChild(g);
       }
       corpo.appendChild(UI.busca('Buscar', v => { f = normal(v); lista(); }, f));
-      const nota = { Armas: REGRAS_ARMAS, 'Proteções': REGRAS_PROTECOES, Geral: REGRAS_GERAIS, 'Itens Amaldiçoados': PRECO_MALDICAO }[aba];
-      if (modo === 'base' && nota && this.livro === 'Ordem Paranormal') { const n = document.createElement('div'); n.className = 'nota-regra'; n.textContent = nota; corpo.appendChild(n); }
+      const nota = { Armas: REGRAS_ARMAS, 'Proteções': REGRAS_PROTECOES, Geral: REGRAS_GERAIS, 'Itens Amaldiçoados': PRECO_MALDICAO, Venenos: 'O livro não dá categoria nem espaços para os venenos: eles entram como 0, e o mestre pode mudar no botão Editar.' }[aba];
+      if (modo === 'base' && nota && (this.livro === 'Ordem Paranormal' || aba === 'Venenos')) { const n = document.createElement('div'); n.className = 'nota-regra'; n.textContent = nota; corpo.appendChild(n); }
       const box = document.createElement('div'); box.style.marginTop = '10px'; corpo.appendChild(box);
       const lista = () => {
         box.innerHTML = '';
@@ -193,6 +194,7 @@ const Catalogo = {
           const b = document.createElement('button'); b.className = 'add-plus'; b.innerHTML = IC.mais; b.onclick = e => { e.stopPropagation(); const c = clone(it); delete c._hb; aoAdd(c); UI.toast(it.nome + ' adicionado.'); };
           const meta = it.tipoItem === 'arma'
             ? `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>${it.alcance ? `<span><b>Alcance:</b> ${esc(it.alcance)}</span>` : ''}<span><b>Tipo:</b> ${esc(it.tipoDano)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.municao ? `<span><b>Munição:</b> ${esc(it.municao)}</span>` : ''}`
+            : it.tipoItem === 'veneno' ? `<span><b>Tipo:</b> ${esc(it.tipoVeneno)}</span><span><b>Fortitude:</b> DT ${esc(it.dtVeneno)}</span>`
             : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.defesa ? `<span><b>Defesa:</b> +${it.defesa}</span>` : ''}`;
           const el = UI.acc({ titulo: it.nome, sub: it.tipoItem === 'arma' ? `${esc(it.proficiencia)} - <i>${esc(it.tipo)} - ${esc(it.empunhadura)}</i>` : '', meta, corpo: `${this.tagsItem(it)}<div>${it.desc || ''}</div>`, direita: b });
           box.appendChild(base ? this._comEditar(el, 'item', it0, lista) : el);
@@ -207,7 +209,8 @@ const Catalogo = {
   editarItem(it, tipoNovo, ok) {
     const base = { arma: { tipoItem: 'arma', nome: 'Nova arma', proficiencia: 'Armas Simples', tipo: 'Corpo a Corpo', empunhadura: 'Uma Mão', dano: '1d6', danoSec: '', critico: 20, mult: 2, tipoDano: 'Impacto', alcance: '', categoria: '0', espacos: 1, municao: '' },
       municao: { tipoItem: 'municao', nome: 'Nova munição', categoria: '0', espacos: 1 }, protecao: { tipoItem: 'protecao', nome: 'Nova proteção', defesa: 5, categoria: 'I', espacos: 2 },
-      geral: { tipoItem: 'geral', nome: 'Novo item', categoria: '0', espacos: 1 }, amaldicoado: { tipoItem: 'amaldicoado', nome: 'Item amaldiçoado', elemento: 'Conhecimento', categoria: 'I', espacos: 1 } };
+      geral: { tipoItem: 'geral', nome: 'Novo item', categoria: '0', espacos: 1 }, amaldicoado: { tipoItem: 'amaldicoado', nome: 'Item amaldiçoado', elemento: 'Conhecimento', categoria: 'I', espacos: 1 },
+      veneno: { tipoItem: 'veneno', nome: 'Novo veneno', tipoVeneno: 'Contato', dtVeneno: 20, categoria: '0', espacos: 0 } };
     const novo = !it;
     it = clone(it || Object.assign({ id: DB.id(), equipado: false, melhorias: [], desc: '' }, base[tipoNovo || 'geral']));
     it.melhorias = it.melhorias || [];
@@ -221,7 +224,7 @@ const Catalogo = {
       if (it.tipoItem === 'arma') h += `<div class="form-grid">${sel('proficiencia', 'Proficiência', ['Armas Simples', 'Armas Táticas', 'Armas Pesadas'], 'w110')}${sel('tipo', 'Tipo', ['Corpo a Corpo', 'Arma de Disparo', 'Arma de Fogo'], 'w110')}${sel('empunhadura', 'Empunhadura', ['Leve', 'Uma Mão', 'Duas Mãos'], 'w80')}</div>
         <div class="form-grid">${campo('dano', 'Dano*')}${campo('danoSec', 'Dano secundário', 'w60')}${campo('critico', 'Crítico*', 'w40', 'number')}${campo('mult', 'Multiplicador*', 'w40', 'number')}${campo('tipoDano', 'Tipo de Dano')}</div>
         <div class="form-grid">${campo('alcance', 'Alcance', 'w60')}${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w60', 'decimal')}${campo('municao', 'Munição', 'w110')}</div>`;
-      else h += `<div class="form-grid">${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w60', 'decimal')}${it.tipoItem === 'protecao' ? campo('defesa', 'Defesa', 'w40', 'number') : ''}${it.tipoItem === 'amaldicoado' ? sel('elemento', 'Elemento', ELEMENTOS, 'w110') : ''}</div>`;
+      else h += `<div class="form-grid">${sel('categoria', 'Categoria', ['0', 'I', 'II', 'III', 'IV'], 'w80 sel-cat')}${campo('espacos', 'Espaços*', 'w60', 'decimal')}${it.tipoItem === 'protecao' ? campo('defesa', 'Defesa', 'w40', 'number') : ''}${it.tipoItem === 'amaldicoado' ? sel('elemento', 'Elemento', ELEMENTOS, 'w110') : ''}${it.tipoItem === 'veneno' ? sel('tipoVeneno', 'Tipo', ['Contato', 'Ferimento', 'Ingestão', 'Inalação'], 'w110') + campo('dtVeneno', 'Fortitude DT', 'w60', 'number') : ''}</div>`;
       h += `<div class="sub-titulo">Melhorias <button class="btn add-mel">Adicionar</button></div><div class="mels" style="background:#121212;min-height:32px;padding:6px;display:flex;gap:6px;flex-wrap:wrap">${it.melhorias.map((m, i) => `<span class="chip-mel" style="background:#2a2a2a;padding:4px 8px;font-size:12px;border-left:2px solid ${m.elemento ? ELEM_COR[m.elemento] : 'var(--roxo)'}">${esc(m.nome)} <button class="icon-btn" data-rm="${i}" style="vertical-align:middle">${IC.x}</button></span>`).join('')}</div>
         <div class="fld" style="margin-top:10px"><label>Imagem</label><button class="img-pick">${it.imagem ? `<img src="${it.imagem}">` : IC.img}</button></div>
         <div class="fld" style="margin-top:10px"><label>Descrição <small style="font-weight:400">(utilize negrito, itálico e sublinhado)</small></label><div class="rs"></div></div>`;
@@ -242,10 +245,10 @@ const Catalogo = {
   async melhorias(aoAdd, item) {
     await this.carregarTextos();
     let aba = 0; const corpo = document.createElement('div');
-    const t = item && item.tipoItem, fogo = item && item.tipo === 'Arma de Fogo';
-    const servMod = x => !t || t === 'amaldicoado' || (t === 'arma' && x.alvos.includes(fogo ? 'fogo' : 'cc')) || (t === 'municao' && x.alvos.includes('mun')) || (t === 'protecao' && x.alvos.includes('prot')) || (t === 'geral' && x.alvos.includes('aces'));
-    const servMal = x => !t || t === 'amaldicoado' || x.alvoItem === ({ arma: 'arma', municao: 'arma', protecao: 'protecao', geral: 'acessorio' })[t];
-    const nomeAlvo = { arma: 'Armas', protecao: 'Proteções', acessorio: 'Acessórios' };
+    const med = ehMedicamento(item), t = item && item.tipoItem, fogo = item && item.tipo === 'Arma de Fogo';
+    const servMod = x => !t || t === 'amaldicoado' || (t === 'arma' && x.alvos.includes(fogo ? 'fogo' : 'cc')) || (t === 'municao' && x.alvos.includes('mun')) || (t === 'protecao' && x.alvos.includes('prot')) || (t === 'geral' && x.alvos.includes('aces')) || (med && x.alvos.includes('med'));
+    const servMal = x => !t || t === 'amaldicoado' || x.alvoItem === ({ arma: 'arma', municao: 'arma', protecao: 'protecao', geral: 'acessorio' })[t] || (med && x.alvoItem === 'medicamento');
+    const nomeAlvo = { arma: 'Armas', protecao: 'Proteções', acessorio: 'Acessórios', medicamento: 'Medicamentos' };
     const desenhar = () => {
       corpo.innerHTML = `<div class="tabs cheias" style="margin-bottom:14px"><button class="${!aba ? 'on' : ''}" style="width:116px">Modificações</button><button class="${aba ? 'on' : ''}" style="width:116px">Maldições</button></div><div class="ml" style="background:#121212;padding:10px;max-height:52vh;overflow:auto"></div>`;
       $$('.tabs button', corpo).forEach((b, i) => b.onclick = () => { aba = i; desenhar(); });
