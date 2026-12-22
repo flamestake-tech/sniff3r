@@ -65,7 +65,28 @@ const Mecanicas = {
       <p><b>Poderes de combate:</b> os que ajudam a enfrentar um perigo. Proficiência com armas ou proteções, bônus em ataque, resistência, Defesa, dano ou DT, ignorar penalidades em cenas de ação e fazer mais ataques ou ações mais rápidas.</p>
       <p><b>Poderes de utilidade:</b> os que não são gerais, paranormais nem de combate. Achar pistas, baixar a visibilidade em furtividade, ganhar dados em testes sociais e por aí vai.</p>
       <p>Os dois continuam sendo poderes da classe, e no lugar de qualquer um deles você pode pegar um <b>poder geral</b> (SaH, p. 33).</p>
-      <p class="mec-obs">No nível 20, isso dá 9 poderes de combate e 10 de utilidade, contra 7 no total da regra normal. O mestre pode diminuir a quantidade até ficar bom para a mesa.</p>`)}`;
+      <p class="mec-obs">No nível 20, isso dá 9 poderes de combate e 10 de utilidade, contra 7 no total da regra normal. O mestre pode diminuir a quantidade até ficar bom para a mesa.</p>`)}
+    ${this.bloco("Debaixo d'água", `
+      <p>Regra não oficial da Dragão Brasil, republicada no <b>Arquivos Secretos 07</b>. Pessoas e animais precisam prender a respiração para não se afogar (OPRPG, p. 42). Criaturas paranormais normalmente não dependem de oxigênio, a critério do mestre.</p>
+      <ul class="mec-lista">
+        <li><b>Nadar:</b> teste de Atletismo, com a DT das condições da água. Em água calma e sem risco, o mestre pode deixar escolher 10.</li>
+        <li><b>Proteção pesada:</b> dá para andar no fundo com deslocamento de 3m, sem testar Atletismo, desde que a pessoa consiga respirar ou prender a respiração.</li>
+        <li><b>Sentidos:</b> não dá para falar normalmente. Percepção para ver e ouvir sofre –10. Achar pistas visuais em água turva ou escura sofre mais –5, a não ser com lanterna subaquática, infravermelho ou sonar.</li>
+        <li><b>Rituais:</b> só dá para conjurar se você conseguir fazer o ritual sem fala e sem gestos.</li>
+      </ul>`)}
+    ${this.bloco('Combate submerso', `
+      <ul class="mec-lista">
+        <li>–5 em testes de ataque, e só se desloca testando Atletismo para nadar. Quem tem deslocamento de natação ignora os dois.</li>
+        <li>Armas de fogo têm o alcance reduzido para 3m. Outras armas à distância não funcionam, menos as de arremesso de perfuração, balestras e redes.</li>
+        <li>Armas de corte e impacto que não sejam naturais causam metade do dano.</li>
+        <li>Quem está submerso tem camuflagem e cobertura leve contra quem está fora d'água.</li>
+      </ul>
+      <p class="mec-obs">O mestre pode ignorar isso quando o ataque envolver efeitos paranormais.</p>`)}
+    ${this.bloco('Pressão', `
+      <table class="mec-tab"><tr><th>Profundidade</th><th>Efeito</th></tr>
+        <tr><td>50m a 99m</td><td>Fica <b>fatigado</b> (Fortitude DT 20 evita).</td></tr>
+        <tr><td>100m a 299m</td><td>Perde <b>1d6 PV</b> no início de cada turno e fica <b>exausto</b> (Fortitude DT 25, +1 por teste anterior, reduz a perda à metade e evita a condição).</td></tr>
+        <tr><td>300m ou mais</td><td>Fortitude por rodada (DT 25, +5 por teste anterior). Falhando, fica <b>inconsciente</b> e perde <b>1d6 PV</b> por rodada.</td></tr></table>`)}`;
   },
 
   basicas() {

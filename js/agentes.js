@@ -218,10 +218,10 @@ const Agentes = {
         <div class="cb-black"><table class="nex-t"><tr><th>NEX</th><th class="l">Habilidades</th></tr>${I.tabela.map(([n, t]) => `<tr><td>${n}</td><td class="l">${esc(t)}</td></tr>`).join('')}</table></div>
         <div class="cb-black"><h3>HABILIDADES DE ${k.toUpperCase()}</h3>${C.habilidades.map(([, n, d]) => `<p><b>${esc(n)}.</b> ${esc(d)}</p>`).join('')}
           <p><b>Habilidade de Trilha.</b> ${esc(HAB_TRILHA_TXT(min))}</p><p><b>Poder de ${k}.</b> ${esc(HAB_PODER_TXT(min))}</p>
-          ${poderes.map(h => acc(h.nome, Catalogo.txt('hab', h.nome, esc(h.desc)))).join('')}
+          ${poderes.map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}
           ${extras.map(([n, d]) => `<p style="margin-top:10px"><b>${n}.</b> ${esc(d)}</p>`).join('')}</div>
         <div class="cb-black"><h3>TRILHAS DE ${k.toUpperCase()}</h3>${Object.entries(I.trilhas).map(([n, [d]]) =>
-          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, esc(h.desc)))).join('')}</div>`).join('')}</div>
+          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`).join('')}</div>
         </div><button class="btn" data-c="${k}">${st.classe === k ? 'Escolhida' : 'Escolher'}</button></div>`;
     };
     const cardSobr = () => {
@@ -233,10 +233,10 @@ const Agentes = {
         <div class="cb-black"><h3>CARACTERÍSTICAS</h3>${feat('PONTOS DE VIDA INICIAIS', I.pv)}${feat('PONTOS DE ESFORÇO INICIAIS', I.pe)}${feat('SANIDADE INICIAL', I.san)}
           <div class="feat"><h4>PERÍCIAS TREINADAS</h4><div class="lin"></div><h6>${esc(I.pericias)}</h6></div><div class="feat"><h4>PROFICIÊNCIAS</h4><div class="lin"></div><h6>${esc(I.prof)}</h6></div></div>
         <div class="cb-black"><table class="nex-t"><tr><th>ESTÁGIO</th><th class="l">Habilidades</th></tr>${I.tabela.map(([n, t]) => `<tr><td>${n}</td><td class="l">${esc(t)}</td></tr>`).join('')}</table><p style="margin-top:8px">${esc(I.limite)}</p></div>
-        <div class="cb-black"><h3>HABILIDADES DE SOBREVIVENTE</h3>${habs.map(h => acc(h.nome.replace(/^Estágio \d - /, ''), Catalogo.txt('hab', h.nome, esc(h.desc)))).join('')}
+        <div class="cb-black"><h3>HABILIDADES DE SOBREVIVENTE</h3>${habs.map(h => acc(h.nome.replace(/^Estágio \d - /, ''), Catalogo.txt('hab', h.nome, h.desc))).join('')}
           <p style="margin-top:10px"><b>Treinamento Especial.</b> ${esc(I.treino)}</p></div>
         <div class="cb-black"><h3>TRILHAS DE SOBREVIVENTE</h3>${Object.entries(I.trilhas).map(([n, d]) =>
-          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, esc(h.desc)))).join('')}</div>`).join('')}</div>
+          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`).join('')}</div>
         </div><button class="btn" data-c="${k}">${st.classe === k ? 'Escolhida' : 'Escolher'}</button></div>`;
     };
     c.innerHTML = `<div class="cria-txt" style="max-width:840px"><p>Sua classe indica o treinamento que você recebeu na Ordem para enfrentar os perigos do Outro Lado.<br>Em termos de jogo, é a sua característica mais importante, pois define o que você faz e qual é o seu papel no grupo de investigadores.</p><p style="font-size:11px;font-weight:700">Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.</p><p>Como uma alternativa, você pode não escolher uma classe e começar como uma pessoa comum. Começar como <button class="btn mund" style="margin-left:6px;padding:5px 16px">Mundano</button></p></div>
