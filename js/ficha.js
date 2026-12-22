@@ -19,7 +19,7 @@ function aplicarMaximos(a, forcar) {
   const cl = a.config.classeCalc || a.classeBase;
   const m = calcMaximos(cl, a.nex, a.attrs, passoDoAgente(a));
   const bn = bonusMaximos(a, passoDoAgente(a)); m.pv += bn.pv; m.pe += bn.pe; m.san += bn.san;
-  ['pv', 'pe', 'san', 'det'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const cheio = a[k].a >= a[k].m; a[k].m = m[k]; if (cheio || forcar) a[k].a = m[k]; });
+  ['pv', 'pe', 'san', 'det'].forEach(k => { a[k] = a[k] || { a: 0, m: 0 }; const extra = a[k].a - a[k].m; a[k].m = m[k]; if (forcar) a[k].a = m[k]; else if (extra >= 0) a[k].a = m[k] + extra; });   // quem está acima do máximo mantém o extra
   a.peTurno = ((cl === 'Mundano' || cl === 'Sobrevivente') ? 1 : passoDoAgente(a)) + bn.peTurno;
   garantirEmpenho(a);
   a.cargaMax = (+a.attrs.for || 0) > 0 ? (+a.attrs.for) * 5 : 2;
@@ -349,7 +349,7 @@ const Ficha = {
     // Vida não fica negativa; ao zerar entra em "morrendo", ao subir de 0 sai
     const trocouMorte = (k, antes) => k === 'pv' && ((antes <= 0) !== (a.pv.a <= 0));
     const saiuMorte = () => { if (a.pv.a > 0 && a.morte && a.morte.some(Boolean)) a.morte = [false, false, false]; };
-    $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const k = b.dataset.bar, v = a[k], antes = v.a; v.a = Math.max(k === 'pv' ? 0 : -99, Math.min(v.m, v.a + +b.dataset.d)); if (k === 'pv') saiuMorte(); this.salvar(); if (trocouMorte(k, antes)) this.renderStats(); else this.atualizarBarra(k); });
+    $$('[data-bar]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const k = b.dataset.bar, v = a[k], antes = v.a; v.a = Math.max(k === 'pv' ? 0 : -99, v.a + +b.dataset.d); if (k === 'pv') saiuMorte(); this.salvar(); if (trocouMorte(k, antes)) this.renderStats(); else this.atualizarBarra(k); });
     $$('[data-bv]', el).forEach(i => i.onchange = () => { const k = i.dataset.bv, antes = a[k].a; a[k][i.dataset.c] = num(i.value); if (k === 'pv') { a.pv.a = Math.max(0, a.pv.a); saiuMorte(); } this.salvar(); if (trocouMorte(k, antes)) this.renderStats(); else this.atualizarBarra(k); });
     $$('[data-morte]', el).forEach(b => b.onclick = () => { if (!this.podeEditar) return; const m = Array.isArray(a.morte) ? a.morte.slice() : [false, false, false]; m[+b.dataset.morte] = !m[+b.dataset.morte]; a.morte = m; this.salvar(); this.renderStats(); });
     const cu = $('[data-act2="curar"]', el); if (cu) cu.onclick = () => { if (!this.podeEditar) return; a.pv.a = Math.min(a.pv.m, 1); a.morte = [false, false, false]; this.salvar(); this.renderStats(); UI.toast('Saiu de morrendo: 1 PV.'); };
