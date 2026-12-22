@@ -54,13 +54,36 @@ function d20(cor = '#fff') {
 }
 
 // Hexágono do dado conforme skin
+// f: faixas de cima para baixo [cor, altura relativa]; x: desenho extra por cima
+const ORGULHO = {
+  progresso: { f: [['#e40303'], ['#ff8c00'], ['#ffed00'], ['#008026'], ['#004dff'], ['#750787']],
+    x: [['#000', 17], ['#784f17', 14], ['#5bcefa', 11], ['#f5a9b8', 8], ['#fff', 5]].map(([c, w]) => `<path d="M0 ${17 - w}L${w} 17L0 ${17 + w}z" fill="${c}"/>`).join('') },
+  arco: { f: [['#e40303'], ['#ff8c00'], ['#ffed00'], ['#008026'], ['#004dff'], ['#750787']] },
+  lesbica: { f: [['#d52d00'], ['#ff9a56'], ['#fff'], ['#d362a4'], ['#a30262']] },
+  gay: { f: [['#078d70'], ['#26ceaa'], ['#98e8c1'], ['#fff'], ['#7bade2'], ['#5049cc'], ['#3d1a78']] },
+  bi: { f: [['#d60270', 2], ['#9b4f96', 1], ['#0038a8', 2]] },
+  trans: { f: [['#5bcefa'], ['#f5a9b8'], ['#fff'], ['#f5a9b8'], ['#5bcefa']] },
+  queer: { f: [['#b57edc'], ['#fff'], ['#4a8123']] },
+  inter: { f: [['#ffd800']], x: '<circle cx="15" cy="17" r="6.5" fill="none" stroke="#7902aa" stroke-width="2.2"/>' },
+  ace: { f: [['#000'], ['#a3a3a3'], ['#fff'], ['#800080']] },
+  pan: { f: [['#ff218c'], ['#ffd800'], ['#21b1ff']] },
+  nb: { f: [['#fcf434'], ['#fff'], ['#9c59d1'], ['#2c2c2c']] },
+  agenero: { f: [['#000'], ['#bcc4c7'], ['#fff'], ['#b7f684'], ['#fff'], ['#bcc4c7'], ['#000']] },
+  aro: { f: [['#3da542'], ['#a7d379'], ['#fff'], ['#a9a9a9'], ['#000']] },
+  demi: { f: [['#fff', 5], ['#6e0070', 2], ['#d2d2d2', 5]], x: '<path d="M0 3 11 17 0 31z" fill="#000"/>' },
+  fluido: { f: [['#ff75a2'], ['#fff'], ['#be18d6'], ['#2c2c2c'], ['#333ebd']] },
+};
 function hexSkin(skin) {
   const s = skin || { nome: 'Ametista', cor: '#8a2be2' };
   let fill = s.cor || '#8a2be2', extra = '', defs = '';
   const gid = 'g' + Math.random().toString(36).slice(2, 7);
-  if (s.cor === 'linear') { defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e40303"/><stop offset=".2" stop-color="#ff8c00"/><stop offset=".4" stop-color="#ffed00"/><stop offset=".6" stop-color="#008026"/><stop offset=".8" stop-color="#004dff"/><stop offset="1" stop-color="#750787"/></linearGradient>`; fill = `url(#${gid})`; }
-  if (s.cor === 'trans') { defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bcefa"/><stop offset=".3" stop-color="#f5a9b8"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#f5a9b8"/><stop offset="1" stop-color="#5bcefa"/></linearGradient>`; fill = `url(#${gid})`; }
-  if (s.cor === 'bi') { defs = `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d60270"/><stop offset=".45" stop-color="#d60270"/><stop offset=".5" stop-color="#9b4f96"/><stop offset=".6" stop-color="#0038a8"/><stop offset="1" stop-color="#0038a8"/></linearGradient>`; fill = `url(#${gid})`; }
+  // Bandeiras do orgulho: faixas retas recortadas no hexágono ('linear', 'trans' e 'bi' são os nomes antigos)
+  const band = ORGULHO[String(s.cor || '').startsWith('orgulho:') ? s.cor.slice(8) : ({ linear: 'arco', trans: 'trans', bi: 'bi' })[s.cor]];
+  if (band) {
+    const tot = band.f.reduce((t, f) => t + (f[1] || 1), 0); let y = 1;
+    const faixas = band.f.map(f => { const h = 32 * (f[1] || 1) / tot, r = `<rect x="0" y="${y.toFixed(2)}" width="30" height="${(h + .15).toFixed(2)}" fill="${f[0]}"/>`; y += h; return r; }).join('');
+    return `<svg class="hex" viewBox="0 0 30 34"><defs><clipPath id="${gid}"><path d="M15 1 29 9v16l-14 8-14-8V9z"/></clipPath></defs><g clip-path="url(#${gid})">${faixas}${band.x || ''}</g>${band.f.some(f => f[0] === '#000') ? '<path d="M15 1 29 9v16l-14 8-14-8V9z" fill="none" stroke="#666" stroke-width=".6"/>' : ''}</svg>`;
+  }
   const face = (s.nome && typeof SKIN_FACE !== 'undefined') ? SKIN_FACE[s.nome] : '';
   if (face) {
     const cid = 'c' + Math.random().toString(36).slice(2, 7);

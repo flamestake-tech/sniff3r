@@ -752,7 +752,7 @@ const Ficha = {
       `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`
       + Object.entries(SKINS).map(([grp, lista]) => `<h3>${grp}</h3><div class="skins">${lista.map(s => {
       const sk = { nome: s[0], cor: grp === 'Elementos' ? s[1] : s[1], cor2: grp === 'Relíquias' ? s[2] : undefined, elemento: grp === 'Elementos' ? s[0] : undefined };
-      return `<button class="skin ${a.skin && a.skin.nome === s[0] ? 'on' : ''}" data-s='${esc(JSON.stringify(sk))}'>${hexSkin(sk)}<span>| ${esc(s[0])}</span></button>`; }).join('')}</div>`).join('');
+      return `<button class="skin ${a.skin && (({ 'Arco-íris': 'LGBTQIAPN+', Trans: 'Transgênero', Bi: 'Bissexual' })[a.skin.nome] || a.skin.nome) === s[0] ? 'on' : ''}" data-s='${esc(JSON.stringify(sk))}'>${hexSkin(sk)}<span>| ${esc(s[0])}</span></button>`; }).join('')}</div>`).join('');
     const m = UI.modal({ titulo: 'Personalização', corpo });
     $$('.cor-fic', corpo).forEach(b => b.onclick = () => {
       a.corFicha = b.dataset.cor; this.salvar();
