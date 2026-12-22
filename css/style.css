@@ -1300,3 +1300,13 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 /* Cor da ficha: texto escuro em cima de cor clara */
 .ficha[data-clara] .btn, .ficha[data-clara] .toggle button.on, .ficha[data-clara] .tabs.cheias button.on, .ficha[data-clara] .seg button.on, .ficha[data-clara] .mun-cont .mun-b:hover { color: #161616; }
 .ficha[data-clara] .btn svg, .ficha[data-clara] .add-plus svg { fill: #161616; }
+
+/* X vermelho no canto de cada item do inventário (desenho pequeno, área de toque um pouco maior) */
+.acc.com-x { position: relative; }
+.acc.com-x > .acc-head { padding-right: 28px; }
+.item-x { position: absolute; top: 0; right: 0; width: 26px; height: 26px; padding: 6px 6px 0 0; background: none; border: none; display: flex; justify-content: flex-end; align-items: flex-start; cursor: pointer; }
+.item-x svg { width: 9px; height: 9px; fill: none; stroke: #e24b4b; stroke-width: 1.8; stroke-linecap: round; }
+.item-x:hover svg, .item-x:focus-visible svg { stroke: #ff7a7a; }
+.toast-desf { display: flex; align-items: center; gap: 14px; }
+.toast-desf span { min-width: 0; overflow-wrap: anywhere; }
+.toast-desf button { background: none; border: none; color: var(--roxo); font-weight: 700; font-size: 13px; padding: 4px 0; cursor: pointer; flex: none; }
