@@ -1255,7 +1255,7 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
    --z = escala. Para deixar maior ou menor, é só mexer nos números. */
 @media (min-width: 1200px) {
   .main { --z: 1; zoom: var(--z); }
-  .main[data-pag="ficha"], .main[data-pag="mesa"] { --z: 1.06; }
+  .main[data-pag="mesa"] { --z: 1.06; }
   .main[data-pag="novo"] { --z: 1.16; }
   .main[data-pag="ameacas"], .main[data-pag="homebrew"], .main[data-pag="hb"] { --z: 1.2; }
   .main[data-pag="mecanicas"], .main[data-pag="patente"], .main[data-pag="perfil"], .main[data-pag="campanhas"] { --z: 1.1; }
@@ -1266,9 +1266,33 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
   .classes { gap: 24px; flex-wrap: nowrap; } .classe-card { flex: 1 1 0; min-width: 0; max-width: 320px; width: auto; }
 }
 @media (min-width: 1340px) {
-  .main[data-pag="ficha"], .main[data-pag="mesa"] { --z: 1.14; }
+  .main[data-pag="mesa"] { --z: 1.14; }
   .main[data-pag="novo"] { --z: 1.24; }
   .main[data-pag="ameacas"], .main[data-pag="homebrew"], .main[data-pag="hb"] { --z: 1.24; }
 }
-@media (min-width: 1580px) { .main[data-pag="ficha"], .main[data-pag="mesa"] { --z: 1.24; } }
-@media (min-width: 1840px) { .main[data-pag="ficha"], .main[data-pag="mesa"] { --z: 1.34; } .main[data-pag="novo"] { --z: 1.3; } }
+@media (min-width: 1840px) { .main[data-pag="novo"] { --z: 1.3; } }
+
+/* Ficha no tamanho da do C.R.I.S. (medido no print em 100%): tamanho fixo, não estica em tela grande.
+   Colunas na tela: ~366 px (atributos), ~330 px (perícias) e ~520 px (combate, inventário...). */
+@media (min-width: 1200px) {
+  .main[data-pag="ficha"] { --z: 1.1; }
+  .main[data-pag="ficha"] .ficha { grid-template-columns: 300px 270px 426px; gap: 0 20px; max-width: none; justify-content: center; }
+}
+@media (min-width: 1320px) { .main[data-pag="ficha"] { --z: 1.22; } }
+@media (min-width: 1200px) {
+  .main[data-pag="ficha"] .ficha-foto { width: 49px; height: 49px; }
+  .main[data-pag="ficha"] .attr-wrap { width: 256px; }
+  .main[data-pag="ficha"] table.pericias td { font-size: 12px; height: 24.2px; padding: 0 2px; }
+  .main[data-pag="ficha"] table.pericias td input { font-size: 12px; }
+  .main[data-pag="ficha"] table.pericias th { font-size: 8px; }
+  .main[data-pag="ficha"] .barra { height: 33px; }
+  .main[data-pag="ficha"] .barra .vals, .main[data-pag="ficha"] .barra .vals input { font-size: 13px; }
+  .main[data-pag="ficha"] .col-tabs .tabs.maius { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  .main[data-pag="ficha"] .col-tabs .tabs.maius button { font-size: 11.5px; font-weight: 500; }
+  /* barra de ícones cabe na coluna: nome de campanha grande corta com "…" */
+  .main[data-pag="ficha"] .ficha-tools { gap: 6px; min-width: 0; }
+  .main[data-pag="ficha"] .ficha-tools .camp-link { min-width: 0; flex: 1 1 0; white-space: nowrap; overflow: hidden; }
+  .main[data-pag="ficha"] .ficha-tools .camp-link b { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .main[data-pag="ficha"] .ficha-tools .esp { display: none; }
+  .main[data-pag="ficha"] .ficha-tools > button { flex: none; }
+}
