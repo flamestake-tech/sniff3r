@@ -15,7 +15,7 @@ const Mecanicas = {
     UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
   },
   montar(host) {
-    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes', 'Doenças e Venenos', 'Regras Opcionais', 'Hexatombe'];
+    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes', 'Doenças e Venenos', 'Regras Opcionais', 'Veículos', 'Criar Ameaças', 'Hexatombe'];
     host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
     const tabs = () => {
       const t = $('.mec-tabs', host);
@@ -30,6 +30,8 @@ const Mecanicas = {
         : this._aba === 'Doenças e Venenos' ? this.doencas()
         : this._aba === 'Regras Opcionais' ? this.opcionais()
         : this._aba === 'Hexatombe' ? this.hexatombe()
+        : this._aba === 'Veículos' ? this.veiculos()
+        : this._aba === 'Criar Ameaças' ? this.criarAmeacas()
         : this.patentes();
       c.scrollTop = 0;
     };
@@ -42,7 +44,7 @@ const Mecanicas = {
   doencas() {
     const D = [
       ['Crise Alérgica', 'Fortitude DT 20', 'O sistema imunológico reage com exagero a algo de fora do corpo.', ['–2 em testes, com sintomas leves.', '–5 em testes, com sintomas intensos.', '–5 em testes e fica <b>enjoado</b>.', '–5 em testes e fica <b>enjoado</b> e <b>asfixiado</b>.']],
-      ['Crise Hipertensiva', 'Vontade DT 20', 'Vem de ataques de pânico, sustos extremos ou ansiedade grave.', ['Fica <b>trêmulo</b> (AS #03, p. 124).', 'Fica <b>trêmulo</b> e <b>abalado</b>.', 'Fica <b>trêmulo</b>, <b>abalado</b> e <b>enjoado</b>.', 'Sofre um infarto e <b>morre</b>.']],
+      ['Crise Hipertensiva', 'Vontade DT 20', 'Vem de ataques de pânico, sustos extremos ou ansiedade grave.', ['Fica <b>trêmulo</b> (–1d20 em testes de Força e Vigor por 3 rodadas).', 'Fica <b>trêmulo</b> e <b>abalado</b>.', 'Fica <b>trêmulo</b>, <b>abalado</b> e <b>enjoado</b>.', 'Sofre um infarto e <b>morre</b>.']],
       ['Crise Hipocondríaca', 'o livro não informa a DT', 'Um pavor paralisante de ter pegado uma doença perigosa.', ['Fica <b>abalado</b>.', 'Fica <b>abalado</b> e <b>confuso</b>.', 'Toma todos os medicamentos do grupo sem receber nenhum efeito positivo, perde <b>2d12 PV</b> e fica <b>abalado</b> e <b>confuso</b>.', '<b>Morre</b> intoxicado pela mistura de remédios.']],
       ['Infecção Cerebral', 'Fortitude DT 20', 'Microrganismos atacam as membranas do cérebro.', ['Fica <b>frustrado</b>.', 'Fica <b>esmorecido</b>.', 'Fica <b>esmorecido</b>, o Intelecto cai para 0 e não consegue mais se comunicar nem raciocinar.', 'Sofre <b>morte</b> cerebral.']],
       ['Infecção Generalizada', 'Fortitude DT 20', 'Microrganismos atacam vários órgãos ao mesmo tempo.', ['Fica <b>fatigado</b>.', 'Fica <b>exausto</b>.', 'Fica <b>exausto</b> e <b>inconsciente</b>.', 'Os órgãos infectados falham e o personagem <b>morre</b>.']],
@@ -94,9 +96,125 @@ const Mecanicas = {
       <p>Até o fim do dia, cada um precisa de <b>1 água</b> (senão –10 PV máximos no dia seguinte) e <b>1 comida</b> (senão –10 PE máximos). Para recuperar, consuma 1 unidade extra no fim do dia seguinte. As regras normais de fome e sede continuam valendo.</p>`)}
     ${this.bloco('Encontros na base', `<table class="mec-tab"><tr><th>Dia (1d8)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Uma ajuda extra:</b> um rival forte propõe uma parceria; se aceitarem, ele aparece depois para ajudar</td></tr><tr><td>3-4</td><td><b>Bisbilhoteiro:</b> barulhos em volta da base. Percepção contra Furtividade para achar um rival espionando</td></tr><tr><td>5-6</td><td><b>Visita mal-intencionada:</b> dois rivais fazem perguntas demais e deixam um presente adulterado na porta</td></tr><tr><td>7-8</td><td><b>Invasão acanhada:</b> um animal assustado entra na base. Matá-lo rende 3 comidas; poupá-lo faz ele ficar, até virar uma criatura no fim do 5º dia</td></tr></table><table class="mec-tab"><tr><th>Noite (1d6)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Acerto de contas:</b> um rival chega exigindo uma luta de um contra um</td></tr><tr><td>3-4</td><td><b>Sobrevivente:</b> alguém muito ferido chega pedindo ajuda. Ou é uma armadilha?</td></tr><tr><td>5-6</td><td><b>Caçadores:</b> três rivais atacam o sacrifício do grupo e vão embora assim que algum sacrifício acontecer</td></tr></table>`)}
     ${this.bloco('Encontros explorando', `<table class="mec-tab"><tr><th>Dia (1d8)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Armadilha:</b> prende o grupo no lugar, e três rivais aparecem para ameaçar</td></tr><tr><td>3-4</td><td><b>Negociação:</b> dois rivais vasculham o local; dá para dividir os recursos, conforme a relação entre as equipes</td></tr><tr><td>5-6</td><td><b>Encontro às escondidas:</b> dois membros de equipes diferentes conversam em segredo</td></tr><tr><td>7-8</td><td><b>Pedágio:</b> um rival forte exige toda a comida e a água, ou luta</td></tr></table><table class="mec-tab"><tr><th>Noite (1d10)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Fogo cruzado:</b> o grupo fica no meio de duas equipes lutando</td></tr><tr><td>3-4</td><td><b>Predador noturno:</b> um animal ataca. Quem falhar em Percepção contra a Furtividade dele fica surpreendido na 1ª rodada</td></tr><tr><td>5-6</td><td><b>Criatura noturna:</b> igual, mas com uma criatura paranormal</td></tr><tr><td>7-8</td><td><b>Confronto antecipado:</b> uma equipe a caminho de caçar outra tromba com o grupo; com um sacrifício presente, há luta até um morrer</td></tr><tr><td>9-10</td><td><b>Armadilha:</b> como a do dia</td></tr></table>`)}
+    ${this.bloco('Batalhas de intenções', `
+      <p>Do <b>Arquivos Secretos 03</b>. Quando a intenção de uma pessoa é enfrentar outra, a Coroa pode criar um duelo entre as duas. Enquanto durar, cada uma causa <b>+1d10</b> de dano do mesmo tipo na rival e reduz <b>à metade</b> qualquer dano que não venha dela. Assim fica difícil alguém interferir.</p>`)}
+    ${this.bloco('Troca de recursos', `
+      <p>Do <b>Arquivos Secretos 03</b>. Um NPC pode vender o que sabe por água, comida ou sucata. Uma <b>informação</b> (um gosto, uma opinião, um comportamento) custa 1 recurso. Um <b>segredo</b> (uma fraqueza, um conflito, um dado de regras) custa 3. O mestre pode exigir um recurso específico.</p>`)}
+    ${this.bloco('Construir de verdade', `
+      <p>Do <b>Arquivos Secretos 03</b>. As melhorias da base são remendos de uma tarde. Para obras completas, uma pessoa leva <b>7 dias</b> por melhoria, gastando todas as ações nisso. Cada pessoa a mais tira 1 dia, até o mínimo de <b>3</b>.</p>`)}
+    ${this.bloco('Jogos do circo', `
+      <p>Do <b>Arquivos Secretos 03</b>, do circo abandonado dos irmãos Davo. Quem fizer mais pontos vence.</p>
+      <p><b>Acerte os Dardos:</b> três testes de Pontaria, somando os pontos. DT 10, 5 pontos; DT 15, 10; DT 20, 15; DT 25, 25; DT 30, 50.</p>
+      <p><b>Máquina de Soco:</b> role seu dano desarmado; cada ponto vale 100. Antes de rolar, escolha como bater e quanto gastar, até o seu limite de PE: <b>descuidado</b>, +2 de dano a cada 2 PV; ou <b>intenso</b>, +2 de dano a cada 2 PE. Com 18 de dano ou mais num soco só, a máquina quebra.</p>
+      <p><b>Foto de recordação:</b> no painel de rostos vazados, recupere 1d4 de PV, PE ou Sanidade. Uma vez por missão, olhar a foto com uma ação padrão dá +1d6 num teste até o fim do dia.</p>`)}
     ${this.bloco('O dia final', `
       <p>A arena vira um Inferno: tudo fica corrompido, os animais viram hordas de criaturas e as presas que cercam o lugar vão se fechando até todos se encontrarem. Falhar num teste de jornada leva direto a uma criatura infernal.</p>
       <p>Com 6 pessoas restantes, todas herdam o último estigma, e qualquer uma pode ser o sacrifício. Depois dele, cada sobrevivente faz um desejo. Cuidado: nada tocado pela Morte volta a ser como era, e um pedido mal explicado pode ser atendido do pior jeito possível.</p>`)}`;
+  },
+
+  // Veículos Operacionais (Arquivos Secretos 03) e as regalias dos pacotes 03, 09 e 11
+  veiculos() {
+    return `<div class="mec-destaque">Regra opcional do Arquivos Secretos 03, para quando o veículo faz parte do combate. Para viajar basta o mestre decidir o tempo, e perseguições usam as regras do Sobrevivendo ao Horror (pp. 90-91).</div>
+    ${this.bloco('Categorias', `
+      <div style="overflow-x:auto"><table class="mec-tab"><tr><th>Categoria</th><th>Exemplo</th><th>Tamanho</th><th>Defesa</th><th>RD</th><th>PV</th><th>Leva</th><th>Regalias</th></tr><tr><td>II</td><td>Carro popular</td><td>Grande</td><td>8 + Agi do motorista</td><td>5</td><td>100</td><td>4 seres e 20 espaços (ou 100 espaços)</td><td>1</td></tr><tr><td>III</td><td>Van reforçada da Ordem</td><td>Grande</td><td>10 + Agi</td><td>10</td><td>150</td><td>5 seres e 30 espaços (ou 130)</td><td>2</td></tr><tr><td>IV</td><td>Trailer ou motorhome</td><td>Enorme</td><td>12 + Agi</td><td>15</td><td>200</td><td>6 seres e 40 espaços (ou 160)</td><td>3</td></tr><tr><td>III</td><td>Moto dos Gaudérios Abutres</td><td>Médio</td><td>14 + Agi</td><td>5</td><td>120</td><td>2 seres e 5 espaços (ou 45)</td><td>Arsenal Secreto e Aprimoramentos de Velocidade</td></tr></table></div>
+      <p class="mec-obs">A categoria disponível depende da maior patente do grupo.</p>`)}
+    ${this.bloco('Velocidade em combate', `
+      <p>No começo da cena, o motorista testa <b>Pilotagem</b>. A DT superada define o deslocamento de manobra até o fim da cena; terreno difícil e sobrecarga podem mudá-lo. Com uma ação completa, dá para testar de novo.</p>
+      <table class="mec-tab"><tr><th>DT</th><th>Deslocamento por rodada</th></tr><tr><td>5</td><td>15m (10q)</td></tr><tr><td>10</td><td>18m (12q)</td></tr><tr><td>15</td><td>21m (14q)</td></tr><tr><td>20</td><td>24m (16q)</td></tr><tr><td>25</td><td>27m (18q)</td></tr><tr><td>30 ou mais</td><td>30m (20q)</td></tr></table>
+      <p class="mec-obs">Fora de manobra, a uns 100 km/h, um veículo faz cerca de 162m por rodada.</p>`)}
+    ${this.bloco('Direção combativa', `
+      <ul class="mec-lista">
+        <li><b>Dirigir</b> gasta uma ação completa por rodada. Dá para gastar só uma ação de movimento passando em Pilotagem (DT 20); falhando, gasta a completa; falhando por 5 ou mais, causa um acidente, a critério do mestre.</li>
+        <li><b>Colidir:</b> Pilotagem contra Reflexos do alvo. Vencendo, ele sofre 1d6 de impacto para cada 1,5m que o veículo andou nesta rodada antes da batida. O veículo segue o caminho e sofre metade desse dano.</li>
+        <li><b>Atirar em movimento:</b> –1d20 em Pontaria de dentro do veículo. Usar a ação mirar para se posicionar para fora tira a penalidade, mas também a cobertura.</li>
+        <li><b>Manobras evasivas:</b> se for treinado em Pilotagem, uma vez por rodada, gaste uma reação quando o veículo em movimento for atacado e some seu bônus de Pilotagem à Defesa dele contra esse ataque.</li>
+      </ul>`)}
+    ${this.bloco('Combustível', `
+      <p>O tanque cheio tem <b>5d6</b>. A cada percurso ou parada, a critério do mestre, role os dados que restam e tire os que derem <b>1</b>. Sem dados, acabou o combustível. Um posto enche o tanque; um galão de gasolina (SaH, p. 41) devolve 2d6.</p>`)}
+    ${this.bloco('Danificando o veículo', `
+      <p>Com metade dos PV, o veículo fica <b>danificado</b>: deslocamento pela metade e sem cobertura para quem está dentro. Também dá para mirar num ponto vital, contra Defesa do veículo +10:</p>
+      <ul class="mec-lista">
+        <li><b>Tanque:</b> só com arma de fogo e se ele estiver à vista. O piloto rola 1d6; se der ímpar, explode num raio de 9m: 12d6 (metade perfuração, metade fogo) e em chamas. Quem está fora pode testar Reflexos (DT 25) para reduzir à metade e evitar a condição.</li>
+        <li><b>Janelas:</b> 2d4 de perfuração no ser mais próximo delas (Reflexos DT 20 reduz à metade).</li>
+        <li><b>Pneu:</b> –1d20 em Pilotagem e –3m de deslocamento, acumulando por pneu.</li>
+        <li><b>Faróis:</b> dirigir no escuro sem eles é como dirigir cego.</li>
+      </ul>
+      <p><b>Dano massivo:</b> se um único ataque tirar metade ou mais dos PV totais, role 1d8. O defeito fica até o conserto.</p>
+      <table class="mec-tab"><tr><th>1d8</th><th>Defeito</th></tr><tr><td>1</td><td><b>Perda total:</b> o carro apaga. Ação padrão e Pilotagem (DT 20) para religar; falhando, não funciona mais</td></tr><tr><td>2</td><td><b>Freio defeituoso:</b> ao frear, Pilotagem (DT 20) ou anda mais metade do deslocamento</td></tr><tr><td>3</td><td><b>Pneu furado</b> (como acima)</td></tr><tr><td>4</td><td><b>Suspensão danificada:</b> perde 2d6 PV por rodada em terreno difícil</td></tr><tr><td>5</td><td><b>Motor superaquecido:</b> ao andar metade do deslocamento ou mais na rodada, role 1d6; ímpar é perda total</td></tr><tr><td>6</td><td><b>Faróis quebrados</b> (como acima)</td></tr><tr><td>7</td><td><b>Tanque furado:</b> ao rolar combustível, um dos dados já conta como 1</td></tr><tr><td>8</td><td><b>Portas danificadas:</b> a cada manobra evasiva, quem está dentro testa Reflexos (DT 20) ou cai do carro: 2d6 de impacto e caído</td></tr></table>`)}
+    ${this.bloco('Consertando', `
+      <p>Cada ação de interlúdio gasta dá direito a um teste de Profissão ligada a consertos:</p>
+      <table class="mec-tab"><tr><th>DT</th><th>Resultado</th></tr><tr><td>10</td><td>Recupera 20 PV</td></tr><tr><td>15</td><td>Metade dos PV totais e tira 1 defeito</td></tr><tr><td>20</td><td>Metade dos PV totais e tira 3 defeitos</td></tr><tr><td>25</td><td>Metade dos PV totais e tira todos os defeitos</td></tr><tr><td>30</td><td>Todos os PV e todos os defeitos</td></tr></table>`)}
+    ${this.bloco('Regalias para veículos', `
+      <p>Do <b>Arquivos Secretos 03</b>. A categoria do veículo diz quantas o grupo escolhe.</p>
+      <ul class="mec-lista">
+        <li><b>Arsenal Secreto:</b> até três vezes por missão, alguém vai ao veículo e pega um item (arma, proteção, equipamento ou amaldiçoado) da patente que pode acessar, como se já estivesse guardado ali. Não ocupa carga do veículo.</li>
+        <li><b>Aprimoramentos de Velocidade:</b> +5 em Pilotagem em viagens, perseguições e para definir o deslocamento de manobra.</li>
+        <li><b>Bancos Reclináveis:</b> dormir no veículo vale como descanso confortável, em vez de precário.</li>
+        <li><b>Estação de Trabalho:</b> escolha uma perícia (menos Luta, Pilotagem e Pontaria): +2 nela dentro do veículo.</li>
+        <li><b>Janelas Blindadas:</b> +5 na RD do veículo. Quem está dentro tem cobertura total, mesmo com o veículo danificado, se ele estiver todo fechado.</li>
+        <li><b>Lataria Reforçada:</b> +5 na Defesa do veículo. Pode pegar duas vezes.</li>
+        <li><b>Para-choques Letais:</b> atropelar causa 2d6 por 1,5m percorrido, e a DT para desviar sobe +5. Ao instalar, dá para trocar o dano para corte ou perfuração.</li>
+        <li><b>Quadro de Investigação:</b> +5 para revisar o caso num interlúdio.</li>
+        <li><b>Tração nas Quatro Rodas:</b> ignora a penalidade de terreno difícil.</li>
+      </ul>
+      <p>Do <b>Arquivos Secretos 09</b>.</p>
+      <ul class="mec-lista">
+        <li><b>Central de Drones:</b> controles, carregadores e compartimentos de lançamento. Quem está dentro do veículo recebe +5 em Tecnologia para operar drones. Uma vez por rodada, guardar ou pegar um drone na central é ação livre.</li>
+        <li><b>Estação de Armas:</b> um suporte no teto ou na lateral para uma arma de fogo de duas mãos. Um passageiro a opera com a própria Pontaria, sem a penalidade por atirar de um veículo em movimento, mas fica sem a cobertura do veículo. Arma e munição são requisitadas à parte e ficam na carga do veículo.</li>
+        <li><b>Lançadores de Fumaça:</b> uma vez por cena, um tripulante gasta uma ação de movimento para cobrir os arredores do veículo de fumaça, com os efeitos de uma granada de fumaça (OPRPG, p. 64).</li>
+      </ul>
+      <p>Do <b>Arquivos Secretos 11</b>. As marcadas como <b>menor</b> valem um terço: escolha três para completar uma regalia inteira.</p>
+      <ul class="mec-lista">
+        <li><b>Computador de Bordo:</b> funciona como notebook e GPS. Com internet, +2 em testes para conseguir informações. Relaxar com ele num interlúdio recupera 1 de Sanidade a mais. Com internet ou satélite, permite navegar usando Tecnologia.</li>
+        <li><b>Carrinho Lateral:</b> o side-car. A moto passa a levar mais um ser Médio ou 10 espaços de itens.</li>
+        <li><b>Painéis Solares Avançados:</b> recarregam baterias e outros componentes. O carro não tem mais problemas elétricos ou eletrônicos e, se for elétrico, a autonomia dobra.</li>
+        <li><b>Airbag (menor):</b> para o motorista e o passageiro da frente. Pegue de novo para cobrir todos os outros assentos.</li>
+        <li><b>Ar-condicionado (menor):</b> controla a temperatura dentro do veículo.</li>
+        <li><b>Carregador de aparelhos (menor):</b> recarrega celulares e outros eletrônicos no painel.</li>
+        <li><b>Estepe (menor):</b> um pneu reserva. Pegue de novo para ter mais um, até 3 extras.</li>
+        <li><b>Extintor (menor):</b> um extintor para apagar incêndios. Pegue de novo para ter mais um, até 3 extras.</li>
+        <li><b>GPS (menor):</b> permite navegar usando Tecnologia.</li>
+        <li><b>Sensores e câmeras (menor):</b> +2 em Pilotagem.</li>
+        <li><b>Travas elétricas e alarme (menor):</b> controlados pela chave; o alarme se ouve em alcance extremo.</li>
+      </ul>`)}`;
+  },
+
+  // Tabela para criar ameaças (Arquivos Secretos 03, Inquérito Mensal)
+  criarAmeacas() {
+    const L = `10|1d20+5|6|15|14|1d20+5|1d20|1d20|13|1d6
+20|2d20+5|12|35|16|2d20+5|1d20|1d20|14|2d6
+40|2d20+10|17|70|19|2d20+5|1d20+5|1d20|15|2d8
+60|3d20+10|26|105|21|3d20+10|2d20+5|2d20|19|3d6
+80|3d20+10|32|140|23|3d20+10|2d20+5|2d20|20|3d8
+100|3d20+15|38|200|25|3d20+10|2d20+5|2d20|21|4d6
+120|3d20+15|62|240|28|4d20+10|3d20+10|2d20+5|23|4d6
+140|4d20+15|69|280|31|4d20+10|3d20+10|2d20+5|24|4d8
+160|4d20+20|77|320|34|4d20+10|3d20+10|2d20+5|25|4d8
+180|4d20+20|104|360|36|4d20+15|3d20+15|2d20+10|28|6d6
+200|4d20+25|113|400|38|4d20+15|3d20+15|2d20+10|29|6d6
+220|5d20+25|122|550|40|4d20+15|3d20+15|2d20+10|30|7d6
+240|5d20+30|131|600|42|4d20+20|4d20+15|3d20+10|31|6d8
+260|5d20+30|140|650|44|4d20+20|4d20+15|3d20+10|37|8d6
+280|5d20+30|150|700|46|5d20+20|4d20+15|3d20+10|38|8d6
+300|5d20+35|159|750|48|5d20+25|4d20+20|3d20+15|39|7d8
+320|5d20+35|192|800|50|5d20+25|5d20+20|4d20+15|40|9d6
+340|5d20+35|202|1020|53|5d20+25|5d20+20|4d20+15|41|10d6
+360|5d20+40|212|1080|56|5d20+30|5d20+25|4d20+20|42|8d8
+380|5d20+40|223|1140|58|5d20+30|5d20+25|5d20+20|43|9d8
+400|5d20+45|233|1200|60|5d20+35|5d20+30|5d20+25|44|10d8`.split('\n').map(l => l.split('|'));
+    const pat = { 10: 'Recruta', 60: 'Operador', 120: 'Agente Especial', 180: 'Oficial de Operações', 320: 'Agente de Elite' };
+    return `<div class="mec-destaque">Valores médios por VD, do Arquivos Secretos 03. São um ponto de partida: mude à vontade para surpreender os jogadores.</div>
+    ${this.bloco('Valores médios para criaturas', `
+      <div style="overflow-x:auto"><table class="mec-tab" style="white-space:nowrap"><tr>${['VD', 'Ataque', 'Dano por rodada', 'PV', 'Defesa', 'Resistência forte', 'Média', 'Fraca', 'DT', 'Presença'].map(h => `<th>${h}</th>`).join('')}</tr>
+        ${L.map(l => (pat[l[0]] ? `<tr><td colspan="10"><b>${pat[l[0]]}</b></td></tr>` : '') + `<tr>${l.map((c, i) => `<td>${i ? c : `<b>${c}</b>`}</td>`).join('')}</tr>`).join('')}</table></div>
+      <p class="mec-obs">As resistências são os testes de Fortitude, Reflexos e Vontade: escolha qual é a forte, a média e a fraca.</p>`)}
+    ${this.bloco('Como usar', `
+      <ul class="mec-lista">
+        <li><b>Pessoas e animais (Realidade)</b> usam os valores de pelo menos duas linhas abaixo. Um policial de VD 100, por exemplo, fica com os números de VD 60.</li>
+        <li><b>Dano:</b> monte dados que deem, em média, o valor da tabela. 26 de dano é mais ou menos 4d8+8.</li>
+        <li><b>Quantas habilidades dar:</b> VD 10 a 30, até 2; VD 60 a 100, até 4; VD 120 a 160, até 6; VD 180 a 300, até 8; VD 320 a 400, até 10.</li>
+        <li>Para montar a ficha, use Homebrew → Ameaças.</li>
+      </ul>`)}`;
   },
 
   opcionais() {
@@ -126,26 +244,27 @@ const Mecanicas = {
       </ul>`)}
     ${this.bloco('Aliados em perigo', `
       <p>Do <b>Arquivos Secretos 02</b>, para a regra de aliados (OPRPG, p. 170). Eles continuam sem PV e PE, mas podem se ferir. Quando a habilidade de um aliado for usada numa situação de risco, como combate, perseguição ou furtividade, quem a usou rola <b>1d6</b>: par, nada sério; ímpar, ele se fere. Ferido <b>duas vezes na mesma cena</b>, o aliado morre.</p>`)}
-    ${this.bloco('Regalias para veículos', `
-      <p>Do <b>Arquivos Secretos 09</b>, para mesas que usam a regra opcional de Veículos Operacionais (AS #03, p. 125).</p>
+    ${this.bloco('Regras da paixão', `
+      <p>Do <b>Arquivos Secretos 03</b>. Num interlúdio, ao dormir, personagens que quiserem podem passar a noite juntos e criar um laço de intimidade forte. Todos ficam <b>apaixonados</b> e recebem <b>1d8 PV e 1d8 PE</b>, atuais e máximos. O bônus só vale uma vez por personagem, mas dá para se apaixonar por mais de uma pessoa.</p>
+      <p>Anote esse valor separado: se uma das pessoas morrer, a outra o perde para sempre, junto com a condição.</p>
       <ul class="mec-lista">
-        <li><b>Central de Drones:</b> controles, carregadores e compartimentos de lançamento. Quem está dentro do veículo recebe +5 em Tecnologia para operar drones. Uma vez por rodada, guardar ou pegar um drone na central é ação livre.</li>
-        <li><b>Estação de Armas:</b> um suporte no teto ou na lateral para uma arma de fogo de duas mãos. Um passageiro a opera com a própria Pontaria, sem a penalidade por atirar de um veículo em movimento, mas fica sem a cobertura do veículo. Arma e munição são requisitadas à parte e ficam na carga do veículo.</li>
-        <li><b>Lançadores de Fumaça:</b> uma vez por cena, um tripulante gasta uma ação de movimento para cobrir os arredores do veículo de fumaça, com os efeitos de uma granada de fumaça (OPRPG, p. 64).</li>
+        <li><b>Apaixonado:</b> sofre, em todos os testes contra a pessoa amada, uma penalidade igual à soma dos PV e PE que ganhou com ela.</li>
+        <li><b>Trêmulo:</b> –1d20 em testes de Força e Vigor por 3 rodadas.</li>
       </ul>
-      <p>Do <b>Arquivos Secretos 11</b>. As marcadas como <b>menor</b> valem um terço: escolha três para completar uma regalia inteira.</p>
+      <p class="mec-obs">Assunto sensível: combine antes com a mesa toda, trate com respeito e pare para conversar se alguém ficar desconfortável.</p>`)}
+    ${this.bloco('Animais treinados', `
+      <p>Do <b>Arquivos Secretos 03</b>. Só leve para missões um bicho adestrado para isso. Os que vêm de uma habilidade já contam como treinados; os outros precisam de uma folga da Ordem (SaH, p. 94) dedicada a eles. Passando ou não nos testes de relacionamento, o animal sai treinado.</p>
+      <p><b>Como aliado</b> (OPRPG, p. 170), com uma destas opções ou outras parecidas:</p>
       <ul class="mec-lista">
-        <li><b>Computador de Bordo:</b> funciona como notebook e GPS. Com internet, +2 em testes para conseguir informações. Relaxar com ele num interlúdio recupera 1 de Sanidade a mais. Com internet ou satélite, permite navegar usando Tecnologia.</li>
-        <li><b>Carrinho Lateral:</b> o side-car. A moto passa a levar mais um ser Médio ou 10 espaços de itens.</li>
-        <li><b>Painéis Solares Avançados:</b> recarregam baterias e outros componentes. O carro não tem mais problemas elétricos ou eletrônicos e, se for elétrico, a autonomia dobra.</li>
-        <li><b>Airbag (menor):</b> para o motorista e o passageiro da frente. Pegue de novo para cobrir todos os outros assentos.</li>
-        <li><b>Ar-condicionado (menor):</b> controla a temperatura dentro do veículo.</li>
-        <li><b>Carregador de aparelhos (menor):</b> recarrega celulares e outros eletrônicos no painel.</li>
-        <li><b>Estepe (menor):</b> um pneu reserva. Pegue de novo para ter mais um, até 3 extras.</li>
-        <li><b>Extintor (menor):</b> um extintor para apagar incêndios. Pegue de novo para ter mais um, até 3 extras.</li>
-        <li><b>GPS (menor):</b> permite navegar usando Tecnologia.</li>
-        <li><b>Sensores e câmeras (menor):</b> +2 em Pilotagem.</li>
-        <li><b>Travas elétricas e alarme (menor):</b> controlados pela chave; o alarme se ouve em alcance extremo.</li>
+        <li><b>Corvo:</b> +2 em Percepção e Sobrevivência. Ao causar dano, gaste 1 PE para deixar o alvo ofuscado por 1 rodada, ou cego se foi um crítico.</li>
+        <li><b>Gato:</b> +2 em Percepção e Reflexos. No escuro, menos o paranormal, gaste 1 PE para ter visão na penumbra até o fim da cena.</li>
+        <li><b>Serpente:</b> +2 em Enganação e Intimidação. Ao causar dano, gaste 1 PE para o alvo também perder 1d12 PV por veneno.</li>
+      </ul>
+      <p><b>Como ficha própria</b>, controlada pelo dono e aprovada pelo mestre. O VD acompanha o NEX do agente: até 10%, VD 10; 15%, VD 20; 20%, VD 40; e mais 20 a cada 5% de NEX, até VD 360 em 99%. Use os números da aba <b>Criar Ameaças</b> direto nesse VD, sem descer linhas.</p>
+      <ul class="mec-lista">
+        <li>Animais não são afetados por presença perturbadora: sentem o perigo e querem fugir, mas não enlouquecem.</li>
+        <li>Ele recupera PV como um personagem. Em interlúdios, o NEX dele é o VD dividido por 4: com VD 100, NEX 25%, recupera 5 PV em descanso normal.</li>
+        <li>Assim ele faz mais diferença, mas também corre mais risco, principalmente no começo.</li>
       </ul>`)}
     ${this.bloco('Limite de Dados', `
       <p>Regra opcional do <b>Arquivos Secretos 11</b>, criada pela comunidade (não oficial e não canônica). Nenhum teste rola mais de <b>5d20</b>, mesmo com atributo e bônus maiores que isso.</p>

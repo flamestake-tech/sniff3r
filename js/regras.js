@@ -104,6 +104,8 @@ function bonusMaximos(a, passo) {
   const soma = (k, v, nome) => { if (v) { b[k] += v; b.fontes.push(nome); } };
   if (tem('sangue de ferro')) soma('pv', 2 * p, 'Sangue de Ferro');
   if (tem('potencial aprimorado')) soma('pe', p, 'Potencial Aprimorado');
+  // Vitalidade Sofrida (Arquivos Secretos 03): PV 24 + 6 por nível e Sanidade 11 + 2 por nível, no lugar de 20 + 4 e 12 + 3
+  if (tem('vitalidade sofrida') && p) { soma('pv', 2 * p + 2, 'Vitalidade Sofrida'); b.san -= p; }
   if (tem('casca grossa')) soma('pv', p, 'Casca Grossa');
   if (tem('vitalidade reforcada')) soma('pv', p, 'Vitalidade Reforçada');
   if (tem('calejado') || orig.includes('desgarrado')) soma('pv', p, 'Calejado');

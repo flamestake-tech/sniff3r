@@ -115,7 +115,7 @@ function ataquesDoAgente(a) {
     let dano = String(i.dano || '1d4').split('/')[0];
     if (ef.dado) dano = dano.replace(/^(\d*)d(\d+)/, (_, n, f) => ((n === '' ? 1 : +n) + ef.dado) + 'd' + f);
     const cc = i.tipo === 'Corpo a Corpo';
-    return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, dano, critico: i.criticoFixo ? num(i.critico || 20) : Math.max(2, num(i.critico || 20) - ef.crit), criticoFixo: !!i.criticoFixo, mult: (i.mult || 2) + ef.mult, extras: clone(i.extras || []).concat(ef.extras), atkBonus: ef.atk + num(i.atkBonus), danoTabela: i.danoTabela, danoBonus: ef.dano, tipoDano: i.tipoDano, alcance: i.alcance, pericia: cc ? 'luta' : 'pontaria', attrDano: cc ? 'for' : '', desc: i.desc, doInventario: true };
+    return { id: 'inv-' + i.id, invId: i.id, nome: i.nome, dano, critico: i.criticoFixo ? num(i.critico || 20) : Math.max(2, num(i.critico || 20) - ef.crit), criticoFixo: !!i.criticoFixo, mult: (i.mult || 2) + ef.mult, extras: clone(i.extras || []).concat(ef.extras), atkBonus: ef.atk + num(i.atkBonus), danoTabela: i.danoTabela, danoBonus: ef.dano, tipoDano: i.tipoDano, alcance: i.alcance, pericia: i.periciaAtk || (cc ? 'luta' : 'pontaria'), attrDano: i.attrDanoItem || (cc ? 'for' : ''), desc: i.desc, doInventario: true };
   });
   return [...doInv, ...(a.ataques || [])];
 }
