@@ -1235,3 +1235,17 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 .comp-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .comp-lista button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; }
 .comp-lista svg { width: 22px; height: 22px; }
+
+/* Cards de agente no tamanho do C.R.I.S.: mais altos, foto e letra maiores, menos esticados */
+.card-agente { height: 115px; }
+.card-agente .ca-img { width: 115px; height: 115px; }
+.card-agente .ca-info { padding: 8px 7px 6px 12px; }
+.ca-nome { font-size: 20px; margin-top: 7px; line-height: 1.25; }
+.ca-classe { font-size: 13px; font-weight: 400; margin-top: 3px; }
+.ca-data { font-size: 10px; margin-top: 6px; }
+.ca-acoes .btn { font-size: 11px; padding: 4px 6px; }
+.card-agente.ca-dacamp { height: auto; min-height: 115px; }
+.card-agente.ca-dacamp .ca-img { height: auto; min-height: 115px; }
+@media (min-width: 1001px) { .cards, .camp-cards-ag { gap: 36px clamp(24px, 4.6vw, 61px); } }
+@media (max-width: 1000px) { .cards, .camp-cards-ag { gap: 20px; } }
+@media (min-width: 1001px) { .camp-cards-ag { gap: 28px; } }
