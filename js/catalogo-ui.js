@@ -38,8 +38,8 @@ const Catalogo = {
     return `<div class="rit-top"><div class="rit-info"><span class="rit-tag" style="background:${r.elemento === 'Sangue' ? '#d9534f' : cor};color:${claro ? '#000' : '#fff'}">${esc([r.elemento, ...(r.elementos2 || [])].filter(Boolean).join(' / ').toUpperCase())} ${r.circulo || ''}</span>
       ${L('Execução', r.execucao)}${L('Alcance', r.alcance)}${L('Alvo', r.alvo)}${L('Duração', r.duracao)}${L('Resistência', r.resistencia)}${r.dano ? `<div class="rl"><span>Rolagem:</span> ${esc(r.dano)}</div>` : ''}</div>${src ? `<div class="rit-img simb">${img}</div>` : ''}</div>
       <div class="rit-txt">${r.desc || ''}</div>
-      ${r.discente ? `<div class="rit-txt"><span class="rlab">Discente (+${num(r.peDiscente) || 2} PE):</span> ${r.discente}</div>` : ''}
-      ${r.verdadeiro ? `<div class="rit-txt"><span class="rlab">Verdadeiro (+${num(r.peVerdadeiro) || 3} PE):</span> ${r.verdadeiro}</div>` : ''}`;
+      ${r.discente ? `<div class="rit-txt"><span class="rlab">Discente (+${num(r.peDiscente) || (r.peExato ? 0 : 2)} PE):</span> ${r.discente}</div>` : ''}
+      ${r.verdadeiro ? `<div class="rit-txt"><span class="rlab">Verdadeiro (+${num(r.peVerdadeiro) || (r.peExato ? 0 : 3)} PE):</span> ${r.verdadeiro}</div>` : ''}`;
   },
   // Tarjinha com a cor e o nome do elemento
   tagElem(el) {

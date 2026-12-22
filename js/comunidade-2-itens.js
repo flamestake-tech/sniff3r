@@ -2,7 +2,7 @@
 // Parte 2: poderes paranormais, armas, equipamentos, venenos, maldições e itens amaldiçoados.
 // Ficaram de fora: o que só funciona com regras do suplemento que não estão no site (Compreender as Simbologias,
 // Dilatação Evolutiva, Bracelete do Convocador), o que já é oficial (Lança-Granadas, Pistola de Dardos),
-// os entorpecentes com regra de vício e a Lembrança do Enforcado.
+// a regra de vícios, os itens de categoria V e a Lembrança do Enforcado.
 (function () {
   const S = 'Sangue', K = 'Conhecimento', G = 'Energia', M = 'Morte', X = 'Medo';
 
@@ -164,14 +164,12 @@
     ['Ninho de Abelhas', DI, D, '1d6+2d6', 18, 2, 'Perfuração e fogo', 'Médio', 'II', 10, 'Flechas', 'Dispara flechas em chamas em até 10 alvos com um só teste: 1d6 de perfuração + 2d6 de fogo, +1d6 cada vez que repetir um alvo. Preparar gasta uma ação completa e um pacote de flechas.' + TOR],
     ['Arpão de Barco', FO, D, '4d8', 19, 2, 'Perfuração', 'Longo', 'II', 10, '', 'Atira piques presos a uma corda: o alvo é puxado 18m por rodada. Recarregar é ação de movimento.' + TOR],
     ['Canhão', FO, D, '5d12', 20, 3, 'Impacto', 'Longo', 'II', 10, 'Bola de Canhão', 'Todos em alcance curto do alvo sofrem metade do dano (Reflexos contra o resultado –10 reduz à metade). Carregar gasta 1 rodada.' + TOR],
-    ['Lança-Mísseis', FO, D, '5d20', 20, 2, 'Fogo', '900m', 'IV', 100, 'Míssil', 'Categoria V no suplemento, que nada reduz: só para Mestres de Operações. O ataque é sempre 40, ou o seu Pontaria ou Tecnologia com –2d20, e chega em 1 rodada. Quem está em alcance curto do alvo sofre tudo, e em alcance longo, metade (Fortitude contra o ataque reduz à metade; falhar por 10 é crítico e empurra 3m a cada 10 de dano). Montar leva 10 minutos; recarregar, 1d4 rodadas.' + TOR],
     ['Morteiro', FO, D, '6d12', 20, 3, 'Fogo e impacto', 'Extremo', 'III', 20, 'Foguete', 'Metade do dano é fogo e metade é impacto. Atinge um cone de 18m ou um círculo de 6m de raio (um teste contra cada Defesa). Recarregar é ação completa.' + TOR],
     ['Torreta', FO, D, '3d12', 18, 3, 'Balístico', 'Extremo', 'IV', 20, 'Balas Longas', 'Age sozinha, com ataque 3d20+20 numa linha de 9m. Operada por alguém (Pontaria –2d20), foca num ser e causa o dobro. Montar leva 1 minuto; recarregar gasta uma ação completa e um pacote por ataque. Automática.' + TOR],
   ]);
   const mun = (nome, categoria, espacos, qtd, desc) => MUNICOES.push({ tipoItem: 'municao', fonte: COM2, nome, categoria, espacos, qtd, desc });
   mun('Dardos (munição)', 'I', 1, 10, 'Pacote com 10 dardos para zarabatana ou pistola de dardos. Aceita veneno: uma porção serve para 2.');
   mun('Bola de Canhão', '0', 2, 1, 'Uma esfera de aço, já com a pólvora.');
-  mun('Míssil', 'III', 5, 1, 'Um projétil enorme, comprado um a um.');
 
   // ---------- Equipamentos gerais: [nome, categoria, espaços, desc] ----------
   const META = ' Ocupa meio espaço de vestimenta.';
@@ -185,6 +183,14 @@
     ['Antena Parabólica', 'I', 2, 'Empunhada, faz rituais de Energia de 1 ser atingirem um cone de 3m. Também dobra o alcance de um efeito de vibração ligado a ela.'],
     ['Apito', '0', .5, 'Com dois ou mais aliados, uma vez por missão, use uma habilidade de aliado com o custo de PE reduzido pela sua Presença.'],
     ['Bebida Cafeinada', 'I', 1, 'Pacote com 6 doses (ação de movimento): 1 PE temporário e +5 contra sono, uma vez por cena, mas deixa enjoado até o fim dela (Fortitude DT 15). A versão forte (categoria II, 2 espaços, DT 20) dá 2 PE.'],
+    ['Bebida Alcoólica Fraca', '0', 2, 'Garrafa de 1 litro, 10 doses (ação de movimento). Teste Fortitude (DT 15): passando, você tem o lado bom; por 5 ou mais, sem o ruim; falhando, só o ruim. Dura a cena. <b>Bom:</b> +1d20 em Diplomacia, Enganação e Reflexos. <b>Ruim:</b> –1d20 em Fortitude, Vontade e testes com penalidade de carga.'],
+    ['Bebida Alcoólica Mediana', 'I', 2, 'Como a fraca, com DT 20. <b>Bom:</b> também +5 contra frio extremo e RD mental 5. <b>Ruim:</b> também lento.'],
+    ['Bebida Alcoólica Forte', 'II', 2, 'Como a fraca, com DT 25 (20 se for bebida ao longo de 10 minutos). <b>Bom:</b> +2d20 em Diplomacia, Enganação e Reflexos, +10 contra frio extremo e RD mental 10. <b>Ruim:</b> –2d20 em Fortitude, Vontade e testes com penalidade de carga, –5 contra calor extremo, desprevenido e lento.'],
+    ['Bebida Alcoólica Extremamente Forte', 'III', 2, 'Como a forte, com DT 30. <b>Bom:</b> também RD 5, que não soma com a mental. <b>Ruim:</b> também confuso na cena.'],
+    ['Comprimidos Alucinógenos', 'I', .5, 'Conjunto com 10; um conjunto por pessoa em cada missão. Ação de movimento e Fortitude (DT 25): passando, você tem o lado bom; por 5 ou mais, sem o ruim; falhando, só o ruim. Repetir na cena e falhar por 10 deixa morrendo. Dura 2d10 minutos. <b>Bom:</b> +2d20 em testes mentais de lembrar ou ter ideias, +5 contra efeitos mentais paranormais e RD mental 20. <b>Ruim:</b> –2d20 em Presença e pasmo; depois, esmorecido e lento até o fim do dia.'],
+    ['Comprimidos Depressores', 'I', .5, 'Mesmo uso dos alucinógenos (DT 25). Dura a cena. <b>Bom:</b> RD 5, +1d20 em Fortitude (menos contra doenças, venenos e outras substâncias) e +5 em Medicina feita em você. <b>Ruim:</b> lento e inconsciente; se acordarem você, teste Fortitude a cada turno (+1 na DT por sucesso) para não apagar de novo.'],
+    ['Comprimidos Estimulantes', 'I', .5, 'Mesmo uso dos alucinógenos (DT 25). Dura a cena. <b>Bom:</b> +1d20 em testes e +2 no limite de PE. <b>Ruim:</b> depois, esmorecido e exausto até o fim do dia. A partir do segundo no dia, também alquebrado durante a cena.'],
+    ['Fumos', 'II', .5, 'Conjunto com 10 usos, de 1d4 minutos cada (Fortitude DT 25). <b>Bom:</b> recupera 1d4 de Sanidade. <b>Ruim:</b> –1 para segurar o fôlego até o fim da missão (cumulativo); chegando a –5, –1 fica para sempre.'],
     ['Boleadeira', '0', 1, 'Com uma ação completa, ande metade do deslocamento e lance num ser até Grande que tenha pés (Reflexos DT Agi evita): bípedes caem, quadrúpedes ficam enredados. Soltar-se: ação de movimento e Atletismo DT 25.'],
     ['Capacete Esportivo', '0', 2, 'Dá +1 na Defesa e 10% de chance de ignorar críticos e golpes na cabeça.'],
     ['Estimulante Máximo', 'III', 1, 'Até o fim da cena: +1 em Agilidade, Força e Vigor (sem PV nem PE), 20 PV temporários e imunidade a fadiga. Depois, você perde 1d4 PV permanentes e 1d10 anos de vida e fica machucado até o fim da missão.'],
@@ -404,7 +410,6 @@
   am(M, [
     ['Ampulheta da Transgressão', 'II', 1, 'Ao ser atingido por um efeito paranormal, gaste a ação especial defensiva para mandá-lo a outra versão sua. Até o fim da missão, role 1d4 no começo de cada cena: com 4, ele volta. Recarrega com areia negra de praia em erupção.'],
     ['Anel de Amplinius', 'II', .5, 'Quem o veste recebe o descanso de quem dormiu com ele (menos PV). Também guarda até 5 PE para a próxima rodada, fora do limite; nesse dia, você fica exausto por 1 rodada depois de cada combate.'],
-    ['Arma Branca', 'IV', 3, 'Fuzil de precisão da Segunda Guerra. Cada acerto num ser que está na mira dá +1d20 no ataque na cena, e um 20 natural conta como dano massivo. Categoria V no suplemento.' + UNI],
     ['Besouro no Besouro', 'II', .5, 'Engula (ação de movimento) para virar uma nuvem de insetos: incorpóreo, de Minúsculo a Enorme, com neblina em quem dividir o espaço. 1 PE por turno para manter.'],
     ['Centelha Perpétua', 'III', .5, 'Todos em alcance médio sofrem –2 em resistência e não conseguem produzir luz.' + UNI + ANEIS],
     ['Coldre de Acúmulo Temporal', 'II', 1, 'Saque uma arma de fogo leve como ação livre. O primeiro tiro soma efeitos pelo tempo guardada. Até 3 cenas: +2d12 e +2 na margem de ameaça. Até 1 dia: um segundo tiro a até 3m do alvo. Até 1 mês: +5 no ataque e dano de Morte. Até 1 ano: ignora RD e imunidade. Mais: mata se chegar a 0 PV; senão, Fortitude (DT 20 + metade do dano) ou morrendo.'],
@@ -422,7 +427,6 @@
     ['Hepta Corona', 'I', 1, 'Coroa com sete encaixes; cada gema diferente de Consciência do Caos libera uma direção. Com uma ação padrão e 3 PE, todos em alcance médio só se movem nela até o próximo turno (Vontade DT Pre evita): esquerda, direita, na sua direção, para longe, para cima, para baixo ou "para o futuro" (cada um ganha uma ação de movimento e decide em segredo aonde vai). Você nunca a tira por vontade própria (convencer: DT 10, +5 por gema).'],
     ['Lodo Moldável', 'II', 2, 'Com uma ação completa e Artes (DT 15, +10 por categoria), vira um objeto de até 2 espaços até o fim da cena, nem paranormal nem complexo.'],
     ['Lodochete', 'II', 1, 'Guarda até 20 espaços, até seres (Minúsculo 2, Pequeno 5, Médio 10, Grande 20). Tirar um item, ou cada rodada de um ser lá dentro, causa 1d10 de Morte.'],
-    ['Mantilha de Asfódelo', 'IV', 1, '+5 em Furtividade e Intimidação. Tocando um cadáver, você ouve os lamentos dele. Sem luz, fica escondido em toda rodada sem ação hostil, mas sofre 2d10 mental. Ao ser atacado, envelheça 1d4 anos e gaste a ação especial defensiva para anular o golpe: fatigado na cena e descanso uma categoria pior na missão. Categoria V no suplemento.'],
     ['Máscara da Perdição', 'II', 1, 'RD 10 contra Morte, mas vulnerável a Energia. Uma vez por rodada, com uma ação padrão e 3 de Sanidade, avance em linha reta: 2d6 de Morte, +1d6 por Vigor, em quem estiver no caminho (Reflexos DT Vig evita). Enlouquecer com ela transforma você em esqueleto de lodo, ou carniçal preto da morte com NEX 50%.'],
     ['Medida Temporal', 'II', 1, 'Com uma ação padrão e 3 PE, meça há quanto tempo algo existe, quanto ainda dura ou quanto uma ação vai levar.'],
     ['Metrônomo Introspectivo', 'IV', 1, 'Num interlúdio, dá uma ação a mais a cada presente. Em combate, reduz em 1 rodada efeitos medidos em rodadas (mínimo 1). A cada uso, role 1d4: com 4, ele some no tempo.'],
@@ -453,7 +457,6 @@
     ['Selo Eterno', '—', .5, 'A aliança de quem viu o cônjuge morrer para o paranormal; não dá para pedir. Primeiro, dá +5 contra um efeito paranormal. Depois, vira um aliado: a cada cena, Vontade (DT Pre do cônjuge) para receber +2 contra o paranormal e RD 10 do elemento que o matou, ou perder 2d8 de Sanidade. Uma vez por cena, repete sem PE um ritual de até 2º círculo desse elemento.'],
     ['Sombra do Medo', 'IV', 1, 'Espada com –10 no ataque (–5 se expert em Luta; menos 5 se foi sua arma principal em outra missão). Se seres a até 3m perderem 20 de Sanidade numa rodada, ela se transforma até o fim da cena: 4d8/4d10 de Medo, 19/x3, e pessoas sofrem mais 50% do dano como mental.'],
     ['Turíbulo Ominoso', 'IV', 3, 'Incensário com dez pragas, num raio de 15m, +15m por rodada. Ação completa e 3 PE por face, e 3 PE por rodada para manter. Quem não é expert em Religião sorteia com 1d10.<br><b>1</b> água vira sangue (submersos cegos, –10 para o fôlego). <b>2</b> rãs: terreno difícil, neve e condição terrível para conjurar. <b>3</b> piolhos: Vontade DT Pre ou uma ação de movimento coçando. <b>4</b> moscas: neblina e 2d6 químico (Fortitude evita). <b>5</b> animais morrem (Fortitude). <b>6</b> pele inchada: vulnerável a dano na cena (Fortitude). <b>7</b> meteoros: 4d6 de perfuração, 2d6 de fogo e em chamas (Reflexos reduz e evita). <b>8</b> gafanhotos: 2d12 de perfuração. <b>9</b> escuridão total. <b>10</b> primogênitos asfixiam.' + UNI],
-    ['Véu de Medo', 'IV', 2, '+10 em Ocultismo, +1 em Presença, +5 na Defesa e nas DTs, e imune a efeitos paranormais (vencer seu Ocultismo com Vontade fura a imunidade). Todos em alcance médio ficam ofuscados na primeira cena. Não aceita melhorias. Categoria V no suplemento.'],
   ]);
   const multi = (a, b) => ` Causa o Preço da Maldição de ${a} e de ${b}.`;
   am('Varia', [
@@ -479,7 +482,6 @@
     'Geometria Inconcebível': w(SI, AR, L, '1d6', 20, 2, 'Perda de PV', 'Curto'),
     'Esfera da Espiral Eterna': w(T, AR, L, '1d6', 19, 2, 'Impacto', 'Médio'),
     'Retalhos do Triunfo': w(T, AR, L, '1d6', 18, 2, G, 'Curto'),
-    'Arma Branca': w(T, FO, D, '2d10', 19, 3, 'Balístico', 'Longo', { municao: 'Balas Longas' }),
     'Disparador de Brumas': w(T, FO, D, '2d10', 19, 3, 'Balístico', 'Longo'),
     'Dissolvedora': w(T, CC, U, '1d6', 20, 2, 'Corte, impacto ou perfuração'),
     'Shirikens': w(T, AR, L, '1d12', 19, 1, M, 'Curto'),
