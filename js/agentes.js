@@ -242,6 +242,8 @@ const Agentes = {
           <p style="margin-top:10px"><b>Treinamento Especial.</b> ${esc(I.treino)}</p></div>
         <div class="cb-black"><h3>TRILHAS DE SOBREVIVENTE</h3>${Object.entries(I.trilhas).map(([n, d]) =>
           `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`).join('')}</div>
+        ${I.trilhasCom ? `<details class="cb-black cb-comu"><summary>CONTEÚDO DA COMUNIDADE <small>não oficial, feito por fãs</small></summary><h3>TRILHAS</h3>${Object.entries(I.trilhasCom).map(([n, d]) =>
+          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`).join('')}</details>` : ''}
         </div><button class="btn" data-c="${k}">${st.classe === k ? 'Escolhida' : 'Escolher'}</button></div>`;
     };
     c.innerHTML = `<div class="cria-txt" style="max-width:840px"><p>Sua classe indica o treinamento que você recebeu na Ordem para enfrentar os perigos do Outro Lado.<br>Em termos de jogo, é a sua característica mais importante, pois define o que você faz e qual é o seu papel no grupo de investigadores.</p><p style="font-size:11px;font-weight:700">Perícias concedidas serão adicionadas automaticamente. Perícias opcionais podem ser adicionadas ao agente após sua criação.</p><p>Como uma alternativa, você pode não escolher uma classe e começar como uma pessoa comum. Começar como <button class="btn mund" style="margin-left:6px;padding:5px 16px">Mundano</button></p></div>
