@@ -510,7 +510,7 @@ const Ficha = {
           ${(at.extras || []).map(e => `<div class="linha"><b>Dano extra:</b> ${esc(e.dano)} ${esc(e.tipo || '')}</div>`).join('')}
           ${at.desc ? `<div style="margin-top:6px">${at.desc}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
         const arma = at.invId ? a.inventario.find(i => i.id === at.invId) : null;
-        const mun = arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
+        const mun = !(a.config && a.config.semContagem) && arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
         const contMun = mun ? `<span class="mun-linha">${htmlContador('tot', chaveMun(mun), totalMun(a, mun), mun, this.podeEditar)}</span>` : '';
         box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.danoTabela ? at.danoTabela[0] + '–' + at.danoTabela[at.danoTabela.length - 1] + ' (1d6)' : at.dano)}${(at.extras || []).map(e => ' + ' + esc(e.dano)).join('')}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
           aoRemover: this.podeEditar ? () => { if (at.doInventario) { const it = a.inventario.find(i => i.id === at.invId); if (it) it.equipado = false; } else a.ataques = a.ataques.filter(x => x.id !== at.id); this.salvar(); this.renderAba(); } : null,
@@ -708,6 +708,8 @@ const Ficha = {
             $$('[data-e]', cp).forEach(b => b.onclick = () => { it.elemComp = b.dataset.e; it.nome = it.nome.replace(/\(elemento\)/i, b.dataset.e); m.fechar(); this.salvar(); this.renderAba(); });
           };
         }
+        // Contagem desligada nas configurações da ficha: some o contador (os números continuam guardados)
+        if (a.config && a.config.semContagem && dir && dir.classList.contains('mun-dir')) dir = null;
         box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
           aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));
@@ -774,11 +776,13 @@ const Ficha = {
           <div class="fld" style="margin-top:16px"><label style="font-size:15px">Ficha privada</label><small style="font-size:10px;color:#bbb">Apenas você e o mestre da campanha poderão visualizar a ficha. A ficha ainda aparece no Escudo do Mestre para outros jogadores</small><div class="t1"></div></div>
           <div class="fld" style="margin-top:16px"><label style="font-size:15px">Permitir que o Mestre da campanha edite minha ficha</label><div class="t2"></div></div>
           <div class="fld" style="margin-top:16px"><label style="font-size:15px">Permitir que qualquer pessoa edite minha ficha</label><small style="font-size:10px;color:#bbb">Atenção: com essa opção ligada qualquer pessoa pode editar sua ficha. É recomendado deixar essa opção ligada por apenas um curto período de tempo</small><div class="t3"></div></div>
+          <div class="fld" style="margin-top:16px"><label style="font-size:15px">Contagem de munição e componentes</label><small style="font-size:10px;color:#bbb">Mostra os contadores de balas e de componentes ritualísticos no inventário e no combate. Se desligar, os números ficam guardados</small><div class="t4"></div></div>
           <div style="margin-top:18px"><button class="btn-sec recalc">Recalcular PV, PE e Sanidade pela classe e NEX</button></div>`;
         $('select', cc).onchange = e => { cfg.classeCalc = e.target.value; aplicarMaximos(a); this.salvar(); this.renderStats(); if (this.aba === 'HABILIDADES') this.renderAba(); };
         $('.t1', cc).appendChild(UI.toggle(cfg.privada, v => { cfg.privada = v; this.salvar(); }));
         $('.t2', cc).appendChild(UI.toggle(cfg.mestreEdita, v => { cfg.mestreEdita = v; this.salvar(); }));
         $('.t3', cc).appendChild(UI.toggle(cfg.todosEditam, v => { cfg.todosEditam = v; this.salvar(); }));
+        $('.t4', cc).appendChild(UI.toggle(!cfg.semContagem, v => { cfg.semContagem = !v; this.salvar(); this.renderAba(); }));
         $('.recalc', cc).onclick = () => { aplicarMaximos(a, true); this.salvar(); this.renderStats(); UI.toast('Valores recalculados.'); };
         if (a.owner !== DB.user.uid) $$('button, select', cc).forEach(b => { if (!b.closest('.tabs')) b.disabled = true; });
       } else {
