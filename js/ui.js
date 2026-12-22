@@ -173,14 +173,6 @@ const UI = {
     const c = UI.toastBox(); const t = document.createElement('div'); t.className = 'toast-msg'; t.textContent = msg; c.appendChild(t);
     setTimeout(() => t.remove(), 3200);
   },
-  // Aviso com botão "Desfazer" (some em 6 s ou ao trocar de página)
-  toastDesfazer(msg, fn) {
-    const t = document.createElement('div'); t.className = 'toast-msg toast-desf';
-    t.innerHTML = `<span>${esc(msg)}</span><button>Desfazer</button>`; UI.toastBox().appendChild(t);
-    const some = () => { t.remove(); removeEventListener('hashchange', some); };
-    $('button', t).onclick = () => { some(); fn(); };
-    addEventListener('hashchange', some); setTimeout(some, 6000);
-  },
   toastBox() { let c = $('.toasts'); if (!c) { c = document.createElement('div'); c.className = 'toasts'; document.body.appendChild(c); } return c; },
   menu(ancora, itens) {
     $$('.menu-pop').forEach(m => m.remove());

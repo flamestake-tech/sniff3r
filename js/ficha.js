@@ -716,25 +716,9 @@ const Ficha = {
         }
         // Contagem desligada nas configurações da ficha: some o contador (os números continuam guardados)
         if (a.config && a.config.semContagem && dir && dir.classList.contains('mun-dir')) dir = null;
-        const refazer = () => { this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); };
-        const remover = () => { a.inventario = a.inventario.filter(x => x.id !== it.id); refazer(); };
-        const linha = UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
-          aoRemover: this.podeEditar ? remover : null,
-          aoEditar: this.podeEditar ? () => this.modalItem(it) : null });
-        // X pequeno no canto: remove na hora, com "Desfazer" no aviso para o caso de toque sem querer
-        if (this.podeEditar) {
-          const x = document.createElement('button'); x.className = 'item-x'; x.title = 'Remover item'; x.setAttribute('aria-label', 'Remover ' + it.nome);
-          x.innerHTML = '<svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
-          x.onclick = e => {
-            e.stopPropagation(); remover();
-            UI.toastDesfazer('Removido: ' + it.nome, () => {
-              if (!this.a || this.a.id !== a.id || this.a.inventario.some(i => i.id === it.id)) return;
-              this.a.inventario.push(it); refazer();
-            });
-          };
-          linha.classList.add('com-x'); linha.appendChild(x);
-        }
-        box.appendChild(linha);
+        box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
+          aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
+          aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));
       });
       this.ligarMun(box);
     };
