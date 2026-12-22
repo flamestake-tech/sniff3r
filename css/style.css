@@ -1297,7 +1297,6 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
   .main[data-pag="ficha"] .ficha-tools > button { flex: none; }
 }
 
-/* Cor da ficha: grupos e texto escuro em cima de cor clara */
-.cores-tit { font-size: 12px; color: #aaa; margin: 8px 0 6px; }
+/* Cor da ficha: texto escuro em cima de cor clara */
 .ficha[data-clara] .btn, .ficha[data-clara] .toggle button.on, .ficha[data-clara] .tabs.cheias button.on, .ficha[data-clara] .seg button.on, .ficha[data-clara] .mun-cont .mun-b:hover { color: #161616; }
 .ficha[data-clara] .btn svg, .ficha[data-clara] .add-plus svg { fill: #161616; }

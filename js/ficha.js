@@ -753,14 +753,11 @@ const Ficha = {
 
   modalSkins() {
     const a = this.a, corpo = document.createElement('div'); corpo.className = 'skins-sec';
-    const coresGrupos = [
-      ['Vivas', [['Roxo', ''], ['Violeta', '#7c4dff'], ['Azul', '#3b82f6'], ['Azul céu', '#38bdf8'], ['Ciano', '#06b6d4'], ['Verde-água', '#14b8a6'], ['Verde', '#22c55e'], ['Verde-limão', '#a3e635'], ['Amarelo', '#facc15'], ['Dourado', '#d9a520'], ['Laranja', '#f97316'], ['Coral', '#ff6b5e'], ['Vermelho', '#ef4444'], ['Vinho', '#b0243f'], ['Rosa', '#ec4899'], ['Magenta', '#e026d9'], ['Marrom', '#a9714b'], ['Cinza', '#9ca3af'], ['Branco', '#e5e7eb']]],
-      ['Pastéis', [['Lilás', '#d0b3f5'], ['Lavanda', '#b8b8f7'], ['Azul bebê', '#a9cdf5'], ['Azul gelo', '#bfe6f2'], ['Verde-água', '#a5e3d8'], ['Menta', '#b5ecc3'], ['Sálvia', '#bfd0a8'], ['Amarelo', '#f7eca0'], ['Creme', '#f2e3c4'], ['Pêssego', '#fbcfae'], ['Laranja', '#f9bf8f'], ['Salmão', '#f7b0a3'], ['Rosa', '#f9a8d4'], ['Rosa bebê', '#f9cfe0'], ['Orquídea', '#e8b4ec']]],
-    ];
+    const cores = [['Roxo', ''], ['Violeta', '#7c4dff'], ['Azul', '#3b82f6'], ['Azul céu', '#38bdf8'], ['Ciano', '#06b6d4'], ['Verde-água', '#14b8a6'], ['Verde', '#22c55e'], ['Verde-limão', '#a3e635'], ['Amarelo', '#facc15'], ['Dourado', '#d9a520'], ['Laranja', '#f97316'], ['Coral', '#ff6b5e'], ['Vermelho', '#ef4444'], ['Vinho', '#b0243f'], ['Rosa', '#ec4899'], ['Magenta', '#e026d9'], ['Marrom', '#a9714b'], ['Cinza', '#9ca3af'], ['Branco', '#e5e7eb']];
     const corAtual = a.corFicha || '';
     const corCss = (v) => v || '#B24DED';
-    corpo.innerHTML = '<h3>Cor da ficha</h3>' + coresGrupos.map(([g, cores]) => `<div class="cores-tit">${g}</div><div class="cores-ficha">${cores.map(([nome, hex]) =>
-      `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`).join('')
+    corpo.innerHTML = `<h3>Cor da ficha</h3><div class="cores-ficha">${cores.map(([nome, hex]) =>
+      `<button class="cor-fic ${corAtual === hex ? 'on' : ''}" data-cor="${hex}" title="${nome}"><span class="cor-bola" style="background:${corCss(hex)}"></span><span>${nome}</span></button>`).join('')}</div>`
       + Object.entries(SKINS).map(([grp, lista]) => `<h3>${grp}</h3><div class="skins">${lista.map(s => {
       const sk = { nome: s[0], cor: grp === 'Elementos' ? s[1] : s[1], cor2: grp === 'Relíquias' ? s[2] : undefined, elemento: grp === 'Elementos' ? s[0] : undefined };
       return `<button class="skin ${a.skin && (({ 'Arco-íris': 'LGBTQIAPN+', Trans: 'Transgênero', Bi: 'Bissexual' })[a.skin.nome] || a.skin.nome) === s[0] ? 'on' : ''}" data-s='${esc(JSON.stringify(sk))}'>${hexSkin(sk)}<span>| ${esc(s[0])}</span></button>`; }).join('')}</div>`).join('');
