@@ -207,7 +207,10 @@ const Agentes = {
     const card = k => {
       const I = CLASSE_INFO[k], C = CLASSES[k], min = k.toLowerCase();
       const feat = (rot, [main, sub]) => `<div class="feat"><h4>${rot}</h4><span class="main">${main}</span><div class="lin"></div><h6>A cada novo nível de exposição</h6><span class="sub">${sub}</span></div>`;
-      const poderes = HABILIDADES.filter(h => h.grupo === k && h.sub === 'Poderes de ' + k && h.nome !== 'Engenhosidade');
+      const poderes = HABILIDADES.filter(h => h.grupo === k && h.sub === 'Poderes de ' + k && h.nome !== 'Engenhosidade' && !daComunidade(h.fonte));
+      const podCom = HABILIDADES.filter(h => h.grupo === k && h.sub === 'Poderes de ' + k && daComunidade(h.fonte));
+      const trilha = ([n, [d]]) => `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`;
+      const tri = Object.entries(I.trilhas), triCom = tri.filter(([, t]) => daComunidade(t[2]));
       const grau = { Combatente: '2 + Int', Especialista: '5 + Int', Ocultista: '3 + Int' }[k];
       const extras = [['Aumento de Atributo', HABS_CLASSE_EXTRA['Aumento de Atributo']], ['Grau de Treinamento', HABS_CLASSE_EXTRA['Grau de Treinamento'](grau)],
         ...(k === 'Especialista' ? [['Engenhosidade', HABILIDADES.find(h => h.nome === 'Engenhosidade').desc.replace('Habilidade de classe. ', '')]] : []), ['Versatilidade', HABS_CLASSE_EXTRA.Versatilidade(min)]];
@@ -220,8 +223,10 @@ const Agentes = {
           <p><b>Habilidade de Trilha.</b> ${esc(HAB_TRILHA_TXT(min))}</p><p><b>Poder de ${k}.</b> ${esc(HAB_PODER_TXT(min))}</p>
           ${poderes.map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}
           ${extras.map(([n, d]) => `<p style="margin-top:10px"><b>${n}.</b> ${esc(d)}</p>`).join('')}</div>
-        <div class="cb-black"><h3>TRILHAS DE ${k.toUpperCase()}</h3>${Object.entries(I.trilhas).map(([n, [d]]) =>
-          `<div class="trilha"><h3>${esc(n)}</h3><p>${esc(d)}</p>${HABILIDADES.filter(h => h.grupo === k && h.sub === n).map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}</div>`).join('')}</div>
+        <div class="cb-black"><h3>TRILHAS DE ${k.toUpperCase()}</h3>${tri.filter(([, t]) => !daComunidade(t[2])).map(trilha).join('')}</div>
+        ${triCom.length || podCom.length ? `<details class="cb-black cb-comu"><summary>CONTEÚDO DA COMUNIDADE <small>não oficial, feito por fãs</small></summary>
+          ${podCom.length ? `<h3>PODERES</h3>${podCom.map(h => acc(h.nome, Catalogo.txt('hab', h.nome, h.desc))).join('')}` : ''}
+          ${triCom.length ? `<h3>TRILHAS</h3>${triCom.map(trilha).join('')}` : ''}</details>` : ''}
         </div><button class="btn" data-c="${k}">${st.classe === k ? 'Escolhida' : 'Escolher'}</button></div>`;
     };
     const cardSobr = () => {

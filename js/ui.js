@@ -292,12 +292,20 @@ const UI = {
   fontes(sel, aoEscolher) {
     const d = document.createElement('div'); d.className = 'fontes';
     const extras = window.LIVROS_EXTRA || [];
-    const opts = [['Ordem Paranormal', 'op', IMG_LIVRO_OP], [SAH, 'fsah', IMG_LIVRO_SAH], ...extras.map(l => [l.nome, l.cls, l.img])];
+    // Chave Oficial / Comunidade: cada lado do carrossel mostra só os livros dele
+    const comu = extras.some(l => l.nome === sel && l.comunidade), temComu = extras.some(l => l.comunidade);
+    const opts = [...(comu ? [] : [['Ordem Paranormal', 'op', IMG_LIVRO_OP], [SAH, 'fsah', IMG_LIVRO_SAH]]), ...extras.filter(l => !!l.comunidade === comu).map(l => [l.nome, l.cls, l.img])];
+    const lado = c => c ? 'comu' : 'ofi';
+    UI._fontesUlt = UI._fontesUlt || {}; UI._fontesUlt[lado(comu)] = sel;
     const ex = extras.find(l => l.nome === sel);
     const nota = ex ? ex.nota : sel === SAH ? 'Sobrevivendo ao Horror: suplemento de Ordem Paranormal RPG, descrito com palavras próprias.' : 'Ordem Paranormal RPG (livro de regras), descrito com palavras próprias.';
     const seta = dir => `<button class="fontes-seta ${dir}" aria-label="${dir === 'dir' ? 'Próximos livros' : 'Livros anteriores'}" hidden><svg viewBox="0 0 24 24"><path d="${dir === 'dir' ? 'M9.3 5.3a1 1 0 0 0 0 1.4L14.6 12l-5.3 5.3a1 1 0 1 0 1.4 1.4l6-6a1 1 0 0 0 0-1.4l-6-6a1 1 0 0 0-1.4 0z' : 'M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 1 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z'}"/></svg></button>`;
-    d.innerHTML = `<div class="fontes-car">${seta('esq')}<div class="fontes-trilho">` + opts.map(([n, c, img]) => `<button class="fonte capa ${c} ${sel === n ? 'on' : ''}" data-n="${esc(n)}" title="${esc(n)}" style="background-image:url('${img}')"></button>`).join('') + `</div>${seta('dir')}</div><div class="fontes-nota">${nota} Use "Editar texto" para corrigir ou completar qualquer descrição.</div>`;
+    d.innerHTML = (temComu ? `<div class="fontes-chave" role="group" aria-label="Tipo de conteúdo"><button data-c="" class="${comu ? '' : 'on'}" aria-pressed="${!comu}">Oficial</button><button data-c="1" class="${comu ? 'on' : ''}" aria-pressed="${comu}">Comunidade</button></div>` : '') + `<div class="fontes-car">${seta('esq')}<div class="fontes-trilho">` + opts.map(([n, c, img]) => `<button class="fonte capa ${c} ${sel === n ? 'on' : ''}" data-n="${esc(n)}" title="${esc(n)}" style="background-image:url('${img}')"></button>`).join('') + `</div>${seta('dir')}</div><div class="fontes-nota">${nota} Use "Editar texto" para corrigir ou completar qualquer descrição.</div>`;
     $$('.fonte', d).forEach(f => f.onclick = () => aoEscolher(f.dataset.n));
+    $$('.fontes-chave button', d).forEach(b => b.onclick = () => {
+      const c = !!b.dataset.c; if (c === comu) return;
+      UI._fontesScroll = 0; aoEscolher(UI._fontesUlt[lado(c)] || (c ? extras.find(l => l.comunidade).nome : 'Ordem Paranormal'));
+    });
     // Carrossel: capas lado a lado, deslizando com o dedo/mouse ou pelas setas
     const tr = $('.fontes-trilho', d), esq = $('.fontes-seta.esq', d), dir = $('.fontes-seta.dir', d);
     const atualizar = () => {
@@ -331,6 +339,8 @@ const UI = {
 // Tira o prefixo automático de nível ("NEX 10% - ", "Nível 0 - ", "Estágio 1 - ") do nome de uma habilidade
 const RE_NIVEL = /^\s*(NEX\s*\d+\s*%|N[íi]vel\s*\d+|Est[áa]gio\s*\d+)\s*[-–]\s*/i;
 const nomeHab = n => String(n || '').replace(RE_NIVEL, '');
+// Conteúdo não oficial (livros marcados com comunidade: true)
+const daComunidade = fonte => (window.LIVROS_EXTRA || []).some(l => l.comunidade && l.nome === fonte);
 const nivelHab = n => { const m = String(n || '').match(RE_NIVEL); return m ? m[1].replace(/NEX\s*/i, 'NEX ') : ''; };
 const normal = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
