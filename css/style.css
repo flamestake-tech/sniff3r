@@ -1228,3 +1228,10 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 
 /* iPhone: campo com letra menor que 16px faz a tela dar zoom sozinha ao tocar nele */
 @media (max-width: 760px) and (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
+
+/* Contador de componentes ritualísticos */
+.mun-cont .mun-ic svg.ic-comp { width: 17px; height: 17px; fill: currentColor; }
+.comp-esc { width: 20px; height: 20px; border-radius: 50%; border: 1px dashed #999; background: none; color: #ddd; font-size: 12px; line-height: 1; padding: 0; }
+.comp-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.comp-lista button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 8px; }
+.comp-lista svg { width: 22px; height: 22px; }

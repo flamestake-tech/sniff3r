@@ -73,11 +73,32 @@ function ajustarMun(a, nomeMun, delta) {
   const p = ps.find(i => qtdMun(i) < MUN_POR_PACOTE) || ps[ps.length - 1]; p.qtd = qtdMun(p) + 1; return true;
 }
 const IC_BALA = '<svg viewBox="0 0 24 24"><path d="M12 1.5c1.9 1.6 3 4 3 6.5v2H9V8c0-2.5 1.1-4.9 3-6.5zM9 11.5h6V21a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 21z"/></svg>';
+// Componentes ritualísticos: mesmo contador, com o símbolo do elemento (土 ᥍ ꩜ 🝪) no lugar da bala.
+// Os símbolos são desenhos (SVG) porque nem todo celular ou computador tem esses caracteres.
+// Formas tiradas das fontes Noto Sans (licença OFL).
+const SIMB_ELEM = {
+  Sangue: 'M2.6 9.1H21.4V10.9H2.6ZM1 20.9H23V22.7H1ZM11 1.3H12.9V22.1H11Z',
+  Conhecimento: 'M10.9 23Q9.1 23 7.6 22.5Q6 22 5.2 20.9Q4.3 19.9 4.3 18.3Q4.3 17.4 5.1 16.4Q5.8 15.4 7.1 14.3Q8.3 13.2 9.7 12Q8.5 11.4 7.4 10.7Q6.3 10 5.7 9Q5 8 5 6.6Q5 5.2 5.9 4.2Q6.8 3.1 8.1 2.4Q9.4 1.7 10.8 1.4Q12.2 1 13.3 1Q13.6 1 13.8 1Q14 1 14.3 1L12.6 2.6Q12.5 2.6 12.3 2.6Q12.1 2.6 12 2.6Q10.5 2.6 9.7 3.1Q8.8 3.5 8.4 4.2Q8.1 4.8 8.1 5.4Q8.1 7 9.3 8.1Q10.5 9.1 12.3 9.9Q13.7 8.6 15 7.3Q16.2 5.9 16.8 4.5L19.7 3.6Q19.5 4.9 18.6 6.1Q17.7 7.3 16.4 8.4Q15.1 9.5 13.7 10.6Q15.2 11.3 16.5 12Q17.9 12.8 18.8 13.8Q19.7 14.9 19.7 16.4Q19.7 17.5 19 18.5Q18.4 19.5 17.3 20.3Q16.3 21.1 15.1 21.7Q13.9 22.3 12.8 22.7Q11.7 23 10.9 23ZM12.1 20.5Q14.3 20.5 15.5 19.6Q16.6 18.6 16.6 17.2Q16.6 16.1 15.8 15.3Q15 14.5 13.7 13.9Q12.4 13.3 11 12.7Q9.5 13.9 8.4 15.1Q7.3 16.3 7.3 17.6Q7.3 18.8 8.1 19.5Q8.8 20.1 10 20.3Q11.1 20.5 12.1 20.5Z',
+  Morte: 'M23 11.6Q23 14.8 21.7 17.1Q20.4 19.3 18 20.6Q15.6 21.8 12.3 21.8Q8.8 21.8 6.3 20.5Q3.7 19.1 2.4 16.6Q1 14.1 1 10.6H3Q3 13.6 4.1 15.7Q5.2 17.8 7.3 19Q9.4 20.1 12.3 20.1Q15 20.1 17 19.1Q18.9 18.1 20 16.2Q21 14.3 21 11.7Q21 9.2 20.1 7.5Q19.2 5.7 17.6 4.8Q16 3.8 13.7 3.8Q10.6 3.8 8.9 5.6Q7.1 7.3 7.1 10.3Q7.1 13.1 8.5 14.6Q9.9 16.2 12.4 16.2Q14.6 16.2 15.8 15Q17 13.8 17 11.7Q17 9.9 16.1 8.8Q15.2 7.8 13.6 7.8Q12.2 7.8 11.4 8.5Q10.7 9.3 10.7 10.6Q10.7 11.7 11.2 12.3Q11.7 12.9 12.6 12.9Q13.3 12.9 13.6 12.6Q13.9 12.3 13.9 11.8Q13.9 11.4 13.7 11.1Q13.4 10.8 12.9 10.8Q12.2 10.8 11.7 11.4Q11.3 12 11.2 13L10.2 12.4Q10.4 11.1 11.2 10.5Q12 9.8 13 9.8Q14 9.8 14.6 10.3Q15.1 10.9 15.1 11.8Q15.1 12.8 14.4 13.5Q13.8 14.1 12.6 14.1Q11.1 14.1 10.2 13.1Q9.3 12.1 9.3 10.5Q9.3 8.5 10.5 7.4Q11.7 6.3 13.7 6.3Q16.1 6.3 17.4 7.7Q18.8 9.2 18.8 11.7Q18.8 14.5 17.1 16.1Q15.4 17.7 12.4 17.7Q10.2 17.7 8.5 16.8Q6.9 15.9 6.1 14.2Q5.2 12.5 5.2 10.2Q5.2 7.7 6.2 5.9Q7.3 4.1 9.2 3.1Q11.1 2.2 13.7 2.2Q16.6 2.2 18.7 3.3Q20.8 4.5 21.9 6.6Q23 8.7 23 11.6Z',
+  Energia: 'M1 19.8V18.6H3.9L7.6 12L3.3 4.2H5.1L8.6 10.3L11.2 5.7H12.8L15.4 10.3L18.9 4.2H20.7L16.4 12L20.1 18.6H23V19.8H17.2V18.6H18.2L15.4 13.7L12.8 18.3H11.2L8.6 13.7L5.8 18.6H6.8V19.8ZM12 16.3 14.4 12 12 7.7 9.6 12Z',
+};
+const COR_COMP = { Sangue: '#e5383b', Morte: '#c9c9c9', Conhecimento: '#f2c14e', Energia: '#b26bff' };
+const ehComponente = it => /^componentes? ritual/.test(normal(it.nome || '').trim());
+function elemComponente(it) {
+  if (it.elemComp && SIMB_ELEM[it.elemComp]) return it.elemComp;
+  const n = normal(it.nome || ''), l = Object.keys(SIMB_ELEM).filter(e => n.includes(normal(e)));
+  return l.length === 1 ? l[0] : '';
+}
+function icComponente(it, editavel) {
+  const e = elemComponente(it);
+  if (e) return `<svg viewBox="0 0 24 24" class="ic-comp" style="fill:${COR_COMP[e]}"><path d="${SIMB_ELEM[e]}"/></svg>`;
+  return editavel ? '<button class="comp-esc" title="Escolher o elemento">?</button>' : '?';
+}
 // HTML do contador: modo 'tot' (soma dos pacotes, para a arma) ou 'pac' (um pacote, no inventário)
-function htmlContador(modo, chave, valor, rotulo, editavel) {
+function htmlContador(modo, chave, valor, rotulo, editavel, icone = IC_BALA) {
   return `<span class="mun-cont ${valor <= 0 ? 'zero' : ''}" data-mun-modo="${modo}" data-mun-chave="${esc(chave)}">`
     + (editavel ? `<button class="mun-b" data-mun-op="-1" title="Tirar uma">−</button>` : '')
-    + `<span class="mun-ic">${IC_BALA}</span><b class="mun-n">${valor}×</b>${rotulo ? `<small>${esc(rotulo)}</small>` : ''}`
+    + `<span class="mun-ic">${icone}</span><b class="mun-n">${valor}×</b>${rotulo ? `<small>${esc(rotulo)}</small>` : ''}`
     + (editavel ? `<button class="mun-b" data-mun-op="1" title="Pôr uma">+</button>` : '') + '</span>';
 }
 
@@ -671,6 +692,19 @@ const Ficha = {
         if (it.tipoItem === 'municao' && !ehGranada(it.nome)) {
           dir = document.createElement('span'); dir.className = 'mun-dir'; dir.title = 'Balas neste pacote';
           dir.innerHTML = htmlContador('pac', it.id, qtdMun(it), '', this.podeEditar);
+        }
+        // Componentes ritualísticos: contador igual, com o símbolo do elemento
+        if (it.tipoItem !== 'municao' && ehComponente(it)) {
+          const el = elemComponente(it);
+          dir = document.createElement('span'); dir.className = 'mun-dir'; dir.title = 'Componentes' + (el ? ' de ' + el : '') + ' neste pacote';
+          dir.innerHTML = htmlContador('pac', it.id, qtdMun(it), '', this.podeEditar, icComponente(it, this.podeEditar));
+          const esc1 = $('.comp-esc', dir);   // item antigo sem elemento: toca no "?" e escolhe
+          if (esc1) esc1.onclick = e => {
+            e.stopPropagation(); const cp = document.createElement('div'); cp.className = 'comp-lista';
+            cp.innerHTML = Object.keys(SIMB_ELEM).map(x => `<button class="btn-sec" data-e="${x}"><svg viewBox="0 0 24 24" style="fill:${COR_COMP[x]}"><path d="${SIMB_ELEM[x]}"/></svg>${x}</button>`).join('');
+            const m = UI.modal({ titulo: 'Componentes de qual elemento?', corpo: cp });
+            $$('[data-e]', cp).forEach(b => b.onclick = () => { it.elemComp = b.dataset.e; it.nome = it.nome.replace(/\(elemento\)/i, b.dataset.e); m.fechar(); this.salvar(); this.renderAba(); });
+          };
         }
         box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
