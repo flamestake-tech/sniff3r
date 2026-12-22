@@ -101,8 +101,8 @@ LIVROS_EXTRA.push({ nome: AS, cls: 'fas', img: 'img/livros/arquivos-secretos.jpg
   ].forEach(a => AMALDICOADOS.push({ tipoItem: 'amaldicoado', fonte: AS, nome: a[0], elemento: a[1], categoria: a[2], espacos: a[3], desc: a[4] }));
   if (typeof ARMAS_AMALDICOADAS !== 'undefined') {
     Object.assign(ARMAS_AMALDICOADAS, {
-      'Arpão do Pescador': { proficiencia: 'Armas Simples', tipo: 'Corpo a Corpo', empunhadura: 'Uma Mão', dano: '1d8', critico: 20, mult: 3, tipoDano: 'Perfuração', alcance: 'Curto (arremesso)', extras: [{ dano: '1d12', tipo: 'Sangue', mult: true }] },
-      'Marreta Transtornada': { proficiencia: 'Armas Táticas', tipo: 'Corpo a Corpo', empunhadura: 'Duas Mãos', dano: '2d10', critico: 20, mult: 4, tipoDano: 'Impacto', alcance: '', extras: [{ dano: '2d12', tipo: 'Sangue', mult: true }] },
+      'Arpão do Pescador': { proficiencia: 'Armas Simples', tipo: 'Corpo a Corpo', empunhadura: 'Uma Mão', dano: '1d8', critico: 20, mult: 3, tipoDano: 'Perfuração', alcance: 'Curto (arremesso)', extras: [{ dano: '1d12', tipo: 'Sangue' }] },
+      'Marreta Transtornada': { proficiencia: 'Armas Táticas', tipo: 'Corpo a Corpo', empunhadura: 'Duas Mãos', dano: '2d10', critico: 20, mult: 4, tipoDano: 'Impacto', alcance: '', extras: [{ dano: '2d12', tipo: 'Sangue' }] },
     });
     AMALDICOADOS.forEach(aplicarArmaAmaldicoada);
   }

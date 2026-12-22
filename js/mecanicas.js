@@ -15,7 +15,7 @@ const Mecanicas = {
     UI.modal({ titulo: 'Mecânicas Úteis', corpo, classe: 'grande' });
   },
   montar(host) {
-    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes', 'Doenças e Venenos', 'Regras Opcionais'];
+    const abas = ['Básicas', 'Elementos', 'Interlúdio', 'Patentes', 'Doenças e Venenos', 'Regras Opcionais', 'Hexatombe'];
     host.innerHTML = `<div class="tabs grandes mec-tabs"></div><div class="mec-corpo"></div>`;
     const tabs = () => {
       const t = $('.mec-tabs', host);
@@ -29,6 +29,7 @@ const Mecanicas = {
         : this._aba === 'Interlúdio' ? this.interludio()
         : this._aba === 'Doenças e Venenos' ? this.doencas()
         : this._aba === 'Regras Opcionais' ? this.opcionais()
+        : this._aba === 'Hexatombe' ? this.hexatombe()
         : this.patentes();
       c.scrollTop = 0;
     };
@@ -52,6 +53,52 @@ const Mecanicas = {
     ${this.bloco('Venenos', `<p>Também dá para colocar no inventário: na ficha, Inventário → Adicionar → Arquivos Secretos 06 → Venenos.</p><div style="overflow-x:auto"><table class="mec-tabela"><thead><tr><th>Veneno</th><th>Tipo</th><th>DT</th><th>Efeito</th></tr></thead><tbody>${linhas}</tbody></table></div>`)}`;
   },
 
+  // Arquivos Secretos 02 (Hexatombe)
+  hexatombe() {
+    return `<div class="mec-destaque">Resumo do ritual do Arquivos Secretos 02, para o mestre que quiser levar um Hexatombe para a mesa.</div>
+    ${this.bloco('O que é', `
+      <p>Um ritual cruel de <b>6 dias</b>, perto de uma Lua de Sangue, com <b>6 equipes de 6 pessoas</b>. Cada equipe tem um <b>sacrifício</b>, marcado por um estigma da <b>Coroa de Espinhos</b>, e os outros cinco ficam ligados a ele. A cada noite, um sacrifício tem de morrer. No fim, os 6 que restarem podem pedir um desejo.</p>
+      <p>Para entrar, a equipe faz um <b>tributo</b>, um ato grandioso e terrível que abre o portal até a arena. Quem atravessa não volta.</p>`)}
+    ${this.bloco('Regras do ritual', `
+      <ul class="mec-lista">
+        <li>Um sacrifício morre por noite; a sexta noite é a da Lua de Sangue. Se numa noite ninguém morrer, o ritual fracassa.</li>
+        <li>Quem perde o seu sacrifício ou abandona a Coroa vira <b>desertor</b> e é castigado a cada novo sacrifício.</li>
+        <li>Se um segundo sacrifício for morto na mesma noite, ou se um for morto de dia, o responsável herda o estigma. Se não houver responsável que possa herdá-lo, a Coroa escolhe outra pessoa digna.</li>
+        <li>Os sacrifícios originais não sobrevivem ao sexto dia.</li>
+        <li>O sacrifício final exige exatamente 6 pessoas presentes. Com menos, ou sem ninguém digno, tudo fracassa.</li>
+        <li>Sem o sacrifício final até a meia-noite, os desertores morrem.</li>
+      </ul>`)}
+    ${this.bloco('Estigmas e intenções', `
+      <p>Quando um sacrifício morre, o sino toca e o estigma dele vira uma tarefa para todos. Quem cumprir ganha a recompensa.</p>
+      <div style="overflow-x:auto"><table class="mec-tab"><tr><th>Estigma</th><th>Tarefa</th><th>Recompensa</th></tr><tr><td><b>Desejo</b> (ambição, inveja)</td><td>Encarar a morte e se recuperar por completo</td><td>A primeira vez que cair morrendo no dia, recebe +15 PV temporários e se levanta</td></tr><tr><td><b>Rancor</b> (frustração, ansiedade, ira)</td><td>Matar duas pessoas no mesmo dia</td><td>+5 de dano do mesmo tipo sempre que causar dano</td></tr><tr><td><b>Obsessão</b> (servidão, paixão)</td><td>Ser gravemente ferido por alguém da própria equipe</td><td>RD 5</td></tr><tr><td><b>Culpa</b> (vergonha, arrependimento, sofrimento)</td><td>Deixar morrer um aliado que poderia ter salvado</td><td>Um poder de quem morreu</td></tr><tr><td><b>Prazer</b> (euforia, luxúria, gula)</td><td>Consumir 3 águas e 3 comidas na mesma noite</td><td>+10 PV máximos</td></tr><tr><td><b>Orgulho</b> (desprezo, arrogância)</td><td>Matar alguém sem ser ferido por essa pessoa</td><td>+10 PE máximos</td></tr></table></div>`)}
+    ${this.bloco('Desertores', `
+      <ul class="mec-lista">
+        <li>–1d20 em testes e PV máximos pela metade.</li>
+        <li>A cada novo sacrifício: Fortitude (DT 20) ou fica inconsciente até amanhecer ou ser acordado.</li>
+        <li>A cada sacrifício, também perde 1d10 PV máximos e atuais e sofre –1 em testes, acumulando até –6d10 PV e –6.</li>
+      </ul>`)}
+    ${this.bloco('O dia', `
+      <p><b>Preparação:</b> o grupo decide quem fica na base e quem explora. <b>Execução</b> (manhã e tarde): cada um faz o que decidiu, e acontecem os encontros. <b>Conclusão</b> (noite): o grupo se reúne, gasta os recursos e dorme, com descanso precário se a base não tiver camas.</p>
+      <p>As fases são uma sugestão de ritmo: o grupo pode agir de madrugada, se separar etc.</p>`)}
+    ${this.bloco('Base', `
+      <p><b>Descansar</b> à tarde vale uma única ação de interlúdio: dormir (precário), exercitar-se, ler, manutenção ou relaxar.</p>
+      <p><b>Fazer uma melhoria:</b> tenha a sucata e teste uma perícia que faça sentido (DT 20). Passando, constrói e gasta a sucata. Falhando, não gasta. Falhando por 5 ou mais, perde a sucata.</p>
+      <div style="overflow-x:auto"><table class="mec-tab"><tr><th>Melhoria</th><th>Custo</th><th>Benefício</th></tr><tr><td>Limpeza da base</td><td>0 sucata</td><td>Libera as outras melhorias</td></tr><tr><td>Filtro de água</td><td>1</td><td>6 águas por dia</td></tr><tr><td>Geladeira</td><td>1</td><td>6 comidas por dia</td></tr><tr><td>Camas</td><td>1</td><td>Descanso passa de precário para normal</td></tr><tr><td>Casa na árvore</td><td>2</td><td>1 pergunta por dia sobre o estado do Hexatombe</td></tr><tr><td>Defesas externas</td><td>1</td><td>Quem está na base recebe +2 em Iniciativa, Luta, Pontaria e Defesa</td></tr><tr><td>Academia</td><td>1</td><td>Exercitar-se passa a dar +2d6</td></tr><tr><td>Enfermaria improvisada</td><td>Materiais de enfermaria</td><td>Dormir sempre conta com cuidados prolongados (OPRPG, p. 46)</td></tr><tr><td>Biblioteca do Pomba*</td><td>Documentos</td><td>Informações novas todo dia, ou ler passa a dar +2d6</td></tr><tr><td>Adega de vinho*</td><td>Vinhos dos Vampiros</td><td>Quem beber recebe, até o fim do dia, +2 em testes de For e Vig e –2 nos de Int e Pre</td></tr><tr><td>Sala de música*</td><td>Produtos da Psikolera</td><td>Dançar como ação de interlúdio: até o fim do dia, +2 em testes de Agi e Pre e –2 nos de For e Vig</td></tr><tr><td>Garagem*</td><td>Carro dos Couraças</td><td>Guarda o carro; sem efeito em regras</td></tr></table></div>
+      <p class="mec-obs">As marcadas com * são ligadas às equipes da história; adapte ou use de inspiração.</p>`)}
+    ${this.bloco('Exploração', `
+      <p>Ao ir para uma área nova, o grupo faz um <b>teste de jornada</b>: Sobrevivência, com ajuda dos outros. Dá para usar outra perícia que faça sentido, mas cada uma só uma vez em todo o Hexatombe. Falhar não impede de chegar; só traz um problema:</p>
+      <div style="overflow-x:auto"><table class="mec-tab"><tr><th>1d6</th><th>O que acontece</th></tr><tr><td>1</td><td><b>Encontro inesperado:</b> role um encontro de exploração do horário</td></tr><tr><td>2</td><td><b>Barranco:</b> alguém sorteado cai, sofre 2d6 de impacto e fica fatigado até o fim da próxima cena (Fortitude DT 20 reduz à metade e evita a condição)</td></tr><tr><td>3</td><td><b>Animal peçonhento:</b> alguém sorteado perde 1 PV e fica enjoado até dormir (Fortitude DT 20 evita a condição)</td></tr><tr><td>4</td><td><b>Solo instável:</b> todos ficam agarrados e vão afundando; no fim da 3ª rodada, ficam asfixiados e paralisados. Atletismo ou Acrobacia (DT 20) para sair</td></tr><tr><td>5</td><td><b>Espinheiro:</b> dois sorteados sofrem 2d4 de perfuração (Reflexos DT 20 reduz à metade)</td></tr><tr><td>6</td><td><b>"Pacote" aéreo:</b> uma ave acerta alguém sorteado, que fica alquebrado e com –2 em testes de Presença até se limpar</td></tr></table></div>`)}
+    ${this.bloco('Procurar recursos', `
+      <p>Num ambiente novo, cada um pode fazer um teste de Investigação (ou outra perícia que faça sentido) e rolar 1d12 na coluna do resultado:</p>
+      <div style="overflow-x:auto"><table class="mec-tab"><tr><th>1d12</th><th>Teste 15+</th><th>Teste 20+</th><th>Teste 25+</th></tr><tr><td>1</td><td>Comida</td><td>Bandagem</td><td>Bússola</td></tr><tr><td>2</td><td>Sucata</td><td>Incenso</td><td>Caixa de Ferramentas</td></tr><tr><td>3</td><td>Água</td><td>Pedra de Amolar</td><td>Kit de Escalada</td></tr><tr><td>4</td><td>Bandagem</td><td>Comida</td><td>Catalisador Ampliador</td></tr><tr><td>5</td><td>Incenso</td><td>Sucata</td><td>Catalisador Perturbador</td></tr><tr><td>6</td><td>Dose de Álcool</td><td>Água</td><td>Catalisador Potencializador</td></tr><tr><td>7</td><td>Balas Curtas</td><td>Bússola</td><td>Comida</td></tr><tr><td>8</td><td>Balas Longas</td><td>Caixa de Ferramentas</td><td>Sucata</td></tr><tr><td>9</td><td>Cartuchos</td><td>Dose de Álcool</td><td>Água</td></tr><tr><td>10</td><td>Catalisador Ampliador</td><td>Balas Curtas</td><td>Pedra de Amolar</td></tr><tr><td>11</td><td>Catalisador Perturbador</td><td>Balas Longas</td><td>Munição Explosiva</td></tr><tr><td>12</td><td>Catalisador Potencializador</td><td>Cartuchos</td><td>Dinamite</td></tr></table></div><p class="mec-obs">Catalisadores (p. 44) e dinamite (p. 41) estão no Sobrevivendo ao Horror.</p>
+      <p>Até o fim do dia, cada um precisa de <b>1 água</b> (senão –10 PV máximos no dia seguinte) e <b>1 comida</b> (senão –10 PE máximos). Para recuperar, consuma 1 unidade extra no fim do dia seguinte. As regras normais de fome e sede continuam valendo.</p>`)}
+    ${this.bloco('Encontros na base', `<table class="mec-tab"><tr><th>Dia (1d8)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Uma ajuda extra:</b> um rival forte propõe uma parceria; se aceitarem, ele aparece depois para ajudar</td></tr><tr><td>3-4</td><td><b>Bisbilhoteiro:</b> barulhos em volta da base. Percepção contra Furtividade para achar um rival espionando</td></tr><tr><td>5-6</td><td><b>Visita mal-intencionada:</b> dois rivais fazem perguntas demais e deixam um presente adulterado na porta</td></tr><tr><td>7-8</td><td><b>Invasão acanhada:</b> um animal assustado entra na base. Matá-lo rende 3 comidas; poupá-lo faz ele ficar, até virar uma criatura no fim do 5º dia</td></tr></table><table class="mec-tab"><tr><th>Noite (1d6)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Acerto de contas:</b> um rival chega exigindo uma luta de um contra um</td></tr><tr><td>3-4</td><td><b>Sobrevivente:</b> alguém muito ferido chega pedindo ajuda. Ou é uma armadilha?</td></tr><tr><td>5-6</td><td><b>Caçadores:</b> três rivais atacam o sacrifício do grupo e vão embora assim que algum sacrifício acontecer</td></tr></table>`)}
+    ${this.bloco('Encontros explorando', `<table class="mec-tab"><tr><th>Dia (1d8)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Armadilha:</b> prende o grupo no lugar, e três rivais aparecem para ameaçar</td></tr><tr><td>3-4</td><td><b>Negociação:</b> dois rivais vasculham o local; dá para dividir os recursos, conforme a relação entre as equipes</td></tr><tr><td>5-6</td><td><b>Encontro às escondidas:</b> dois membros de equipes diferentes conversam em segredo</td></tr><tr><td>7-8</td><td><b>Pedágio:</b> um rival forte exige toda a comida e a água, ou luta</td></tr></table><table class="mec-tab"><tr><th>Noite (1d10)</th><th>O que acontece</th></tr><tr><td>1-2</td><td><b>Fogo cruzado:</b> o grupo fica no meio de duas equipes lutando</td></tr><tr><td>3-4</td><td><b>Predador noturno:</b> um animal ataca. Quem falhar em Percepção contra a Furtividade dele fica surpreendido na 1ª rodada</td></tr><tr><td>5-6</td><td><b>Criatura noturna:</b> igual, mas com uma criatura paranormal</td></tr><tr><td>7-8</td><td><b>Confronto antecipado:</b> uma equipe a caminho de caçar outra tromba com o grupo; com um sacrifício presente, há luta até um morrer</td></tr><tr><td>9-10</td><td><b>Armadilha:</b> como a do dia</td></tr></table>`)}
+    ${this.bloco('O dia final', `
+      <p>A arena vira um Inferno: tudo fica corrompido, os animais viram hordas de criaturas e as presas que cercam o lugar vão se fechando até todos se encontrarem. Falhar num teste de jornada leva direto a uma criatura infernal.</p>
+      <p>Com 6 pessoas restantes, todas herdam o último estigma, e qualquer uma pode ser o sacrifício. Depois dele, cada sobrevivente faz um desejo. Cuidado: nada tocado pela Morte volta a ser como era, e um pedido mal explicado pode ser atendido do pior jeito possível.</p>`)}`;
+  },
+
   opcionais() {
     return `${this.bloco('Evolução Modular', `
       <p>Regra opcional do <b>Arquivos Secretos 06</b>, criada por um fã e publicada no pacote (não oficial e não canônica). Serve para mesas que querem agentes úteis tanto em combate quanto nas outras cenas: cada personagem ganha <b>um poder por NEX</b> a partir de 10%, alternando entre dois grupos.</p>
@@ -66,6 +113,19 @@ const Mecanicas = {
       <p><b>Poderes de utilidade:</b> os que não são gerais, paranormais nem de combate. Achar pistas, baixar a visibilidade em furtividade, ganhar dados em testes sociais e por aí vai.</p>
       <p>Os dois continuam sendo poderes da classe, e no lugar de qualquer um deles você pode pegar um <b>poder geral</b> (SaH, p. 33).</p>
       <p class="mec-obs">No nível 20, isso dá 9 poderes de combate e 10 de utilidade, contra 7 no total da regra normal. O mestre pode diminuir a quantidade até ficar bom para a mesa.</p>`)}
+    ${this.bloco('Formas supremas (as máscaras)', `
+      <p>Do <b>Arquivos Secretos 02</b>: como os Mascarados, um agente pode ganhar uma segunda forma, muito mais forte e perigosa para ele mesmo. Precisa do aval do mestre.</p>
+      <p><b>1. O motivo.</b> Uma vestimenta, arma ou item ligado à desumanização do personagem, de preferência tocado pelo elemento de Intenção.</p>
+      <p><b>2. A segunda ficha.</b> Monte com o mestre uma versão suprema. Sugestões: formas avançadas de rituais sem gastar PE por elas, +2 dados em todos os danos, +5 em testes, +5 na DT das habilidades e uma habilidade nova ou melhorada.</p>
+      <p><b>3. Na ficha:</b></p>
+      <ul class="mec-lista">
+        <li><b>Ativar custa</b> 1 ação de movimento e 6 de Sanidade, mais 2 de Sanidade por rodada depois da primeira.</li>
+        <li><b>Você recebe</b> +20 PV e +10 PE atuais e máximos e +10 na Defesa.</li>
+        <li><b>Desativar</b> é ação livre e tira todos os benefícios. Com menos de 20 PV atuais, você vai a 0 e fica morrendo.</li>
+        <li>Se ficar insano (OPRPG, p. 310) nessa forma, o personagem vira um NPC controlado pela intenção assassina.</li>
+      </ul>`)}
+    ${this.bloco('Aliados em perigo', `
+      <p>Do <b>Arquivos Secretos 02</b>, para a regra de aliados (OPRPG, p. 170). Eles continuam sem PV e PE, mas podem se ferir. Quando a habilidade de um aliado for usada numa situação de risco, como combate, perseguição ou furtividade, quem a usou rola <b>1d6</b>: par, nada sério; ímpar, ele se fere. Ferido <b>duas vezes na mesma cena</b>, o aliado morre.</p>`)}
     ${this.bloco('Regalias para veículos', `
       <p>Do <b>Arquivos Secretos 09</b>, para mesas que usam a regra opcional de Veículos Operacionais (AS #03, p. 125).</p>
       <ul class="mec-lista">
