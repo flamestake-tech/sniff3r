@@ -72,6 +72,28 @@ const Mecanicas = {
         <li><b>Central de Drones:</b> controles, carregadores e compartimentos de lançamento. Quem está dentro do veículo recebe +5 em Tecnologia para operar drones. Uma vez por rodada, guardar ou pegar um drone na central é ação livre.</li>
         <li><b>Estação de Armas:</b> um suporte no teto ou na lateral para uma arma de fogo de duas mãos. Um passageiro a opera com a própria Pontaria, sem a penalidade por atirar de um veículo em movimento, mas fica sem a cobertura do veículo. Arma e munição são requisitadas à parte e ficam na carga do veículo.</li>
         <li><b>Lançadores de Fumaça:</b> uma vez por cena, um tripulante gasta uma ação de movimento para cobrir os arredores do veículo de fumaça, com os efeitos de uma granada de fumaça (OPRPG, p. 64).</li>
+      </ul>
+      <p>Do <b>Arquivos Secretos 11</b>. As marcadas como <b>menor</b> valem um terço: escolha três para completar uma regalia inteira.</p>
+      <ul class="mec-lista">
+        <li><b>Computador de Bordo:</b> funciona como notebook e GPS. Com internet, +2 em testes para conseguir informações. Relaxar com ele num interlúdio recupera 1 de Sanidade a mais. Com internet ou satélite, permite navegar usando Tecnologia.</li>
+        <li><b>Carrinho Lateral:</b> o side-car. A moto passa a levar mais um ser Médio ou 10 espaços de itens.</li>
+        <li><b>Painéis Solares Avançados:</b> recarregam baterias e outros componentes. O carro não tem mais problemas elétricos ou eletrônicos e, se for elétrico, a autonomia dobra.</li>
+        <li><b>Airbag (menor):</b> para o motorista e o passageiro da frente. Pegue de novo para cobrir todos os outros assentos.</li>
+        <li><b>Ar-condicionado (menor):</b> controla a temperatura dentro do veículo.</li>
+        <li><b>Carregador de aparelhos (menor):</b> recarrega celulares e outros eletrônicos no painel.</li>
+        <li><b>Estepe (menor):</b> um pneu reserva. Pegue de novo para ter mais um, até 3 extras.</li>
+        <li><b>Extintor (menor):</b> um extintor para apagar incêndios. Pegue de novo para ter mais um, até 3 extras.</li>
+        <li><b>GPS (menor):</b> permite navegar usando Tecnologia.</li>
+        <li><b>Sensores e câmeras (menor):</b> +2 em Pilotagem.</li>
+        <li><b>Travas elétricas e alarme (menor):</b> controlados pela chave; o alarme se ouve em alcance extremo.</li>
+      </ul>`)}
+    ${this.bloco('Limite de Dados', `
+      <p>Regra opcional do <b>Arquivos Secretos 11</b>, criada pela comunidade (não oficial e não canônica). Nenhum teste rola mais de <b>5d20</b>, mesmo com atributo e bônus maiores que isso.</p>
+      <ul class="mec-lista">
+        <li>Com atributo e bônus passando de 5, você rola 5 dados, e as penalidades são descontadas desses 5.</li>
+        <li>Com 0, role 2d20 e fique com o menor. Cada ponto abaixo de zero soma mais um dado, até 5d20 em –3, sempre ficando com o menor.</li>
+        <li>Atributos acima de 5 continuam valendo para PV, PE, Defesa, perícias treinadas etc.</li>
+        <li>Vale também para ameaças, menos as que têm Enigma de Medo: até o enigma ser resolvido, elas usam o atributo inteiro.</li>
       </ul>`)}
     ${this.bloco("Debaixo d'água", `
       <p>Regra não oficial da Dragão Brasil, republicada no <b>Arquivos Secretos 07</b>. Pessoas e animais precisam prender a respiração para não se afogar (OPRPG, p. 42). Criaturas paranormais normalmente não dependem de oxigênio, a critério do mestre.</p>
