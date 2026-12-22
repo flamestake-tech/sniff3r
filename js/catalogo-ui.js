@@ -247,19 +247,21 @@ const Catalogo = {
     let aba = 0; const corpo = document.createElement('div');
     const med = ehMedicamento(item), t = item && item.tipoItem, fogo = item && item.tipo === 'Arma de Fogo';
     const servMod = x => !t || t === 'amaldicoado' || (t === 'arma' && x.alvos.includes(fogo ? 'fogo' : 'cc')) || (t === 'municao' && x.alvos.includes('mun')) || (t === 'protecao' && x.alvos.includes('prot')) || (t === 'geral' && x.alvos.includes('aces')) || (med && x.alvos.includes('med')) || (item && item.drone && x.alvos.includes('drone'));
-    const servMal = x => !t || t === 'amaldicoado' || x.alvoItem === ({ arma: 'arma', municao: 'arma', protecao: 'protecao', geral: 'acessorio' })[t] || (med && x.alvoItem === 'medicamento');
-    const nomeAlvo = { arma: 'Armas', protecao: 'Proteções', acessorio: 'Acessórios', medicamento: 'Medicamentos' };
+    const servMal = x => !t || t === 'amaldicoado' || [].concat(x.alvoItem).some(al => ({ arma: ['arma'], municao: Array.isArray(x.alvoItem) ? ['arma', 'municao'] : ['arma'], protecao: ['protecao'], geral: ['acessorio'] })[t]?.includes(al)) || (med && x.alvoItem === 'medicamento');
+    const nomeAlvo = { arma: 'Armas', municao: 'Munições', protecao: 'Proteções', acessorio: 'Acessórios', medicamento: 'Medicamentos' };
     const desenhar = () => {
       corpo.innerHTML = `<div class="tabs cheias" style="margin-bottom:14px"><button class="${!aba ? 'on' : ''}" style="width:116px">Modificações</button><button class="${aba ? 'on' : ''}" style="width:116px">Maldições</button></div><div class="ml" style="background:#121212;padding:10px;max-height:52vh;overflow:auto"></div>`;
       $$('.tabs button', corpo).forEach((b, i) => b.onclick = () => { aba = i; desenhar(); });
       const L = aba ? MALDICOES.filter(servMal) : MODIFICACOES.filter(servMod), ml = $('.ml', corpo);
       ml.insertAdjacentHTML('beforeend', `<div class="nota-regra" style="margin:0 0 10px">${aba ? 'A primeira maldição aumenta a categoria do item em II; as seguintes, em I. Não é possível combinar elementos opressores, e maldições iguais não se acumulam. ' + PRECO_MALDICAO : 'Cada modificação aumenta a categoria do item em I. Modificações iguais não se acumulam.'}</div>`);
+      const comu = document.createElement('details'); comu.className = 'cb-comu'; comu.innerHTML = '<summary>CONTEÚDO DA COMUNIDADE <small>não oficial, feito por fãs</small></summary>';
+      if (L.some(x => daComunidade(x.fonte))) ml.appendChild(comu);
       L.forEach(x => {
         const d = document.createElement('div'); d.style.cssText = 'background:#232323;border-left:3px solid var(--roxo);padding:10px;margin-bottom:10px';
-        d.innerHTML = `<div style="font-size:16px;margin-bottom:4px">${esc(x.nome)}</div>${x.elemento ? `<span class="tag-el" style="background:${ELEM_COR[x.elemento]};color:${x.elemento === 'Medo' ? '#000' : '#fff'}">${x.elemento}</span> <small style="color:#aaa">${nomeAlvo[x.alvoItem] || ''}</small>` : `<small style="color:#aaa">${esc(x.alvo)}</small>`}<div style="font-size:12px;line-height:1.6;margin-top:4px;text-align:justify">${Catalogo.txt('mel', x.nome, esc(x.desc))}</div><div style="text-align:right;margin-top:6px"><button class="btn">Adicionar</button></div>`;
+        d.innerHTML = `<div style="font-size:16px;margin-bottom:4px">${esc(x.nome)}</div>${x.elemento ? `<span class="tag-el" style="background:${ELEM_COR[x.elemento]};color:${x.elemento === 'Medo' ? '#000' : '#fff'}">${x.elemento}</span> <small style="color:#aaa">${[].concat(x.alvoItem).map(al => nomeAlvo[al] || '').join(', ')}</small>` : `<small style="color:#aaa">${esc(x.alvo)}</small>`}<div style="font-size:12px;line-height:1.6;margin-top:4px;text-align:justify">${Catalogo.txt('mel', x.nome, esc(x.desc))}</div><div style="text-align:right;margin-top:6px"><button class="btn">Adicionar</button></div>`;
         $('.btn', d).onclick = () => { aoAdd(this.aplicar('mel', x)); m.fechar(); };
         $('.btn', d).before(this._btnEditar('mel', x, desenhar));
-        ml.appendChild(d);
+        daComunidade(x.fonte) ? comu.appendChild(d) : comu.isConnected ? comu.before(d) : ml.appendChild(d);
       });
     };
     desenhar();
