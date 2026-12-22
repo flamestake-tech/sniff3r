@@ -52,7 +52,9 @@ const PERICIA_DESC = {
     ['Resguardar Espírito (treinado, DT 20)', 'Com uma ação completa, você faz um breve rito de proteção (reza, oferenda, mantra) para você ou uma pessoa adjacente. Se passar, o alvo recebe +2 em testes de Vontade até o fim da cena. Se falhar, não pode tentar de novo na mesma pessoa nessa cena. O bônus vem da motivação da fé, sem nada de paranormal. (Arquivos Secretos 07)'],
   ] },
   sobrevivencia: { t: 'Virar-se em ambientes selvagens e hostis. Serve para rastrear pegadas, se orientar, achar comida e água, prever o clima, montar acampamento e evitar os perigos naturais de um lugar. A DT depende da aspereza do ambiente.' },
-  tatica: { t: 'Seu preparo para o combate pensado e coordenado. Serve para planejar abordagens, reconhecer a melhor posição numa luta, lembrar de treinamentos militares e, em algumas trilhas, dar vantagens aos aliados. Só treinada.' },
+  tatica: { t: 'Seu preparo para o combate pensado e coordenado. Serve para planejar abordagens, reconhecer a melhor posição numa luta, lembrar de treinamentos militares e, em algumas trilhas, dar vantagens aos aliados. Só treinada.', u: [
+    ['Analisar Perigo (treinado, DT 15)', 'Com uma ação de movimento, você avalia a melhor forma de lidar com um perigo específico, como achar explosivos perto de uma criatura ou um caminho seguro no meio de um tiroteio. Até o fim do seu próximo turno, recebe +2 em testes e na Defesa, +1 para cada 5 pontos acima da DT. Só uma vez por cena. (Arquivos Secretos 09)'],
+  ] },
   tecnologia: { t: 'Lidar com computadores, eletrônicos e sistemas. Serve para operar e consertar aparelhos, programar, e invadir sistemas (hackear). Invasões pedem teste contra a segurança do alvo, e falhar pode disparar alarmes. Só treinada.' },
   vontade: { t: 'Sua força mental e equilíbrio emocional. É o teste de resistência contra medo, controle mental, ilusões e muitos efeitos paranormais que atacam a mente. Também costuma resistir a Intimidação e a presenças perturbadoras. Um bom bônus protege sua sanidade.' },
 };

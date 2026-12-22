@@ -66,6 +66,13 @@ const Mecanicas = {
       <p><b>Poderes de utilidade:</b> os que não são gerais, paranormais nem de combate. Achar pistas, baixar a visibilidade em furtividade, ganhar dados em testes sociais e por aí vai.</p>
       <p>Os dois continuam sendo poderes da classe, e no lugar de qualquer um deles você pode pegar um <b>poder geral</b> (SaH, p. 33).</p>
       <p class="mec-obs">No nível 20, isso dá 9 poderes de combate e 10 de utilidade, contra 7 no total da regra normal. O mestre pode diminuir a quantidade até ficar bom para a mesa.</p>`)}
+    ${this.bloco('Regalias para veículos', `
+      <p>Do <b>Arquivos Secretos 09</b>, para mesas que usam a regra opcional de Veículos Operacionais (AS #03, p. 125).</p>
+      <ul class="mec-lista">
+        <li><b>Central de Drones:</b> controles, carregadores e compartimentos de lançamento. Quem está dentro do veículo recebe +5 em Tecnologia para operar drones. Uma vez por rodada, guardar ou pegar um drone na central é ação livre.</li>
+        <li><b>Estação de Armas:</b> um suporte no teto ou na lateral para uma arma de fogo de duas mãos. Um passageiro a opera com a própria Pontaria, sem a penalidade por atirar de um veículo em movimento, mas fica sem a cobertura do veículo. Arma e munição são requisitadas à parte e ficam na carga do veículo.</li>
+        <li><b>Lançadores de Fumaça:</b> uma vez por cena, um tripulante gasta uma ação de movimento para cobrir os arredores do veículo de fumaça, com os efeitos de uma granada de fumaça (OPRPG, p. 64).</li>
+      </ul>`)}
     ${this.bloco("Debaixo d'água", `
       <p>Regra não oficial da Dragão Brasil, republicada no <b>Arquivos Secretos 07</b>. Pessoas e animais precisam prender a respiração para não se afogar (OPRPG, p. 42). Criaturas paranormais normalmente não dependem de oxigênio, a critério do mestre.</p>
       <ul class="mec-lista">

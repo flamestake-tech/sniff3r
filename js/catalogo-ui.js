@@ -246,7 +246,7 @@ const Catalogo = {
     await this.carregarTextos();
     let aba = 0; const corpo = document.createElement('div');
     const med = ehMedicamento(item), t = item && item.tipoItem, fogo = item && item.tipo === 'Arma de Fogo';
-    const servMod = x => !t || t === 'amaldicoado' || (t === 'arma' && x.alvos.includes(fogo ? 'fogo' : 'cc')) || (t === 'municao' && x.alvos.includes('mun')) || (t === 'protecao' && x.alvos.includes('prot')) || (t === 'geral' && x.alvos.includes('aces')) || (med && x.alvos.includes('med'));
+    const servMod = x => !t || t === 'amaldicoado' || (t === 'arma' && x.alvos.includes(fogo ? 'fogo' : 'cc')) || (t === 'municao' && x.alvos.includes('mun')) || (t === 'protecao' && x.alvos.includes('prot')) || (t === 'geral' && x.alvos.includes('aces')) || (med && x.alvos.includes('med')) || (item && item.drone && x.alvos.includes('drone'));
     const servMal = x => !t || t === 'amaldicoado' || x.alvoItem === ({ arma: 'arma', municao: 'arma', protecao: 'protecao', geral: 'acessorio' })[t] || (med && x.alvoItem === 'medicamento');
     const nomeAlvo = { arma: 'Armas', protecao: 'Proteções', acessorio: 'Acessórios', medicamento: 'Medicamentos' };
     const desenhar = () => {

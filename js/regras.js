@@ -108,6 +108,10 @@ function bonusMaximos(a, passo) {
   if (tem('vitalidade reforcada')) soma('pv', p, 'Vitalidade Reforçada');
   if (tem('calejado') || orig.includes('desgarrado')) soma('pv', p, 'Calejado');
   if (tem('cicatrizes psicologicas') || orig.includes('vitima')) soma('san', p, 'Cicatrizes Psicológicas');
+  // Treinado pela Hell Hunters (Arquivos Secretos 09): por 10% de NEX, mais o bônus inicial
+  const dez = Math.floor((Number(a.nex) || 0) / 10);
+  if (tem('resistencia do treinamento (pv)') || orig.includes('hell hunters (luta')) soma('pv', 2 + dez, 'Resistência do Treinamento');
+  if (tem('resistencia do treinamento (pe)') || orig.includes('hell hunters (pontaria')) soma('pe', 1 + dez, 'Resistência do Treinamento');
   if (tem('dedicacao') || orig.includes('universitario')) {
     const nex = Number(a.nex) || 0; let impar = 0; for (let n = 15; n <= nex; n += 10) impar++;
     soma('pe', 1 + impar, 'Dedicação'); b.peTurno += 1;
