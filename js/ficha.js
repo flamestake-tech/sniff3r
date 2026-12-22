@@ -131,7 +131,9 @@ const Ficha = {
       if (this._sujo) return;
       const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return;
       const novo = Object.assign(novoAgente(), d); delete novo.id;
-      if (JSON.stringify(novo) !== JSON.stringify(this.a)) { this.a = novo; this.render(); }
+      // O Firestore devolve os campos em outra ordem: compara sem ligar para a ordem, senão a ficha
+      // inteira era redesenhada depois de cada salvamento (dava uma "piscada" no celular)
+      if (!mesmosDados(novo, this.a)) { const y = window.scrollY; this.a = novo; this.render(); window.scrollTo(0, y); }
     });
     App.aoSair = () => { this._unsub && this._unsub(); this._unsub = null; this.salvarJa(); };
   },

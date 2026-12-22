@@ -5,6 +5,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const dataBR = t => { const d = new Date(t || Date.now()); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
 const horaBR = t => { const d = new Date(t || Date.now()); return dataBR(t) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 const clone = o => JSON.parse(JSON.stringify(o));
+// Compara dois objetos pelo conteúdo, sem ligar para a ordem dos campos
+const emOrdem = o => Array.isArray(o) ? o.map(emOrdem) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, emOrdem(o[k])])) : o;
+const mesmosDados = (a, b) => JSON.stringify(emOrdem(a)) === JSON.stringify(emOrdem(b));
 // Copia texto para a área de transferência sem quebrar quando o navegador nega a permissão
 function copiarTexto(t, aviso = 'Link copiado.') {
   const reserva = () => { try { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(x); x.select(); const ok = document.execCommand('copy'); x.remove(); return ok; } catch (e) { return false; } };

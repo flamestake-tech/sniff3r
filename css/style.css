@@ -1220,3 +1220,8 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .nl-menu .um-ic { width: 28px; height: 28px; border-radius: 50%; background: #2a1a40; display: inline-flex; align-items: center; justify-content: center; }
 .nl-menu .um-ic svg { width: 16px; height: 16px; fill: #e2c6ff; }
 .nl-x svg { width: 18px; height: 18px; }
+
+/* Celular: tocar rápido num botão não dá zoom na tela nem seleciona texto */
+button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.barra .bts button { -webkit-user-select: none; user-select: none; }
+.caixa-grip, .org-alca, .crop-stage { touch-action: none; }
