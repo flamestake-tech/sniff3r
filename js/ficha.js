@@ -122,10 +122,10 @@ function ataquesDoAgente(a) {
 function txtCritico(at) { if (at.semCritico) return '—'; if (at.criticoFixo) return (num(at.critico) || 20) + '/x' + (at.mult || 2); const c = num(at.critico) || 20; return (c < 20 ? c + '/' : '') + 'x' + (at.mult || 2); }
 
 const Ficha = {
-  a: null, id: null, aba: 'COMBATE', editAttr: false, podeEditar: true, souMestre: false, _t: null, _unsub: null, _sujo: false, logLocal: [], secao: 'info',
+  a: null, id: null, aba: 'COMBATE', editAttr: false, podeEditar: true, souMestre: false, _t: null, _unsub: null, _sujo: false, logLocal: [], secao: 'info', abertos: new Set(),
 
   async abrir(id, root) {
-    this.id = id; this.secao = 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = [];
+    this.id = id; this.secao = 'info'; this.aba = 'COMBATE'; this.editAttr = false; this.logLocal = []; this.abertos.clear();
     root.innerHTML = '<div class="vazio" style="text-align:center">Carregando ficha…</div>';
     let a = null;
     try { a = await DB.get('agents/' + id); }
@@ -138,12 +138,14 @@ const Ficha = {
     if (a.config && a.config.privada && !dono && !this.souMestre) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta ficha é privada.</div>'; return; }
     if (!Designar.podeVer(a, camp && camp.owner)) { root.innerHTML = '<div class="vazio" style="text-align:center">Esta é uma ficha de agente da campanha. Só o mestre e o jogador que está com ela podem abrir.</div>'; return; }
     this.podeEditar = dono || (a.config.mestreEdita && this.souMestre) || a.config.todosEditam;
+    const original = clone(a);
     this.a = Object.assign(novoAgente(), a); delete this.a.id;
     if (!this.a.skinEscolhida && this.a.skin && this.a.skin.nome === 'Esmeralda' && this.podeEditar) { this.a.skin = { nome: 'Ametista', cor: '#8a2be2' }; this.salvar(); }
     if (this.podeEditar && this.preencherProtecao()) this.salvar();
     if ((this.a.inventario || []).map(i => typeof aplicarArmaAmaldicoada === 'function' && aplicarArmaAmaldicoada(i)).some(Boolean) && this.podeEditar) this.salvar();
     if (this.podeEditar && typeof enxugarImagens === 'function' && [enxugarImagens(this.a.rituais), enxugarImagens(this.a.ataques), enxugarImagens(this.a.inventario)].some(Boolean)) this.salvar();
     this._posse = this._pegarPosse(a);
+    let visto = original;   // última versão que veio do banco
     this.root = root; this.render();
     this._unsub && this._unsub();
     this._unsub = DB.watchDoc('agents/' + id, d => {
@@ -155,6 +157,8 @@ const Ficha = {
         this._sujo = false; clearTimeout(this._t);
         this.a = Object.assign(novoAgente(), d); delete this.a.id; this.render(); return;
       }
+      // Nada mudou no banco (a ficha só completou campos ao abrir): não redesenha
+      const igual = mesmosDados(d, visto); visto = clone(d); if (igual) return;
       if (this._sujo) return;
       const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return;
       const novo = Object.assign(novoAgente(), d); delete novo.id;
@@ -482,7 +486,7 @@ const Ficha = {
   renderAba() {
     const el = $('.col-tabs', this.root), abas = ['COMBATE', 'HABILIDADES', 'RITUAIS', 'INVENTÁRIO', 'DESCRIÇÃO'];
     el.innerHTML = `<div class="tabs maius">${abas.map(x => `<button class="${x === this.aba ? 'on' : ''}">${x}</button>`).join('')}</div><div class="aba-corpo"></div>`;
-    $$('.tabs button', el).forEach(b => b.onclick = () => { this.aba = b.textContent; this.renderAba(); });
+    $$('.tabs button', el).forEach(b => b.onclick = () => { this.aba = b.textContent; this.abertos.clear(); this.renderAba(); });
     const c = $('.aba-corpo', el);
     ({ 'COMBATE': () => this.abaCombate(c), 'HABILIDADES': () => this.abaHabilidades(c), 'RITUAIS': () => this.abaRituais(c), 'INVENTÁRIO': () => this.abaInventario(c), 'DESCRIÇÃO': () => this.abaDescricao(c) })[this.aba]();
     this.aplicarPermissao(c);
@@ -518,7 +522,7 @@ const Ficha = {
         const arma = at.invId ? a.inventario.find(i => i.id === at.invId) : null;
         const mun = !(a.config && a.config.semContagem) && arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
         const contMun = mun ? `<span class="mun-linha">${htmlContador('tot', chaveMun(mun), totalMun(a, mun), mun, this.podeEditar)}</span>` : '';
-        box.appendChild(UI.acc({ titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.danoTabela ? at.danoTabela[0] + '–' + at.danoTabela[at.danoTabela.length - 1] + ' (1d6)' : at.dano)}${(at.extras || []).map(e => ' + ' + esc(e.dano)).join('')}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
+        box.appendChild(UI.acc({ abertos: this.abertos, chave: 'at:' + (at.id || at.nome), titulo: at.nome, meta: `<span><b>Dano:</b> ${esc(at.danoTabela ? at.danoTabela[0] + '–' + at.danoTabela[at.danoTabela.length - 1] + ' (1d6)' : at.dano)}${(at.extras || []).map(e => ' + ' + esc(e.dano)).join('')}</span><span><b>Crítico:</b> ${txtCritico(at)}</span>${contMun}`, corpo, direita: rb,
           aoRemover: this.podeEditar ? () => { if (at.doInventario) { const it = a.inventario.find(i => i.id === at.invId); if (it) it.equipado = false; } else a.ataques = a.ataques.filter(x => x.id !== at.id); this.salvar(); this.renderAba(); } : null,
           aoEditar: this.podeEditar ? () => at.doInventario ? this.modalItem(a.inventario.find(i => i.id === at.invId)) : this.modalAtaque(at) : null }));
       });
@@ -601,7 +605,7 @@ const Ficha = {
       box.innerHTML = '';
       const hs = a.habilidades.filter(h => !f || normal(h.nome).includes(f));
       if (!hs.length) box.innerHTML = '<div class="vazio">Nenhuma habilidade.</div>';
-      hs.forEach(h => box.appendChild(UI.acc({ titulo: h.nome, corpo: `<div>${h.desc || ''}</div>`,
+      hs.forEach(h => box.appendChild(UI.acc({ abertos: this.abertos, chave: 'hab:' + (h.id || h.nome), titulo: h.nome, corpo: `<div>${h.desc || ''}</div>`,
         aoRemover: this.podeEditar ? () => { const bAntes = bonusMaximos(a, passoDoAgente(a)); a.habilidades = a.habilidades.filter(x => x.id !== h.id); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); } : null,
         aoEditar: this.podeEditar ? () => this.modalTexto('Editar', h, n => { const bAntes = bonusMaximos(a, passoDoAgente(a)); Object.assign(h, n); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); }) : null })));
     };
@@ -637,7 +641,7 @@ const Ficha = {
         const pad = DANO_RITUAL[r.nome] || [];
         const vs = [['NORMAL', r.dano || pad[0] || ''], ['DISCENTE', r.danoDiscente !== undefined ? r.danoDiscente : (pad[1] || '')], ['VERDADEIRO', r.danoVerdadeiro !== undefined ? r.danoVerdadeiro : (pad[2] || '')]];
         const meta = vs.some(v => v[1]) ? `<div class="rit-rolls">${vs.map(([n, v], i) => `<div><small>${n}</small>${v ? `<span>${esc(v).replace("*", "×")}</span><button class="roll-d20 mini" data-rv="${i}">${d20()}</button>` : '<span class="nada">—</span>'}</div>`).join('')}</div>` : '';
-        const el = UI.acc({ titulo: r.nome, meta, corpo: Catalogo.corpoRitual(r),
+        const el = UI.acc({ abertos: this.abertos, chave: 'rit:' + (r.id || r.nome), titulo: r.nome, meta, corpo: Catalogo.corpoRitual(r),
           aoRemover: this.podeEditar ? () => { a.rituais = a.rituais.filter(x => x.id !== r.id); this.salvar(); this.renderAba(); } : null,
           aoEditar: this.podeEditar ? () => Catalogo.editarRitual(r, n => { Object.assign(r, n); this.salvar(); this.renderAba(); }) : null });
         $$('[data-rv]', el).forEach(b => b.onclick = e => {
@@ -716,7 +720,7 @@ const Ficha = {
         }
         // Contagem desligada nas configurações da ficha: some o contador (os números continuam guardados)
         if (a.config && a.config.semContagem && dir && dir.classList.contains('mun-dir')) dir = null;
-        box.appendChild(UI.acc({ titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
+        box.appendChild(UI.acc({ abertos: this.abertos, chave: 'it:' + (it.id || it.nome), titulo: it.nome, meta, corpo: Catalogo.corpoItem(it), direita: dir,
           aoRemover: this.podeEditar ? () => { a.inventario = a.inventario.filter(x => x.id !== it.id); this.recalcDef(); this.salvar(); this.renderAba(); this.renderStats(); } : null,
           aoEditar: this.podeEditar ? () => this.modalItem(it) : null }));
       });
@@ -808,7 +812,7 @@ const Ficha = {
     this.secao = id;
     const aba = { desc: 'DESCRIÇÃO', comb: 'COMBATE', inv: 'INVENTÁRIO', hab: 'HABILIDADES', rit: 'RITUAIS' }[id];
     const f = $('.ficha', this.root); if (f) f.dataset.sec = id;
-    if (aba && aba !== this.aba) { this.aba = aba; this.renderAba(); }
+    if (aba && aba !== this.aba) { this.aba = aba; this.abertos.clear(); this.renderAba(); }
     window.scrollTo(0, 0);
   },
   navSecoes() {

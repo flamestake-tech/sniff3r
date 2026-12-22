@@ -270,10 +270,12 @@ const UI = {
     a.oninput = () => aoMudar && aoMudar(a.innerHTML);
     d.valor = () => a.innerHTML; return d;
   },
-  acc({ titulo, sub, meta, corpo, direita, aberto, aoRemover, aoEditar }) {
+  // abertos + chave: guarda quais estão abertos, para continuarem assim se a lista for redesenhada
+  acc({ titulo, sub, meta, corpo, direita, aberto, aoRemover, aoEditar, abertos, chave }) {
+    if (abertos) aberto = abertos.has(chave);
     const d = document.createElement('div'); d.className = 'acc' + (aberto ? ' aberto' : '');
     d.innerHTML = `<div class="acc-head"><button class="seta">${IC.seta}</button><div class="acc-tit"><h3>${esc(titulo)}${sub ? `<span class="sub">${sub}</span>` : ''}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}</div><div class="dir-slot"></div></div><div class="acc-body">${corpo || ''}${(aoRemover || aoEditar) ? `<div class="acc-foot"><button class="rem">${aoRemover ? 'Remover' : ''}</button><button class="edi">${aoEditar ? 'Editar' : ''}</button></div>` : ''}</div>`;
-    const tg = () => d.classList.toggle('aberto');
+    const tg = () => { const on = d.classList.toggle('aberto'); if (abertos) abertos[on ? 'add' : 'delete'](chave); };
     $('.seta', d).onclick = tg; $('.acc-tit', d).onclick = tg; $('.acc-tit', d).style.cursor = 'pointer';
     if (direita) { const s = $('.dir-slot', d); if (typeof direita === 'string') s.innerHTML = direita; else s.appendChild(direita); }
     if (aoRemover) $('.rem', d).onclick = aoRemover;
