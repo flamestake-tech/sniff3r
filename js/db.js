@@ -156,13 +156,15 @@ const DB = {
     if (this.modo === 'local') { const d = this._all()[path]; return d ? Object.assign({ id: path.split('/').pop() }, JSON.parse(JSON.stringify(d))) : null; }
     const s = await this.fs.doc(path).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null;
   },
+  // O Firestore não aceita lista dentro de lista: as perícias extras das ameaças ([nome, bônus]) viram { n, v }
+  _semPares(k, v) { return k === 'periciasL' && Array.isArray(v) ? v.map(x => Array.isArray(x) ? { n: x[0], v: x[1] } : x) : v; },
   async set(path, data, merge) {
-    data = JSON.parse(JSON.stringify(data)); delete data.id;
+    data = JSON.parse(JSON.stringify(data, this._semPares)); delete data.id;
     if (this.modo === 'local') { const all = this._all(); all[path] = merge ? Object.assign({}, all[path] || {}, data) : data; this._persist(); return; }
     await this.fs.doc(path).set(data, merge ? { merge: true } : {});
   },
   async update(path, patch) {
-    patch = JSON.parse(JSON.stringify(patch)); delete patch.id;
+    patch = JSON.parse(JSON.stringify(patch, this._semPares)); delete patch.id;
     if (this.modo === 'local') {
       const all = this._all(), d = all[path]; if (!d) return;
       for (const k in patch) { const ks = k.split('.'); let o = d; ks.slice(0, -1).forEach(p => { o[p] = o[p] || {}; o = o[p]; }); o[ks[ks.length - 1]] = patch[k]; }

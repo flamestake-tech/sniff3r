@@ -146,6 +146,7 @@ const Combate = {
         pv: p.pv, mostrarPv, editavelPv: dm, aba: Combate._abaAm || 'STATUS', aoMudarAba: t => { Combate._abaAm = t; },
         aoMudarPv: () => DB.update(caminho, { participantes: ps }),
         publicar: r => dm ? Rolagens.publicar(c.id, Object.assign(r, { autor: 'DM', skin })) : Rolagens.mostrar(r),
+        aoEditarDados: dm ? d => { Object.assign(am, d); p.dados = am; DB.update(caminho, { participantes: ps }); } : null,
         editar: dm ? () => Ameacas.editar(Object.assign({}, am, { nome: p.nome }), novo => {
           const dif = num(novo.pv) - p.pv.m; p.dados = novo; p.nome = novo.nome; p.foto = novo.imagem || ''; p.pv.m = num(novo.pv); p.pv.a = Math.max(0, Math.min(p.pv.m, p.pv.a + dif));
           DB.update(caminho, { participantes: ps }); UI.toast('Ficha atualizada neste combate.');

@@ -1309,3 +1309,22 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 .cb-comu > summary { cursor: pointer; font-weight: 700; color: var(--roxo); padding: 4px 0; }
 .cb-comu > summary small { color: #aaa; font-weight: 400; margin-left: 6px; }
 .cb-comu > h3 { margin-top: 14px; }
+
+/* Criar ameaça: perícias em lista, elementos secundários e edição na aba Combate */
+.ame-pers { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.ame-per { display: flex; align-items: center; gap: 8px; background: #181818; border: 1px solid #2a2a2a; border-radius: 3px; padding: 4px 6px 4px 10px; font-size: 13px; }
+.ame-per span, .ame-per .nome { flex: 1; min-width: 0; }
+.ame-per .nome { color: #fff; }
+.ame-per input[data-pf], .ame-per input[data-pv] { width: 96px; flex: none; text-align: center; padding: 5px 6px; }
+.ame-per.extra { padding-left: 4px; }
+.ame-per input::placeholder { color: #666; }
+.per-add { margin-top: 8px; }
+.el2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.el2 button { background: #121212; border: 1px solid #333; color: #bbb; border-radius: 3px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+.el2 button.on { background: var(--roxo); border-color: var(--roxo); color: #fff; }
+.ame-dica { font-size: 12px; color: #aaa; margin-top: 12px; }
+.fa-h-add { display: flex; align-items: center; justify-content: space-between; }
+.fa-h-add .btn-sec { font-size: 11px; padding: 4px 8px; }
+.fa-hab-t { display: flex; align-items: center; gap: 8px; } .fa-hab-t b { flex: 1; }
+.fa-ed { display: inline-flex; gap: 10px; flex: none; }
+.ame-parte .fld { margin-bottom: 10px; } .ame-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ame-tres .fld { min-width: 0; }
