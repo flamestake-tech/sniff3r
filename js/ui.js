@@ -228,15 +228,23 @@ const UI = {
   },
   // Escolhe uma imagem do computador. Com "proporcao" (1 = quadrado, 16/9 = capa) abre o recorte antes de salvar;
   // com proporcao null, só comprime como antes.
+  // Abre a galeria/arquivos. O campo precisa ficar dentro da página (invisível, mas sem display:none):
+  // solto na memória, o iPhone às vezes não abre a galeria ou perde a foto escolhida.
+  seletorArquivo(accept, multiple, aoEscolher) {
+    $$('.arq-oculto').forEach(x => x.remove());
+    const i = document.createElement('input'); i.type = 'file'; i.className = 'arq-oculto'; i.accept = accept; i.multiple = !!multiple; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(i);
+    i.onchange = () => { const fs = [...i.files]; i.remove(); aoEscolher(fs); };
+    i.addEventListener('cancel', () => { i.remove(); aoEscolher([]); });
+    i.click();
+  },
   escolherImagem(max = 320, proporcao = 1) {
     return new Promise(res => {
-      const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-      i.onchange = async () => {
-        const f = i.files[0]; if (!f) return res(null);
+      this.seletorArquivo('image/*', false, async fs => {
+        const f = fs[0]; if (!f) return res(null);
         try { res(proporcao ? await UI.recortarImagem(f, max, proporcao) : await comprimirImagem(f, max)); }
-        catch (e) { UI.toast('Não consegui ler essa imagem.'); res(null); }
-      };
-      i.click();
+        catch (e) { UI.toast('Não consegui ler essa imagem. Tente uma foto em JPG ou PNG, ou tire um print dela.'); res(null); }
+      });
     });
   },
   recortarImagem(file, max = 320, proporcao = 1) {

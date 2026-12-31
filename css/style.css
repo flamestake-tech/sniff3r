@@ -1347,3 +1347,5 @@ body:has(> .overlay) .fab:not(.fab-fechar) { visibility: hidden; }
 /* Aviso das fotos perdidas com o C.R.I.S. */
 .aviso-cris { background: #3a0d12; border: 1px solid #e0343f; border-left-width: 4px; color: #ffd9dc; border-radius: 4px; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
 .aviso-cris b { color: #ff6b74; } .aviso-cris[hidden] { display: none; }
+
+.arq-oculto { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

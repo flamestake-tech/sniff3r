@@ -13,10 +13,7 @@ const Anexos = {
   ehImagem: a => /^image\//.test(a.tipo || ''),
 
   escolher() {
-    return new Promise(res => {
-      const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = 'image/*,application/pdf,.pdf';
-      i.onchange = () => res([...i.files]); i.click();
-    });
+    return new Promise(res => UI.seletorArquivo('image/*,application/pdf,.pdf', true, res));
   },
 
   // Imagens são reduzidas (máx. 1600 px) para ocupar menos espaço; PDFs vão como estão

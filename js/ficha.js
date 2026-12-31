@@ -304,7 +304,7 @@ const Ficha = {
   },
   async acao(act) {
     const a = this.a;
-    if (act === 'foto') { if (!this.podeEditar) return; const img = await UI.escolherImagem(300); if (img) { a.foto = img; this.salvar(); this.render(); } }
+    if (act === 'foto') { if (!this.podeEditar) return UI.toast('Você não pode editar esta ficha.'); const id = this.id, img = await UI.escolherImagem(300); if (img && this.id === id) { this.a.foto = img; this.salvar(); this.render(); } }
     if (act === 'share') { const url = location.href.split('#')[0] + '#/ficha/' + this.id; copiarTexto(url, 'Link da ficha copiado.'); }
     if (act === 'skins') this.modalSkins();
     if (act === 'mecanicas') Mecanicas.modal();
