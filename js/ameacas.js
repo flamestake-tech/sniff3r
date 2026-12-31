@@ -66,12 +66,12 @@ const Ameacas = {
     };
     const edIt = (t, i) => op.aoEditarDados ? `<span class="fa-ed"><button class="icon-btn" data-ei="${t}:${i}" title="Editar">${IC.lapis}</button><button class="icon-btn" data-di="${t}:${i}" title="Excluir">${IC.lixo}</button></span>` : '';
     const titIt = (nome, t, tem) => tem || op.aoEditarDados ? `<h4 class="fa-h fa-h-add"><span>${nome}</span>${op.aoEditarDados ? `<button class="btn-sec" data-ni="${t}">+ Adicionar</button>` : ''}</h4>` : '';
-    const combate = () => `${presenca()}${titIt('Habilidades', 'habilidades', (a.habilidades || []).length)}${(a.habilidades || []).map((h, i) => `<div class="fa-hab"><div class="fa-hab-t"><b>${esc(h.nome)}</b>${edIt('habilidades', i)}</div><p>${esc(h.desc)}</p></div>`).join('')}
+    const combate = () => `${presenca()}${titIt('Habilidades', 'habilidades', (a.habilidades || []).length)}${(a.habilidades || []).map((h, i) => `<div class="fa-hab"><div class="fa-hab-t"><b>${esc(h.nome)}</b>${edIt('habilidades', i)}</div><div class="tx">${rico(h.desc)}</div></div>`).join('')}
       ${titIt('Ações', 'acoes', (a.acoes || []).length)}${(a.acoes || []).map((x, i) => `<div class="fa-acao"><div class="top"><span class="tipo">${esc((x.tipo || 'Padrão').toUpperCase())}</span><b>${esc(x.nome)}</b>${x.teste || x.dano ? `<button class="roll-d20 mini" data-ac="${i}" title="Rolar">${d20()}</button>` : ''}${edIt('acoes', i)}</div>
         ${x.ataque ? `<small>${esc(x.ataque)}</small>` : ''}${x.teste || x.dano ? `<div class="td">${x.teste ? `<span>TESTE <b>${esc(x.teste)}</b>${x.critico ? ', crítico ' + esc(x.critico) : ''}</span>` : ''}${x.dano ? `<span>DANO <b>${esc(x.dano)}</b></span>` : ''}</div>` : ''}
-        ${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div>`).join('')}
+        ${x.desc ? `<div class="tx">${rico(x.desc)}</div>` : ''}</div>`).join('')}
       ${!op.aoEditarDados && !(a.habilidades || []).length && !(a.acoes || []).length ? '<div class="vazio">Sem habilidades cadastradas.</div>' : ''}`;
-    const descricao = () => `${a.desc ? `<p class="fa-txt">${esc(a.desc)}</p>` : '<div class="vazio">Sem descrição.</div>'}${a.enigma ? `<h4 class="fa-h">Enigma de Medo</h4><p class="fa-txt">${esc(a.enigma)}</p>` : ''}${a.fonte ? `<p class="fa-fonte">Fonte: ${esc(a.fonte)}</p>` : ''}`;
+    const descricao = () => `${a.desc ? `<div class="fa-txt">${rico(a.desc)}</div>` : '<div class="vazio">Sem descrição.</div>'}${a.enigma ? `<h4 class="fa-h">Enigma de Medo</h4><div class="fa-txt">${rico(a.enigma)}</div>` : ''}${a.fonte ? `<p class="fa-fonte">Fonte: ${esc(a.fonte)}</p>` : ''}`;
     const corPv = a.elemento === 'Morte' ? '#333' : a.elemento === 'Medo' ? '#10069f' : a.elemento === 'Realidade' ? '#555' : cor;
     // A cor da barra acompanha a vida: a parte colorida encolhe conforme o PV desce
     const fundoPv = () => { const p = pv.m > 0 ? Math.max(0, Math.min(100, pv.a / pv.m * 100)) : 0; return `linear-gradient(90deg, ${corPv} ${p}%, #262626 ${p}%)`; };
@@ -106,8 +106,9 @@ const Ameacas = {
     const c = (k, n, ex = '') => `<div class="fld"><label>${n}</label><input class="wfull" data-k="${k}" value="${esc(x[k] || '')}" placeholder="${ex}"></div>`;
     const tipos = ['Padrão', 'Movimento', 'Completa', 'Livre', 'Reação']; if (acao && x.tipo && !tipos.includes(x.tipo)) tipos.push(x.tipo);
     const corpo = document.createElement('div'); corpo.className = 'ame-parte';
-    corpo.innerHTML = `${c('nome', 'Nome*', acao ? 'Garras' : '')}${acao ? `<div class="fld"><label>Tipo de ação</label><select class="wfull" data-k="tipo">${tipos.map(t => `<option ${t === x.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div class="ame-tres">${c('teste', 'Teste', '3d20+10')}${c('dano', 'Dano', '2d8+6')}${c('critico', 'Crítico', '19/x2')}</div>` : ''}<div class="fld"><label>Descrição</label><textarea class="wfull" data-k="desc">${esc(x.desc || '')}</textarea></div>`;
+    corpo.innerHTML = `${c('nome', 'Nome*', acao ? 'Garras' : '')}${acao ? `<div class="fld"><label>Tipo de ação</label><select class="wfull" data-k="tipo">${tipos.map(t => `<option ${t === x.tipo ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div><div class="ame-tres">${c('teste', 'Teste', '3d20+10')}${c('dano', 'Dano', '2d8+6')}${c('critico', 'Crítico', '19/x2')}</div>` : ''}<div class="fld"><label>Descrição</label><div class="rs"></div></div>`;
     $$('[data-k]', corpo).forEach(i => i.oninput = i.onchange = () => x[i.dataset.k] = i.value);
+    $('.rs', corpo).appendChild(UI.rte(x.desc, v => x.desc = v));
     const m = UI.modal({ titulo: (novo ? 'Adicionar ' : 'Editar ') + (acao ? 'ação' : 'habilidade'), corpo, classe: 'medio', rodape: '<button class="btn-txt cancel">Cancelar</button><button class="btn ok">Salvar</button>' });
     $('.cancel', m.el).onclick = () => m.fechar();
     $('.ok', m.el).onclick = () => { if (!x.nome.trim()) return UI.toast('Dê um nome.'); m.fechar(); ok(x); };
@@ -177,13 +178,14 @@ const Ameacas = {
         <div class="sub-titulo">Perícias</div><div class="ame-pers"></div><button type="button" class="btn-sec per-add">+ Adicionar perícia</button>
         ${a.pericias ? `<div class="fld" style="margin-top:10px"><label>Perícias (anotação antiga)</label><input class="wfull" data-f="pericias" value="${esc(a.pericias)}"></div>` : ''}
         <div class="form-grid" style="margin-top:14px">${campo('sentidos', 'Sentidos', 'w160')}${campo('resistencias', 'Resistências', 'w160')}${campo('vulnerabilidades', 'Vulnerabilidades', 'w160')}${campo('imunidades', 'Imunidades', 'w160')}</div>
-        <div class="fld" style="margin-top:10px"><label>Enigma de Medo</label><textarea data-f="enigma">${esc(a.enigma)}</textarea></div>
-        <div class="fld" style="margin-top:10px"><label>Descrição</label><textarea data-f="desc">${esc(a.desc)}</textarea></div>
+        <div class="fld" style="margin-top:10px"><label>Enigma de Medo</label><div class="rs" data-rt="enigma"></div></div>
+        <div class="fld" style="margin-top:10px"><label>Descrição</label><div class="rs" data-rt="desc"></div></div>
         <p class="ame-dica">Habilidades e ações ficam na ficha da ameaça, na aba COMBATE.</p>`;
       $$('[data-f]', corpo).forEach(i => i.oninput = i.onchange = () => { a[i.dataset.f] = i.type === 'number' ? num(i.value) : i.value; if (i.dataset.f === 'elemento') secundarios(); });
       $$('[data-at]', corpo).forEach(i => i.oninput = () => a.attrs[i.dataset.at] = num(i.value));
       $('.per-add', corpo).onclick = () => { a.periciasL.push({ n: '', v: '' }); pericias(); };
       $('.img-pick', corpo).onclick = async () => { const im = await UI.escolherImagem(300); if (im) { a.imagem = im; $('.img-pick', corpo).innerHTML = `<img src="${im}">`; } };
+      $$('[data-rt]', corpo).forEach(s => s.appendChild(UI.rte(a[s.dataset.rt], v => a[s.dataset.rt] = v)));
       secundarios(); pericias();
     };
     desenhar();

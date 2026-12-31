@@ -37,9 +37,9 @@ const Catalogo = {
     const src = imgRitual(r), img = src ? `<img src="${esc(src)}">` : simboloElemento(r.elemento, r.elemento === 'Morte' ? '#ddd' : cor);
     return `<div class="rit-top"><div class="rit-info"><span class="rit-tag" style="background:${r.elemento === 'Sangue' ? '#d9534f' : cor};color:${claro ? '#000' : '#fff'}">${esc([r.elemento, ...(r.elementos2 || [])].filter(Boolean).join(' / ').toUpperCase())} ${r.circulo || ''}</span>
       ${L('Execução', r.execucao)}${L('Alcance', r.alcance)}${L('Alvo', r.alvo)}${L('Duração', r.duracao)}${L('Resistência', r.resistencia)}${r.dano ? `<div class="rl"><span>Rolagem:</span> ${esc(r.dano)}</div>` : ''}</div>${src ? `<div class="rit-img simb">${img}</div>` : ''}</div>
-      <div class="rit-txt">${r.desc || ''}</div>
-      ${r.discente ? `<div class="rit-txt"><span class="rlab">Discente (+${num(r.peDiscente) || (r.peExato ? 0 : 2)} PE):</span> ${r.discente}</div>` : ''}
-      ${r.verdadeiro ? `<div class="rit-txt"><span class="rlab">Verdadeiro (+${num(r.peVerdadeiro) || (r.peExato ? 0 : 3)} PE):</span> ${r.verdadeiro}</div>` : ''}`;
+      <div class="rit-txt">${rico(r.desc)}</div>
+      ${r.discente ? `<div class="rit-txt"><span class="rlab">Discente (+${num(r.peDiscente) || (r.peExato ? 0 : 2)} PE):</span> ${rico(r.discente)}</div>` : ''}
+      ${r.verdadeiro ? `<div class="rit-txt"><span class="rlab">Verdadeiro (+${num(r.peVerdadeiro) || (r.peExato ? 0 : 3)} PE):</span> ${rico(r.verdadeiro)}</div>` : ''}`;
   },
   // Tarjinha com a cor e o nome do elemento
   tagElem(el) {
@@ -58,12 +58,12 @@ const Catalogo = {
     else if (it.tipoItem === 'veneno') h += L('Tipo', it.tipoVeneno) + L('Resistência', 'Fortitude DT ' + (it.dtVeneno || '—')) + L('Categoria', it.categoria) + L('Espaços', fmtNum(it.espacos));
     else h += L('Categoria', it.categoria) + L('Espaços', fmtNum(it.espacos)) + (it.tipoItem === 'protecao' ? L('Defesa', '+' + num(it.defesa)) : '');
     if ((it.melhorias || []).length) h += `<div class="linha"><b>Melhorias:</b> ${it.melhorias.map(m => esc(m.nome)).join(', ')}</div>`;
-    return this.tagsItem(it) + h + `<div style="margin-top:6px">${it.desc || ''}</div>`;
+    return this.tagsItem(it) + h + `<div style="margin-top:6px">${rico(it.desc)}</div>`;
   },
 
   // Corpo de uma habilidade: etiqueta de elemento (poderes paranormais) e "Afinidade:" destacada
   corpoHab(h) {
-    let d = h.desc || '';
+    let d = rico(h.desc);
     const el = h.grupo === 'Poderes Paranormais' ? (h.sub === 'Geral' ? 'Varia' : h.sub) : '';
     d = d.replace(/(Pré-requisitos?:[^.]*\.)/g, '<i>$1</i>');
     d = d.replace(/\s*Afinidade:\s*/, '</p><p><span class="roxo">Afinidade:</span> ');
@@ -196,7 +196,7 @@ const Catalogo = {
             ? `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Dano:</b> ${esc(it.dano)}</span><span><b>Crítico:</b> ${txtCritico(it)}</span>${it.alcance ? `<span><b>Alcance:</b> ${esc(it.alcance)}</span>` : ''}<span><b>Tipo:</b> ${esc(it.tipoDano)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.municao ? `<span><b>Munição:</b> ${esc(it.municao)}</span>` : ''}`
             : it.tipoItem === 'veneno' ? `<span><b>Tipo:</b> ${esc(it.tipoVeneno)}</span><span><b>Fortitude:</b> DT ${esc(it.dtVeneno)}</span>`
             : `<span><b>Categoria:</b> ${esc(it.categoria)}</span><span><b>Espaços:</b> ${fmtNum(it.espacos)}</span>${it.defesa ? `<span><b>Defesa:</b> +${it.defesa}</span>` : ''}`;
-          const el = UI.acc({ titulo: it.nome, sub: it.tipoItem === 'arma' ? `${esc(it.proficiencia)} - <i>${esc(it.tipo)} - ${esc(it.empunhadura)}</i>` : '', meta, corpo: `${this.tagsItem(it)}<div>${it.desc || ''}</div>`, direita: b });
+          const el = UI.acc({ titulo: it.nome, sub: it.tipoItem === 'arma' ? `${esc(it.proficiencia)} - <i>${esc(it.tipo)} - ${esc(it.empunhadura)}</i>` : '', meta, corpo: `${this.tagsItem(it)}<div>${rico(it.desc)}</div>`, direita: b });
           box.appendChild(base ? this._comEditar(el, 'item', it0, lista) : el);
         });
       };

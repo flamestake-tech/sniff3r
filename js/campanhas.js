@@ -93,7 +93,7 @@ const Campanhas = {
         : [['sair', 'Sair da Campanha'], ['addag', 'Adicionar Agentes'], ['convite', 'Convidar Jogadores']].concat(c.escudoPrivado ? [] : [['escudo', 'Escudo do Mestre']]);
       root.innerHTML = `<div class="wrap" style="max-width:1000px"><div class="camp-botoes">${botoes.map(([k, n]) => `<button class="btn-sec" data-b="${k}">${n}</button>`).join('')}</div>
         <div class="camp-tit">${esc(c.nome)}</div>
-        <div class="camp-desc-row"><img class="camp-capa" src="${esc(c.capa || CAPA_PADRAO)}"><div class="camp-desc">${c.desc || ''}</div></div>
+        <div class="camp-desc-row"><img class="camp-capa" src="${esc(c.capa || CAPA_PADRAO)}"><div class="camp-desc">${rico(c.desc)}</div></div>
         <div class="camp-mapa">${linkSeguro(c.mapa) ? `<a class="btn btn-mapa" href="${esc(linkSeguro(c.mapa))}" target="_blank" rel="noopener">${IC.mapa}Link do Mapa</a>${dm ? '<button class="btn-txt mapa-edit">Alterar link</button>' : ''}` : (dm ? `<button class="btn-sec btn-mapa mapa-edit">${IC.mapa}Adicionar link do mapa</button>` : '')}</div>
         <div class="tabs grandes">${abas.map(x => `<button class="${x === aba ? 'on' : ''}">${x}</button>`).join('')}</div><div class="aba"></div></div>`;
       $$('[data-b]', root).forEach(b => b.onclick = () => this.botao(b.dataset.b, c, agentes));
@@ -136,7 +136,7 @@ const Campanhas = {
         const gi = document.createElement('div'); gi.className = 'inv-grid'; box.appendChild(gi);
         (c.investigacoes || []).filter(i => i.visivel).forEach(i => {
           const d = document.createElement('div'); d.className = 'inv-card';
-          d.innerHTML = `<div class="inv-topo"><h3>${esc(i.titulo || 'Sem título')}</h3><small>${dataBR(i.criado)}${(i.anexos || []).length ? ` · ${i.anexos.length} anexo${i.anexos.length > 1 ? 's' : ''}` : ''}</small></div>${i.imagem ? `<img class="inv-img" src="${esc(i.imagem)}" alt="">` : ''}${i.texto ? `<p>${esc(i.texto)}</p>` : ''}<div class="anexos-box"></div>`;
+          d.innerHTML = `<div class="inv-topo"><h3>${esc(i.titulo || 'Sem título')}</h3><small>${dataBR(i.criado)}${(i.anexos || []).length ? ` · ${i.anexos.length} anexo${i.anexos.length > 1 ? 's' : ''}` : ''}</small></div>${i.imagem ? `<img class="inv-img" src="${esc(i.imagem)}" alt="">` : ''}${i.texto ? `<div class="tx">${rico(i.texto)}</div>` : ''}<div class="anexos-box"></div>`;
           Anexos.desenhar($('.anexos-box', d), c.id, i, null); gi.appendChild(d);
         });
       }
@@ -226,7 +226,7 @@ const Campanhas = {
   // ---------- Escudo do Mestre ----------
   escudo(root, id) {
     let c = null, agentes = [], rolls = [], combates = [], aba = Campanhas._abaEscudo || (Ficha.mobile() ? 'LOG' : 'AGENTES'), mostrarRes = true, publico = true; Campanhas._abaEscudo = null;
-    const unC = DB.watchDoc('campaigns/' + id, d => { const antes = c; c = d; if (!antes || !document.activeElement || !root.contains(document.activeElement) || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) desenhar(); });
+    const unC = DB.watchDoc('campaigns/' + id, d => { const antes = c; c = d; if (!antes || !document.activeElement || !root.contains(document.activeElement) || !(document.activeElement.isContentEditable || /INPUT|TEXTAREA/.test(document.activeElement.tagName))) desenhar(); });
     const unA = DB.watchQuery('agents', [['campanhaId', '==', id]], l => { agentes = l; if (aba === 'AGENTES' || aba === 'COMBATES') desenharAba(); });
     // O mestre aplica no combate as iniciativas que os jogadores rolaram na ficha
     const iniciativas = () => { if (dm()) Combate.aplicarIniciativas(c, combates, rolls); };
@@ -286,8 +286,8 @@ const Campanhas = {
         };
       }
       if (aba === 'ANOTAÇÕES') {
-        el.innerHTML = `<div class="anot">${[['geral', 'Geral', 'Informações gerais ao longo da sessão...'], ['futuras', 'Sessões futuras', 'Notas de possíveis eventos futuros...'], ['anteriores', 'Sessões anteriores', 'Eventos importantes que ocorreram...']].map(([k, n, ph]) => `<div class="fld"><label>${n}</label><textarea data-n="${k}" placeholder="${ph}">${esc((c.notas || {})[k])}</textarea></div>`).join('')}</div>`;
-        let t; $$('textarea', el).forEach(x => x.oninput = () => { c.notas = c.notas || {}; c.notas[x.dataset.n] = x.value; clearTimeout(t); t = setTimeout(() => DB.update('campaigns/' + id, { notas: c.notas }), 500); });
+        el.innerHTML = `<div class="anot">${[['geral', 'Geral', 'Informações gerais ao longo da sessão...'], ['futuras', 'Sessões futuras', 'Notas de possíveis eventos futuros...'], ['anteriores', 'Sessões anteriores', 'Eventos importantes que ocorreram...']].map(([k, n, ph]) => `<div class="fld"><label>${n}</label><div data-n="${k}" data-p="${ph}"></div></div>`).join('')}</div>`;
+        let t; $$('[data-n]', el).forEach(x => x.appendChild(UI.rte((c.notas || {})[x.dataset.n], v => { c.notas = c.notas || {}; c.notas[x.dataset.n] = v; clearTimeout(t); t = setTimeout(() => DB.update('campaigns/' + id, { notas: c.notas }), 500); }, x.dataset.p)));
       }
     };
   },
@@ -327,10 +327,10 @@ const Campanhas = {
       p.innerHTML = lista.length ? '' : '<div class="vazio" style="text-align:center">Nada por aqui ainda.</div>';
       lista.forEach((n, i) => {
         const d = document.createElement('div'); d.className = 'nota-card';
-        d.innerHTML = `<input class="tit" value="${esc(n.titulo)}" placeholder="Título">${n.imagem ? `<img src="${esc(n.imagem)}" style="max-width:100%;max-height:220px;margin-top:8px;display:block">` : ''}<textarea placeholder="${investigacao ? 'Pistas, descrições, documentos encontrados...' : 'O que aconteceu na missão...'}">${esc(n.texto)}</textarea>
+        d.innerHTML = `<input class="tit" value="${esc(n.titulo)}" placeholder="Título">${n.imagem ? `<img src="${esc(n.imagem)}" style="max-width:100%;max-height:220px;margin-top:8px;display:block">` : ''}<div class="rs"></div>
           ${investigacao ? '<div class="anexos-box"></div>' : ''}<div class="nl"><span>${dataBR(n.criado)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${investigacao ? `<span>Visível para jogadores</span><span class="tg"></span><button class="btn-sec im" title="Imagens ou PDFs: até ${Anexos.MAX_POR_FICHA} por ficha, ${Anexos.mb(Anexos.MAX_ARQUIVO)} cada">Anexar (${(n.anexos || []).length}/${Anexos.MAX_POR_FICHA})</button>` : ''}<button class="icon-btn del" title="Excluir">${IC.lixo}</button></span></div>`;
         $('.tit', d).oninput = e => { n.titulo = e.target.value; salvar(); };
-        $('textarea', d).oninput = e => { n.texto = e.target.value; salvar(); };
+        $('.rs', d).appendChild(UI.rte(n.texto, v => { n.texto = v; salvar(); }, investigacao ? 'Pistas, descrições, documentos encontrados...' : 'O que aconteceu na missão...'));
         $('.del', d).onclick = async () => { if (await UI.confirmar('Excluir este registro?' + ((n.anexos || []).length ? ' Os anexos dele também serão apagados.' : ''), 'Excluir', true)) { lista.splice(i, 1); DB.update('campaigns/' + c.id, { [campo]: lista }); desenhar(); for (const a of (n.anexos || [])) await Anexos.apagar(c.id, a); } };
         if (investigacao) {
           $('.tg', d).appendChild(UI.toggle(n.visivel, v => { n.visivel = v; salvar(); Anexos.visibilidade(c.id, n); }, ['NÃO', 'SIM'], 'peq'));

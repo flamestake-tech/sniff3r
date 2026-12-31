@@ -2,6 +2,30 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Deixa só a formatação simples (negrito, itálico, sublinhado, listas e parágrafos). O resto do HTML sai, inclusive scripts.
+const TAGS_RICO = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'div', UL: 'ul', OL: 'ol', LI: 'li', SMALL: 'small', H1: 'div', H2: 'div', H3: 'div', H4: 'div', H5: 'div', H6: 'div', TR: 'div', BLOCKQUOTE: 'div' };
+function limparHtml(html) {
+  const no = n => {
+    if (n.nodeType === 3) return esc(n.textContent);
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|TITLE|TEXTAREA|IFRAME|OBJECT|SVG|TEMPLATE|NOSCRIPT)$/i.test(n.tagName)) return '';
+    let t = TAGS_RICO[n.tagName], h = Array.from(n.childNodes).map(no).join('');
+    if (t === 'br') return '<br>';
+    // Google Docs e Word marcam o negrito pelo estilo, não pela tag
+    const st = n.style || {}, peso = st.fontWeight;
+    if (t === 'b' && /^(normal|400)$/.test(peso)) t = '';
+    if (h && t !== 'b' && /^(bold|bolder|[6-9]00)$/.test(peso)) h = `<b>${h}</b>`;
+    if (h && t !== 'i' && st.fontStyle === 'italic') h = `<i>${h}</i>`;
+    if (h && t !== 'u' && /underline/.test((st.textDecorationLine || '') + (st.textDecoration || '')) && n.tagName !== 'A') h = `<u>${h}</u>`;
+    if (!t) return h;
+    return `<${t}${n.classList.contains('autor-com') ? ' class="autor-com"' : ''}>${h}</${t}>`;
+  };
+  return Array.from(new DOMParser().parseFromString(String(html), 'text/html').body.childNodes).map(no).join('');
+}
+// Texto para mostrar: com formatação (limpa) ou, se for texto simples antigo, com as quebras de linha
+function rico(s) {
+  s = String(s == null ? '' : s);
+  return /<\/?(b|strong|i|em|u|br|p|div|ul|ol|li|small|span|h[1-6])(\s[^>]*)?\/?>|&(amp|lt|gt|quot|nbsp|#\d+);/i.test(s) ? limparHtml(s) : esc(s).replace(/\r?\n/g, '<br>');
+}
 const dataBR = t => { const d = new Date(t || Date.now()); return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }); };
 const horaBR = t => { const d = new Date(t || Date.now()); return dataBR(t) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -262,13 +286,32 @@ const UI = {
       img.src = url;
     });
   },
-  rte(html, aoMudar) {
+  // Editor de texto com negrito, itálico e sublinhado. Usado em toda descrição e anotação do site.
+  rte(html, aoMudar, ph = '') {
     const d = document.createElement('div'); d.className = 'rte';
-    d.innerHTML = `<div class="rte-bar"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button></div><div class="rte-area" contenteditable="true"></div>`;
-    const a = $('.rte-area', d); a.innerHTML = html || '';
-    $$('.rte-bar button', d).forEach(b => b.onmousedown = e => { e.preventDefault(); document.execCommand(b.dataset.c); aoMudar && aoMudar(a.innerHTML); });
-    a.oninput = () => aoMudar && aoMudar(a.innerHTML);
-    d.valor = () => a.innerHTML; return d;
+    d.innerHTML = `<div class="rte-bar">${[['bold', 'Negrito', 'b', 'B'], ['italic', 'Itálico', 'i', 'I'], ['underline', 'Sublinhado', 'u', 'U']].map(([c, n, t, l]) => `<button type="button" data-c="${c}" title="${n}" aria-label="${n}" aria-pressed="false"><${t}>${l}</${t}></button>`).join('')}</div><div class="rte-area" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${esc(ph)}"></div>`;
+    const a = $('.rte-area', d), bts = $$('.rte-bar button', d); a.innerHTML = rico(html);
+    const vazio = () => a.classList.toggle('vazia', !a.textContent.trim() && !a.querySelector('li') && a.querySelectorAll('br,div,p').length < 2);
+    const mudou = () => { vazio(); aoMudar && aoMudar(d.valor()); };
+    // Botão aceso = o que for digitado (ou o texto marcado) está com aquela formatação
+    const estado = () => { const dentro = document.activeElement === a; bts.forEach(b => { let on = false; try { on = dentro && document.queryCommandState(b.dataset.c); } catch (e) {} b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+    const aplicar = c => {
+      // Clicou no botão antes de tocar no texto: põe o cursor no fim, senão o comando não faz nada
+      if (document.activeElement !== a) { a.focus(); const s = getSelection(); s.selectAllChildren(a); s.collapseToEnd(); }
+      document.execCommand('styleWithCSS', false, false); document.execCommand(c); mudou(); estado();
+    };
+    bts.forEach(b => { b.onmousedown = e => { e.preventDefault(); if (e.button === 0) aplicar(b.dataset.c); }; b.onclick = e => { if (e.detail === 0) aplicar(b.dataset.c); }; });
+    a.oninput = () => { mudou(); estado(); };
+    a.onfocus = () => document.addEventListener('selectionchange', estado);
+    a.onblur = () => { document.removeEventListener('selectionchange', estado); estado(); };
+    // Colar: mantém só a formatação simples (sem cor, fonte e tamanho de outros sites)
+    a.onpaste = e => {
+      const cd = e.clipboardData; if (!cd) return;
+      const h = cd.getData('text/html'), t = cd.getData('text/plain'); if (!h && !t) return;
+      e.preventDefault(); document.execCommand('insertHTML', false, h ? limparHtml(h) : esc(t).replace(/\r?\n/g, '<br>'));
+    };
+    vazio();
+    d.valor = () => a.classList.contains('vazia') ? '' : limparHtml(a.innerHTML); return d;
   },
   // abertos + chave: guarda quais estão abertos, para continuarem assim se a lista for redesenhada
   acc({ titulo, sub, meta, corpo, direita, aberto, aoRemover, aoEditar, abertos, chave }) {

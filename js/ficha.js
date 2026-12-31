@@ -160,7 +160,7 @@ const Ficha = {
       // Nada mudou no banco (a ficha só completou campos ao abrir): não redesenha
       const igual = mesmosDados(d, visto); visto = clone(d); if (igual) return;
       if (this._sujo) return;
-      const ae = document.activeElement; if (ae && this.root.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName)) return;
+      const ae = document.activeElement; if (ae && this.root.contains(ae) && (ae.isContentEditable || /INPUT|TEXTAREA/.test(ae.tagName))) return;
       const novo = Object.assign(novoAgente(), d); delete novo.id;
       // O Firestore devolve os campos em outra ordem: compara sem ligar para a ordem, senão a ficha
       // inteira era redesenhada depois de cada salvamento (dava uma "piscada" no celular)
@@ -286,6 +286,7 @@ const Ficha = {
   aplicarPermissao(el) {
     if (this.podeEditar) return;
     $$('input, textarea, select', el).forEach(i => { if (!i.classList.contains('livre')) i.readOnly = i.disabled = true; });
+    $$('.rte', el).forEach(r => { $('.rte-area', r).contentEditable = 'false'; $('.rte-bar', r).remove(); });
     $$('.so-edicao', el).forEach(b => b.classList.add('hide'));
   },
 
@@ -518,7 +519,7 @@ const Ficha = {
           ${at.tipoDano ? `<div class="linha"><b>Tipo:</b> ${esc(at.tipoDano)}</div>` : ''}${at.alcance ? `<div class="linha"><b>Alcance:</b> ${esc(at.alcance)}</div>` : ''}
           ${at.attrDano ? `<div class="linha"><b>Atributo no dano:</b> ${at.attrDano.toUpperCase()}</div>` : ''}
           ${(at.extras || []).map(e => `<div class="linha"><b>Dano extra:</b> ${esc(e.dano)} ${esc(e.tipo || '')}</div>`).join('')}
-          ${at.desc ? `<div style="margin-top:6px">${at.desc}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
+          ${at.desc ? `<div style="margin-top:6px">${rico(at.desc)}</div>` : ''}${at.doInventario ? '<div class="linha" style="color:#888;font-size:11px;margin-top:6px">Arma equipada no inventário.</div>' : ''}`;
         const arma = at.invId ? a.inventario.find(i => i.id === at.invId) : null;
         const mun = !(a.config && a.config.semContagem) && arma && arma.municao && !ehGranada(arma.municao) && pacotesMun(a, arma.municao).length ? arma.municao : '';
         const contMun = mun ? `<span class="mun-linha">${htmlContador('tot', chaveMun(mun), totalMun(a, mun), mun, this.podeEditar)}</span>` : '';
@@ -605,7 +606,7 @@ const Ficha = {
       box.innerHTML = '';
       const hs = a.habilidades.filter(h => !f || normal(h.nome).includes(f));
       if (!hs.length) box.innerHTML = '<div class="vazio">Nenhuma habilidade.</div>';
-      hs.forEach(h => box.appendChild(UI.acc({ abertos: this.abertos, chave: 'hab:' + (h.id || h.nome), titulo: h.nome, corpo: `<div>${h.desc || ''}</div>`,
+      hs.forEach(h => box.appendChild(UI.acc({ abertos: this.abertos, chave: 'hab:' + (h.id || h.nome), titulo: h.nome, corpo: `<div>${rico(h.desc)}</div>`,
         aoRemover: this.podeEditar ? () => { const bAntes = bonusMaximos(a, passoDoAgente(a)); a.habilidades = a.habilidades.filter(x => x.id !== h.id); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); } : null,
         aoEditar: this.podeEditar ? () => this.modalTexto('Editar', h, n => { const bAntes = bonusMaximos(a, passoDoAgente(a)); Object.assign(h, n); this.salvar(); this.revisarBonus(bAntes); this.renderAba(); }) : null })));
     };
@@ -750,8 +751,8 @@ const Ficha = {
     const a = this.a;
     const campos = [['anotacoes', 'Anotações', ''], ['aparencia', 'Aparência', 'Nome, gênero, idade, descrição física...'], ['personalidade', 'Personalidade', 'Traços marcantes, opiniões, ideais...'], ['historico', 'Histórico', 'Infância, relação com a família, contato com o Paranormal, eventos bons e ruins...'], ['objetivo', 'Objetivo', 'Por que ele faz parte da Ordem? Porque luta contra o Outro Lado?']];
     const d = document.createElement('div'); d.className = 'desc-tab';
-    d.innerHTML = campos.map(([k, n, ph]) => `<div class="fld"><label>${n}</label><textarea data-d="${k}" placeholder="${ph}">${esc(a.desc[k])}</textarea></div>`).join('');
-    $$('[data-d]', d).forEach(t => t.oninput = () => { a.desc[t.dataset.d] = t.value; this.salvar(); });
+    d.innerHTML = campos.map(([k, n, ph]) => `<div class="fld"><label>${n}</label><div data-d="${k}" data-p="${ph}"></div></div>`).join('');
+    $$('[data-d]', d).forEach(t => t.appendChild(UI.rte(a.desc[t.dataset.d], v => { a.desc[t.dataset.d] = v; this.salvar(); }, t.dataset.p)));
     c.appendChild(d);
   },
 

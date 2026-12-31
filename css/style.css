@@ -630,8 +630,8 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .fa-p { font-size: 12px; color: #ddd; line-height: 1.5; }
 .fa-p.up { text-transform: uppercase; font-size: 11px; }
 .fa-hab { margin-bottom: 8px; font-size: 12px; line-height: 1.5; }
-.fa-hab b { display: block; color: #fff; }
-.fa-hab p { color: #ccc; }
+.fa-hab-t b { color: #fff; }
+.fa-hab .tx { color: #ccc; }
 .fa-acao { background: #111; border: 1px solid #262626; padding: 8px 10px; margin-bottom: 6px; font-size: 12px; line-height: 1.5; }
 .fa-acao .top { display: flex; align-items: center; gap: 8px; }
 .fa-acao .top b { flex: 1; }
@@ -639,7 +639,7 @@ div[style*="text-align:right"] > .btn-edtxt { margin: 0 8px 0 0; }
 .fa-acao small { color: #aaa; font-size: 11px; }
 .fa-acao .td { display: flex; gap: 14px; margin: 2px 0; font-size: 11px; color: #aaa; }
 .fa-acao .td b { color: #fff; }
-.fa-acao p { color: #ccc; margin-top: 3px; }
+.fa-acao .tx { color: #ccc; margin-top: 3px; }
 .fa-txt { font-size: 12.5px; line-height: 1.6; color: #ddd; text-align: justify; }
 .fa-fonte { font-size: 10px; color: #777; margin-top: 12px; }
 
@@ -1174,7 +1174,7 @@ a.link-s2 svg { width: 14px; height: 14px; fill: currentColor; opacity: .85; }
 .inv-topo h3 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .inv-topo small { color: #999; font-size: 10.5px; white-space: nowrap; }
 .inv-card .inv-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 3px; margin-bottom: 8px; }
-.inv-card p { white-space: pre-wrap; font-weight: 400; font-size: 13px; line-height: 1.6; margin: 0; color: #ddd; overflow-wrap: anywhere; }
+.inv-card .tx { font-weight: 400; font-size: 13px; line-height: 1.6; margin: 0; color: #ddd; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .inv-grid { grid-template-columns: 1fr; } }
 
 /* Cards de agente: nunca passam da tela, mesmo com nome grande (o nome corta com "…") */
@@ -1328,3 +1328,18 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 .fa-hab-t { display: flex; align-items: center; gap: 8px; } .fa-hab-t b { flex: 1; }
 .fa-ed { display: inline-flex; gap: 10px; flex: none; }
 .ame-parte .fld { margin-bottom: 10px; } .ame-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ame-tres .fld { min-width: 0; }
+
+/* Editor com negrito, itálico e sublinhado */
+.rte b, .rte strong, .fa-txt b, .tx b, .camp-desc b, .rit-txt b { font-weight: 700; }
+.rte-bar button { height: 26px; width: 28px; border-radius: 3px; cursor: pointer; }
+.rte-bar button.on { background: var(--roxo); color: #fff; }
+.rte-area { overflow-wrap: anywhere; min-width: 0; }
+.rte-area p { margin: 0; }
+.rte-area.vazia[data-ph]::before { content: attr(data-ph); color: #777; float: left; height: 0; pointer-events: none; }
+.desc-tab .rte-area, .toques .rte-area, .nota-card .rte-area, .ame-parte .rte-area, [data-rt] .rte-area { min-height: 90px; }
+.anot .rte-area { min-height: 124px; }
+.desc-tab .rte, .toques .rte, .anot .rte { border-color: #3a3a3a; } .desc-tab .rte-area, .toques .rte-area, .anot .rte-area { background: #222; }
+.nota-card .rte { margin-top: 8px; }
+@media (max-width: 760px) and (pointer: coarse) { .rte-area { font-size: 16px; } .rte-bar button { width: 38px; height: 34px; font-size: 16px; } }
+/* Com uma janela aberta, os botões redondos não ficam por cima do Salvar */
+body:has(> .overlay) .fab:not(.fab-fechar) { visibility: hidden; }
