@@ -104,10 +104,6 @@ const App = {
           <div class="hc"><h3>Ameaças</h3><p>Um catálogo pronto de criaturas e NPCs — do livro base ao Sobrevivendo ao Horror — pra jogar na hora.</p></div>
           <div class="hc"><h3>Homebrew</h3><p>Crie suas próprias ameaças e conteúdos e use nas suas campanhas do seu jeito.</p></div>
         </div>
-        <div class="home-import">
-          <div><h3>Veio do C.R.I.S.?</h3><p>Dá pra importar suas fichas antigas pelo link, sem precisar refazer tudo.</p></div>
-          <a class="btn-sec" href="#/agentes">Importar do C.R.I.S.</a>
-        </div>
       </section>
 
       <section class="home-nome">
@@ -123,7 +119,7 @@ const App = {
         <img class="selo" src="${IMG_HOME.selo}" alt="Selo não-oficial">
         <div class="sobre-txt">
           <h2>Sobre o projeto</h2>
-          <p>O <b>C.R.I.S.</b> foi, por anos, uma das principais ferramentas da comunidade para montar e jogar fichas de Ordem Paranormal, e está sendo encerrado por seu criador. Fica registrado o <b>agradecimento aos desenvolvedores do C.R.I.S.</b> pelo trabalho e por todo o tempo em que a plataforma ajudou tantos jogadores.</p>
+          <p>O <b>C.R.I.S.</b> foi, por anos, uma das principais ferramentas da comunidade para montar e jogar fichas de Ordem Paranormal, e foi encerrado por seu criador em dezembro de 2026. Fica registrado o <b>agradecimento aos desenvolvedores do C.R.I.S.</b> pelo trabalho e por todo o tempo em que a plataforma ajudou tantos jogadores.</p>
           <p>Este projeto foi desenvolvido de forma independente, com código próprio e textos reescritos, utilizando o C.R.I.S. apenas como referência de interface. O objetivo é preservar esse modelo de ficha após o encerramento do site original.</p>
           <p>Projeto <b>não oficial</b>, sem vínculo com a Jambô Editora, o Cellbit, a equipe de Ordem Paranormal ou o criador do C.R.I.S. <b>Sem fins lucrativos</b>: não há venda, anúncio ou qualquer forma de monetização. Uso destinado apenas aos participantes das mesas.</p>
           <p class="uso-restrito"><b>Uso restrito:</b> não é permitido usar este site sem a autorização da desenvolvedora.</p>

@@ -8,7 +8,7 @@ const Campanhas = {
   },
 
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn-sec importar-camp">Importar do C.R.I.S.</button><button class="btn nova">Nova Campanha</button></div><div class="contador"></div><div class="camp-cards"></div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="lista-topo"><button class="btn nova">Nova Campanha</button></div><div class="contador"></div><div class="camp-cards"></div></div>`;
     const desenhar = async () => {
       const cs = (await this.minhas()).sort((x, y) => y.criado - x.criado);
       const minhasDM = cs.filter(c => c.owner === DB.user.uid).length;
@@ -30,7 +30,6 @@ const Campanhas = {
       });
     };
     $('.nova', root).onclick = () => location.hash = '#/campanhas/nova';
-    $('.importar-camp', root).onclick = () => Importar.modalCampanha();
     desenhar();
   },
 

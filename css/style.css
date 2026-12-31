@@ -1343,3 +1343,7 @@ button, [data-bar], .barra { touch-action: manipulation; -webkit-tap-highlight-c
 @media (max-width: 760px) and (pointer: coarse) { .rte-area { font-size: 16px; } .rte-bar button { width: 38px; height: 34px; font-size: 16px; } }
 /* Com uma janela aberta, os botões redondos não ficam por cima do Salvar */
 body:has(> .overlay) .fab:not(.fab-fechar) { visibility: hidden; }
+
+/* Aviso das fotos perdidas com o C.R.I.S. */
+.aviso-cris { background: #3a0d12; border: 1px solid #e0343f; border-left-width: 4px; color: #ffd9dc; border-radius: 4px; padding: 10px 14px; margin: 0 0 14px; font-size: 13px; line-height: 1.5; }
+.aviso-cris b { color: #ff6b74; } .aviso-cris[hidden] { display: none; }

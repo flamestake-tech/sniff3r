@@ -16,7 +16,7 @@ function cardAgente(a, opts = {}) {
 
 const Agentes = {
   async lista(root) {
-    root.innerHTML = `<div class="wrap"><div class="designados" hidden></div><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn-sec importar-cris">Importar do C.R.I.S.</button><button class="btn novo">Novo Agente</button></div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
+    root.innerHTML = `<div class="wrap"><div class="designados" hidden></div><div class="lista-topo"><button class="btn-sec organizar">Organizar</button><button class="btn novo">Novo Agente</button></div><div class="aviso-cris" role="note" hidden><b>As fotos do C.R.I.S. se perderam.</b> Quando o C.R.I.S. saiu do ar, as fotos dos agentes importados de lá foram junto. O resto da ficha continua salvo. Para pôr uma foto nova, abra a ficha e toque na imagem.</div><div class="contador"></div><div class="org-aviso" hidden>Arraste os cards pela alça <b>⠿</b> ou use as setas para mudar a ordem. A ordem é salva na hora e vale em todos os seus aparelhos.</div><div class="bslot"></div><div class="cards"></div></div>`;
     let todos = null, f = '', organizando = false, ordem = [], ordemPronta = false;
     // Ordem salva no perfil do usuário (users/{uid}.ordemAgentes). Agentes novos aparecem primeiro.
     // Nada aqui espera a rede antes de montar a tela: lista e ordem chegam por "watch" e redesenham quando chegam.
@@ -49,6 +49,8 @@ const Agentes = {
       if (!root.isConnected) return;
       if (todos === null || !ordemPronta) { $('.cards', root).innerHTML = '<div class="vazio">Carregando agentes…</div>'; return; }
       $('.contador', root).textContent = `Agentes: ${todos.length}/${LIMITE_AGENTES}`;
+      // Só para quem tem agente com a foto ainda apontando para outro site (as escolhidas aqui ficam dentro da ficha)
+      $('.aviso-cris', root).hidden = !todos.some(a => /^https?:/i.test(a.foto || ''));
       $('.novo', root).disabled = todos.length >= LIMITE_AGENTES;
       $('.organizar', root).textContent = organizando ? 'Concluir' : 'Organizar';
       $('.organizar', root).classList.toggle('on', organizando);
@@ -95,7 +97,6 @@ const Agentes = {
       ordem = idsNaTela(); organizando = false; desenhar(); salvarOrdem(true);
     };
     $('.novo', root).onclick = () => { try { sessionStorage.removeItem('s1-campNova'); } catch (e) {} location.hash = '#/agentes/novo'; };
-    $('.importar-cris', root).onclick = () => Importar.modal();
     let enxugado = false;
     const un = DB.watchQuery('agents', [['owner', '==', DB.user.uid]], l => {
       todos = Designar.proprios(l); if (!arr) desenhar();
